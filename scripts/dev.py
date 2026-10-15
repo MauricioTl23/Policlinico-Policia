@@ -200,6 +200,7 @@ def tests():
         check('Credenciales invalidas rechazadas',code==200 and 'La cuenta o la contraseña no son correctas'.encode() in body and not any(x in body for x in errors))
     run([PHP,ROOT/'scripts/db-check.php'])
     run([PHP,ROOT/'scripts/test-estadisticas.php'])
+    run([sys.executable,ROOT/'scripts/test-roles.py'])
     phpfiles=list((ROOT/'system').rglob('*.php'))+list((ROOT/'application').rglob('*.php'))+[ROOT/'index.php',ROOT/'dev-router.php']+list((ROOT/'scripts').glob('*.php'))
     for file in phpfiles: run([PHP,'-l',file],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
     check('Sintaxis PHP: '+str(len(phpfiles))+' archivos',True)

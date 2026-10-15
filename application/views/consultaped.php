@@ -1,3 +1,4 @@
+<?php $rol = $this->session->userdata('rol'); ?>
 <hr>
 <div class="card">
     <div class="card-header bg-success">

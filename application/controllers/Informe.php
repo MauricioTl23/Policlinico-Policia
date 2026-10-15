@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class Informe extends CI_Controller {
+class Informe extends MY_Controller {
 	function __construct()
 	{
 		parent::__construct();

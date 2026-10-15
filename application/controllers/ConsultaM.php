@@ -1,7 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class ConsultaM extends CI_Controller {
+class ConsultaM extends MY_Controller {
 	function __construct()
 	{
 		parent::__construct();
@@ -35,7 +35,7 @@ class ConsultaM extends CI_Controller {
 
     public function pediatria(){
         $rol=$this->session->userdata('rol');
-        if($rol=='Pediatria' || $rol=='Administrador Consultorio')
+        if($rol=='Pediatra' || $rol=='Administrador Consultorio')
             $permiso=true;
         else
             $permiso=false;

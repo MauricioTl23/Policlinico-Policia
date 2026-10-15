@@ -97,3 +97,7 @@ El sistema usa la interfaz POLI Salud, con navegación lateral, directorios con 
 ## Estadísticas del administrador
 
 El Administrador Consultorio dispone del apartado **Estadísticas** en el menú lateral: consultas, pacientes atendidos, nuevos historiales, signos vitales, especialidades, diagnósticos, actividad por profesional y demografía. Incluye filtros, CSV e impresión. Consulta [ESTADISTICAS.md](ESTADISTICAS.md) para los criterios y pruebas.
+
+## Pruebas de los seis roles
+
+El comando de pruebas también ejecuta `scripts/test-roles.py`: 217 comprobaciones de usuarios, permisos y guardado sobre un paciente ficticio que se elimina al terminar. Consulta [PRUEBAS-USUARIOS.md](PRUEBAS-USUARIOS.md) para los resultados y las correcciones realizadas.

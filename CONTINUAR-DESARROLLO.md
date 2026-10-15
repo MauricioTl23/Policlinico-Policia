@@ -45,7 +45,7 @@ Los ajustes de compatibilidad de CodeIgniter y FPDF son cambios locales rastread
 
 ## Próximos trabajos recomendados
 
-El entorno está preparado para desarrollo local. Antes de un despliegue con usuarios reales, quedan tareas del código heredado: parametrizar las consultas que todavía concatenan entradas, centralizar autorización en todos los controladores (incluidos los que escriben datos), habilitar y verificar CSRF, escapar salidas HTML, validar formularios y revisar permisos por rol. Añade pruebas de cada flujo clínico que modifiques y migraciones versionadas para cambios de base.
+El entorno está preparado para desarrollo local. Antes de un despliegue con usuarios reales, quedan tareas del código heredado: parametrizar las consultas que todavía concatenan entradas, revisar y ampliar la autorización por registro sobre la base de los permisos por módulo de `MY_Controller`, habilitar y verificar CSRF, escapar salidas HTML, validar formularios y revisar permisos por rol. Añade pruebas de cada flujo clínico que modifiques y migraciones versionadas para cambios de base.
 
 No publiques el servidor de desarrollo en Internet. La preparación local y sus pruebas no constituyen una auditoría de seguridad ni una validación clínica.
 

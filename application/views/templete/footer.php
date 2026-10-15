@@ -1,6 +1,6 @@
         </div>
     </main>
-    <footer class="app-footer"><span>POLI Salud <span class="footer-dot">·</span> Policonsultorio Policial de Oruro</span><small>Sistema original: Alejandro Fernando Lopez Gutierrez</small></footer>
+    <footer class="app-footer"><span>POLI Salud <span class="footer-dot">·</span> Policonsultorio Policial de Oruro</span><small>Gestión clínica · Salud y bienestar policial</small></footer>
 </div>
 <script src="<?=base_url('assets/js/jquery.min.js')?>"></script>
 <script src="<?=base_url('assets/js/jquery-ui.js')?>"></script>
