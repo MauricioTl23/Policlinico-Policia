@@ -147,11 +147,22 @@ def tests():
     for path in ['.env','.local/originales/poli.backup','scripts/seed.php','application/config/database.php','.git/config','assets/no-existe.js']:
         code,body,_=request(client,base,path);check('Archivo privado/inexistente bloqueado: '+path,code==404)
     code,body,_=request(client,base,'Paciente/listaparticular');check('Sin sesion vuelve al ingreso',b'login-form' in body)
+    for path in ['Estadisticas','Estadisticas/exportar']:
+        code,body,_=request(client,base,path);check('Estadisticas requieren sesion: '+path,b'login-form' in body)
     for user in ['admin','medico','pediatra','odontologo','psicologo','enfermera']:
         client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         code,body,_=request(client,base,'Login/consultar',{'user':user+'@pconsultorio.test','pass':cfg['DEV_PASSWORD']})
         check('Ingreso rol '+user,code==200 and b'data-app-shell' in body and not any(x in body for x in errors))
         if user=='admin':
+            check('Menu de estadisticas para administrador',b'href="'+(base+'Estadisticas').encode()+b'"' in body)
+            code,stats,_=request(client,base,'Estadisticas')
+            check('Panel de estadisticas',code==200 and b'data-stat="consultas"' in stats and not any(x in stats for x in errors))
+            code,stats,_=request(client,base,'Estadisticas?desde=2020-01-01&hasta=2020-12-31')
+            check('Estadisticas del historial',code==200 and b'data-stat="consultas"' in stats and not any(x in stats for x in errors))
+            code,csv,headers=request(client,base,'Estadisticas/exportar?desde=2020-01-01&hasta=2020-12-31')
+            check('CSV agregado de estadisticas',code==200 and 'text/csv' in headers.get('Content-Type','') and csv.startswith(b'\xef\xbb\xbf') and 'Consultas registradas'.encode() in csv)
+            for query in ['desde=2026-02-30&hasta=2026-03-01','desde=2020-02-02&hasta=2020-02-01','desde[]=2020-01-01&hasta=2020-12-31','desde=1900-01-01&hasta=2020-01-01']:
+                code,_,_=request(client,base,'Estadisticas?'+query);check('Rango invalido rechazado: '+query,code==400)
             for path in ['Paciente/listasegurado','Paciente/listabeneficiario','Paciente/listaparticular','Informe/informe_med','Informe/informe_est','Informe/informe_ped','Informe/informe_odn','Informe/informe_psi']:
                 code,body,_=request(client,base,path)
                 check(path,code==200 and b'data-app-shell' in body and not any(x in body for x in errors))
@@ -179,11 +190,16 @@ def tests():
                         cleanup+='DELETE FROM medic.'+table+' WHERE fk_id_historial='+str(history)+';'
                     cleanup+='DELETE FROM medic.historial WHERE id_historial='+str(history)+';DELETE FROM medic.paciente WHERE id_paciente='+str(patient)+';COMMIT;'
                     sql(cfg,cleanup)
+        if user!='admin':
+            check('Estadisticas ocultas para '+user,b'href="'+(base+'Estadisticas').encode()+b'"' not in body)
+            for path in ['Estadisticas','Estadisticas/exportar']:
+                code,_,_=request(client,base,path);check('Acceso a estadisticas denegado: '+user+' '+path,code==403)
         code,body,_=request(client,base,'Login/salir');check('Salida rol '+user,b'login-form' in body)
     for login in [{'user':'admin@pconsultorio.test','pass':'incorrecta'},{'user':"' OR 1=1 --",'pass':cfg['DEV_PASSWORD']}]:
         code,body,_=request(client,base,'Login/consultar',login)
         check('Credenciales invalidas rechazadas',code==200 and 'La cuenta o la contraseña no son correctas'.encode() in body and not any(x in body for x in errors))
     run([PHP,ROOT/'scripts/db-check.php'])
+    run([PHP,ROOT/'scripts/test-estadisticas.php'])
     phpfiles=list((ROOT/'system').rglob('*.php'))+list((ROOT/'application').rglob('*.php'))+[ROOT/'index.php',ROOT/'dev-router.php']+list((ROOT/'scripts').glob('*.php'))
     for file in phpfiles: run([PHP,'-l',file],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
     check('Sintaxis PHP: '+str(len(phpfiles))+' archivos',True)

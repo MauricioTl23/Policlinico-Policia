@@ -93,3 +93,7 @@ Para continuar programando, lee [CONTINUAR-DESARROLLO.md](CONTINUAR-DESARROLLO.m
 ## Interfaz renovada
 
 El sistema usa la interfaz POLI Salud, con navegación lateral, directorios con búsqueda y pestañas, contexto del paciente y avisos al guardar. Consulta [DISENO.md](DISENO.md) para conocer el recorrido y los archivos del diseño.
+
+## Estadísticas del administrador
+
+El Administrador Consultorio dispone del apartado **Estadísticas** en el menú lateral: consultas, pacientes atendidos, nuevos historiales, signos vitales, especialidades, diagnósticos, actividad por profesional y demografía. Incluye filtros, CSV e impresión. Consulta [ESTADISTICAS.md](ESTADISTICAS.md) para los criterios y pruebas.

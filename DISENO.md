@@ -34,8 +34,10 @@ Los nombres de campos, destinos de formularios y rutas clínicas se conservan. L
 
 ## Verificación
 
-Ejecuta `./scripts/dev.sh test` para las 39 comprobaciones de arranque, roles, paciente, edición y PDF, además de la sintaxis de 299 archivos PHP y CRUD PostgreSQL. La revisión en navegador comprueba la búsqueda, las pestañas, los modales, la carga AJAX de datos y el menú adaptable. El rediseño no modifica las tablas ni los registros originales.
+Ejecuta `./scripts/dev.sh test` para las 64 comprobaciones de arranque, roles, paciente, edición y PDF, además de la sintaxis de 303 archivos PHP y CRUD PostgreSQL. La revisión en navegador comprueba la búsqueda, las pestañas, los modales, la carga AJAX de datos y el menú adaptable. El rediseño no modifica las tablas ni los registros originales.
 
 La interfaz anterior se conservó en `.local/diseno-anterior-20261015-175710/`. Git también permite comparar todos los cambios de este rediseño.
 
 Las capturas están en `.local/capturas/` y el detalle de la revisión visual en `.local/revision-visual.json`. La revisión visual incluyó registro y edición de un paciente ficticio, una consulta con signos vitales, teclado, navegación móvil y odontograma; ese paciente y su consulta se retiraron al finalizar.
+
+La ampliación de Estadísticas incorpora además 19 comprobaciones de cálculo con datos revertidos; sus estilos están en `assets/css/estadisticas.css`.
