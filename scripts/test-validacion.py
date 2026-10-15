@@ -4,7 +4,7 @@ from pathlib import Path
 import runpy,urllib.request,http.cookiejar,secrets,json,re,datetime
 ROOT=Path(__file__).resolve().parent.parent
 m=runpy.run_path(str(ROOT/'scripts/dev.py'),run_name='dev_module');cfg=m['settings']();base=cfg['APP_BASE_URL'];request=m['request'];sql=m['sql']
-checks=[];ci='TESTVAL-'+secrets.token_hex(6).upper();patient=None;history=None;staff=None;dependent=None;linked=[]
+checks=[];ci=m['new_test_ci'](cfg)+'-1A';patient=None;history=None;staff=None;dependent=None;linked=[]
 errors=[b'A PHP Error',b'Fatal error',b'Warning:',b'Database Error',b'An uncaught Exception']
 def client(role='admin'):
  c=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()));request(c,base,'Login/consultar',{'user':role+'@pconsultorio.test','pass':cfg['DEV_PASSWORD']});return c
@@ -15,7 +15,7 @@ def rejected(c,path,data,name):
 admin=client()
 form={'ci':ci,'nombre':'  jUAN   mANUEL  ','paterno':"o'connor",'materno':'muñoz','tipo':'PARTICULAR','lugar':'EXTERNO','fechanac':'2000-01-01','genero':'MASCULINO','civil':'SOLTERO','lugarnac':'ORURO','profesion':'PRUEBA','telefono':'+591 71234567','celular':'','direc':'Calle 12 #45','sangre':'O+'}
 try:
- for field,value in [('nombre','Juan 123'),('nombre','123'),('paterno','Gomez9'),('materno','<b>Muñoz</b>'),('nombre','A'*101),('nombre','   '),('ci','12;drop'),('telefono','123'),('celular','hola'),('fechanac','2023-02-29'),('fechanac','2999-01-01'),('fechanac',''),('tipo','OTRO'),('genero','INVALIDO'),('civil','OTRO'),('sangre','Z+'),('direc','A'*501),('nombre[]','array')]:
+ for field,value in [('nombre','Juan 123'),('nombre','123'),('paterno','Gomez9'),('materno','<b>Muñoz</b>'),('nombre','A'*101),('nombre','   '),('ci','12;drop'),('ci','SXSWI11232'),('ci','ABC1234'),('ci','1234567 ABC'),('ci','1234567-ABC'),('telefono','123'),('celular','hola'),('fechanac','2023-02-29'),('fechanac','2999-01-01'),('fechanac',''),('tipo','OTRO'),('genero','INVALIDO'),('civil','OTRO'),('sangre','Z+'),('direc','A'*501),('nombre[]','array')]:
   data=dict(form)
   if field.endswith('[]'):data.pop(field[:-2])
   data[field]=value;rejected(admin,'Paciente/crearParticular',data,'Rechaza paciente '+field+' '+value[:16])

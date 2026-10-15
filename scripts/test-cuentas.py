@@ -4,7 +4,7 @@ from pathlib import Path
 import runpy,urllib.request,http.cookiejar,secrets,re,json
 ROOT=Path(__file__).resolve().parent.parent
 m=runpy.run_path(str(ROOT/'scripts/dev.py'),run_name='dev_module');cfg=m['settings']();base=cfg['APP_BASE_URL'];request=m['request'];sql=m['sql']
-checks=[];suffix=secrets.token_hex(6);ci='TESTCUENTA-'+suffix.upper();email='test-'+suffix+'@pconsultorio.test';password='Prueba-Acceso-'+suffix;newpassword='Nueva-Clave-'+suffix
+checks=[];suffix=secrets.token_hex(6);ci=m['new_test_ci'](cfg);email='test-'+suffix+'@pconsultorio.test';password='Prueba-Acceso-'+suffix;newpassword='Nueva-Clave-'+suffix
 errors=[b'A PHP Error',b'Fatal error',b'Warning:',b'Database Error',b'An uncaught Exception']
 def client():return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def req(c,path,data=None):return request(c,base,path,data)
@@ -29,14 +29,14 @@ try:
  code,body,_=req(admin,'Usuarios');check('Listado administrativo',code==200 and logged(body))
  code,_,_=req(admin,'Usuarios/guardar');check('GET no modifica cuentas',code==405)
  code,_,_=req(admin,'Usuarios/guardar',dict(form,token='incorrecto'));check('CSRF rechazado',code==403)
- for key,value,label in [('email','no-correo','Correo inválido'),('rol','Administrador','Rol ajeno al módulo'),('password','corta','Contraseña corta'),('password_confirm','distinta','Confirmación diferente'),('unidad','','Unidad obligatoria')]:
+ for key,value,label in [('ci','SXSWI11232','CI con letras al inicio'),('email','no-correo','Correo inválido'),('rol','Administrador','Rol ajeno al módulo'),('password','corta','Contraseña corta'),('password_confirm','distinta','Confirmación diferente'),('unidad','','Unidad obligatoria')]:
   code,body,_=req(admin,'Usuarios/guardar',dict(form,**{key:value}));check(label,code==422 and not any(e in body for e in errors) and password.encode() not in body)
  code,body,_=req(admin,'Usuarios/guardar',form);check('Crear personal y cuenta desde formulario',code==200 and logged(body) and email.encode() in body)
  uid=sql(cfg,"SELECT id FROM public.users WHERE email='"+email+"'");pid=sql(cfg,"SELECT personal_id FROM public.users WHERE email='"+email+"'")
  if not uid:raise RuntimeError('No se creó la cuenta')
  check('Contraseña almacenada como bcrypt',sql(cfg,"SELECT password LIKE '$2%' FROM public.users WHERE id="+uid)=='t')
  c=client();code,body,_=login(c,email.upper());check('Ingreso con cuenta recién creada y correo sin distinción de mayúsculas',code==200 and logged(body))
- code,body,_=req(admin,'Usuarios/guardar',dict(form,ci=ci+'OTRO'));check('Correo duplicado rechazado',code==422)
+ code,body,_=req(admin,'Usuarios/guardar',dict(form,ci=ci+'1'));check('Correo duplicado rechazado',code==422)
  code,body,_=req(admin,'Usuarios/guardar',dict(form,email='otro-'+email));check('CI existente requiere vínculo',code==422)
  code,body,_=req(admin,'Usuarios/nuevo?ci='+ci);check('Búsqueda detecta funcionario con cuenta',code==200 and b'Ya tiene cuenta' in body)
  edit=dict(form,token=token(admin,'Usuarios/editar/'+uid),password='',password_confirm='')

@@ -5,7 +5,7 @@ Los formularios de captura ahora comparten reglas por campo en el navegador y en
 | Campo | Regla |
 |---|---|
 | Nombres y apellidos | Letras Unicode, tildes, ñ, espacios, apóstrofes y guiones. Sin dígitos ni otros símbolos. Espacios repetidos se reducen y se aplica formato de nombre: `jUAN   mANUEL` → `Juan Manuel`, `MARÍA JOSÉ` → `María José`, `o'connor` → `O'Connor`. Se preserva la capitalización mixta establecida, como McDonald, y se dejan en minúscula partículas internas como de, del, la y los. |
-| CI | Letras y números con separadores simples (espacio, punto, guion o barra). Se guarda en mayúsculas. No pretende comprobar la validez oficial del documento. |
+| CI | Base numérica y complemento opcional separado por guion, formado por números y una letra: `1234567` o `1234567-1A`. La letra se guarda en mayúscula. Se rechaza `SXSWI11232`, prefijos de letras, espacios, puntos y barras. Es una regla de captura acordada; no comprueba la autenticidad del documento. |
 | Teléfonos y celulares | Entre 7 y 15 dígitos; se permiten + al inicio, espacios, guiones y un par de paréntesis. Son opcionales si se desconocen. El valor histórico `0` se admite como sin dato. Se usan campos de teléfono, sin notación científica ni pérdida de ceros iniciales. |
 | Fechas | Fechas reales con formato ISO y sin fechas futuras en nacimientos, atenciones, informes e impresiones. Se validan años bisiestos. |
 | Horas | Formato HH:MM, de 00:00 a 23:59. |
@@ -38,8 +38,8 @@ Al agregar un campo persistente, declara su regla y obligatoriedad en el perfil 
 
 Comando: `./scripts/dev.sh test`.
 
-Se verificaron 503 comprobaciones: 64 base, 19 de estadísticas, 217 de roles, 65 de cuentas, **66 de reglas de entrada** y **72 de integración HTTP de entradas**. También se verifican el CRUD transaccional y la sintaxis de 315 archivos PHP. La sintaxis del nuevo JavaScript se revisó con Node.
+Se verificaron 514 comprobaciones: 64 base, 19 de estadísticas, 217 de roles, 66 de cuentas, **72 de reglas de entrada** y **76 de integración HTTP de entradas**. También se verifican el CRUD transaccional y la sintaxis de 315 archivos PHP. La sintaxis del nuevo JavaScript se revisó con Node.
 
 Las pruebas nuevas cubren nombres válidos/incorrectos, tildes y Unicode, apóstrofes, espacios y formato, límites de longitud, entradas manipuladas, contactos, fechas y horas imposibles, decimales con coma, números inválidos, presión, listas cerradas, referencias y códigos CIE-10 inexistentes o desalineados. Comprueban que los rechazos no escriben cambios y que las entradas válidas se persisten correctamente, incluyendo notas con dosis y puntuación, prótesis, asegurados y beneficiarios con apóstrofes. Los registros ficticios se eliminan al terminar.
 
-Resultados locales: `.local/pruebas-validacion-reglas.json`, `.local/pruebas-validacion-http.json` y `.local/pruebas-validacion-completo.log`. Se revisaron visualmente los mensajes, la conversión a Juan Manuel, los valores iniciales y el ajuste a 390 px sin desbordamiento horizontal ni errores de consola.
+Resultados locales: `.local/pruebas-validacion-reglas.json`, `.local/pruebas-validacion-http.json` y `.local/pruebas-ci-completo.log`. Se revisaron visualmente los mensajes, la conversión a Juan Manuel, los valores iniciales y el ajuste a 390 px sin desbordamiento horizontal ni errores de consola.

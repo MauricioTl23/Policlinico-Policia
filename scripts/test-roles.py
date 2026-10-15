@@ -28,7 +28,7 @@ for path in ['Paciente/crearParticular','Signo/storep','ConsultaM/store','Consul
     code,body,_=request(anon,base,path,{})
     check('sin sesion','Escritura requiere ingreso: '+path,code==200 and b'login-form' in body and not any(e in body for e in errors))
 admin=client();request(admin,base,'Login/consultar',{'user':'admin@pconsultorio.test','pass':cfg['DEV_PASSWORD']})
-ci='TESTROLES-'+secrets.token_hex(6).upper()
+ci=dev['new_test_ci'](cfg)
 form={'ci':ci,'nombre':'PACIENTE PRUEBA ROLES','paterno':'PRUEBA','materno':'LOCAL','tipo':'PARTICULAR','lugar':'EXTERNO','fechanac':'2018-01-01','genero':'SIN DEFINIR','civil':'SOLTERO','lugarnac':'ORURO','profesion':'PRUEBA','telefono':'0','celular':'0','direc':'PRUEBA LOCAL','sangre':'O+'}
 try:
     code,body,_=request(admin,base,'Paciente/crearParticular',form)

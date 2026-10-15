@@ -39,7 +39,7 @@ class Validacion_entrada
             case 'name':
                 if (!preg_match("/^\\p{L}[\\p{L}\\p{M}]*(?:[ '\x{2019}-]\\p{L}[\\p{L}\\p{M}]*)*$/uD",$value)) { $error='usa solo letras, espacios, apóstrofes o guiones; por ejemplo, Juan Manuel.'; }break;
             case 'ci':
-                if (!preg_match('/^[A-Z0-9]+(?:[ .\/-][A-Z0-9]+)*$/D',$value)) { $error='usa letras, números y separadores simples, sin símbolos especiales.'; }break;
+                if (!preg_match('/^[0-9]+(?:-[0-9]+[A-Z])?$/D',$value)) { $error='usa un CI numérico; el complemento opcional va con guion, por ejemplo 1234567-1A.'; }break;
             case 'phone':
                 $digits=preg_replace('/\D/','',$value);
                 if ($value!=='0' && (!preg_match('/^\+?[0-9 ()-]+$/D',$value)||strlen($digits)<7||strlen($digits)>15||substr_count($value,'(')!==substr_count($value,')')||substr_count($value,'(')>1)) { $error='usa entre 7 y 15 dígitos, con + al inicio si corresponde. Déjalo vacío si no se conoce.'; }break;

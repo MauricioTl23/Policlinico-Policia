@@ -104,8 +104,8 @@ El comando de pruebas también ejecuta `scripts/test-roles.py`: 217 comprobacion
 
 ## Gestión de cuentas
 
-El administrador dispone de **Usuarios → Nuevo usuario** para crear accesos, vincular personal existente y asignar roles. **Gestionar** permite activar/desactivar cuentas y restablecer contraseñas. Todos los roles tienen **Mi contraseña**. Consulta [USUARIOS.md](USUARIOS.md) para el procedimiento y las 65 pruebas adicionales integradas en `./scripts/dev.sh test`.
+El administrador dispone de **Usuarios → Nuevo usuario** para crear accesos, vincular personal existente y asignar roles. **Gestionar** permite activar/desactivar cuentas y restablecer contraseñas. Todos los roles tienen **Mi contraseña**. Consulta [USUARIOS.md](USUARIOS.md) para el procedimiento y las 66 pruebas adicionales integradas en `./scripts/dev.sh test`.
 
 ## Validación de entradas
 
-Los formularios de pacientes, familiares, responsables, usuarios y atención clínica validan el tipo, tamaño y formato de cada campo al capturar y al guardar. Los nombres se normalizan como **Juan Manuel** y rechazan números. Consulta [VALIDACION-DATOS.md](VALIDACION-DATOS.md) para las reglas y las 138 comprobaciones nuevas integradas en `./scripts/dev.sh test` (503 en total).
+Los formularios de pacientes, familiares, responsables, usuarios y atención clínica validan el tipo, tamaño y formato de cada campo al capturar y al guardar. Los nombres se normalizan como **Juan Manuel** y rechazan números. Consulta [VALIDACION-DATOS.md](VALIDACION-DATOS.md) para las reglas y las 148 comprobaciones nuevas integradas en `./scripts/dev.sh test` (514 en total).

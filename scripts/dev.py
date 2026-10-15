@@ -58,6 +58,13 @@ def sql(cfg, query, admin=False):
     env=os.environ.copy();env['PGPASSWORD']=cfg['DB_PASSWORD']
     return run([PG/'psql','-X','-v','ON_ERROR_STOP=1','-h',SOCKET if admin else cfg['DB_HOST'],'-p',cfg['DB_PORT'],'-U','postgres' if admin else cfg['DB_USER'],'-d','postgres' if admin else cfg['DB_NAME'],'-At','-c',query],env=env,capture_output=True,text=True).stdout.strip()
 
+def new_test_ci(cfg):
+    """Reserve a numeric fixture candidate absent from the existing identity tables."""
+    while True:
+        candidate='9'+str(secrets.randbelow(10**9)).zfill(9)
+        count=sql(cfg,"SELECT (SELECT count(*) FROM public.personal WHERE upper(trim(ci))='"+candidate+"')+(SELECT count(*) FROM medic.paciente WHERE upper(trim(ci))='"+candidate+"')")
+        if count=='0': return candidate
+
 def normalize_dump(src,dest):
     # Only rewrite SQL outside COPY blocks: preserve all original record bytes.
     copying=False
@@ -166,7 +173,7 @@ def tests():
             for path in ['Paciente/listasegurado','Paciente/listabeneficiario','Paciente/listaparticular','Informe/informe_med','Informe/informe_est','Informe/informe_ped','Informe/informe_odn','Informe/informe_psi']:
                 code,body,_=request(client,base,path)
                 check(path,code==200 and b'data-app-shell' in body and not any(x in body for x in errors))
-            ci='DEVTEST-'+secrets.token_hex(6).upper()
+            ci=new_test_ci(cfg)
             form={'ci':ci,'nombre':'PRUEBA AUTOMATICA','paterno':'DESARROLLO','materno':'LOCAL','tipo':'PARTICULAR','lugar':'EXTERNO','fechanac':'2000-01-01','genero':'MASCULINO','civil':'SOLTERO','lugarnac':'ORURO','profesion':'PRUEBA','telefono':'0','celular':'0','direc':'ENTORNO LOCAL','sangre':'O+'}
             code,body,_=request(client,base,'Paciente/crearParticular',form)
             row=sql(cfg,"SELECT p.id_paciente,h.id_historial FROM medic.paciente p JOIN medic.historial h ON h.fk_id_paciente=p.id_paciente AND h.tipo='PARTICULAR' WHERE p.ci='"+ci+"'")

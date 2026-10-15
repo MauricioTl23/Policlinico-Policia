@@ -6,7 +6,7 @@ require APPPATH.'libraries/Validacion_entrada.php';$v=new Validacion_entrada();$
 function check($label,$ok) { global $checks;$checks[]=array('name'=>$label,'passed'=>(bool)$ok);echo ($ok?'OK  ':'FAIL ').$label."\n"; }
 $cases=array(
  array('name','juan 123',false),array('name','123',false),array('name','Juan_Manuel',false),array('name','Juan<script>',false),array('name','María José',true),array('name','Muñoz',true),array('name',"O'Connor",true),array('name','Ana-María',true),array('name','李',true),array('name','Juan--Luis',false),array('name',"Mari\u{0301}a",true),
- array('ci','1234567-1A',true),array('ci','AB/1234',true),array('ci','123; DROP',false),array('ci','../123',false),
+ array('ci','1234567-1A',true),array('ci','AB/1234',false),array('ci','1234567',true),array('ci','1234567-1a',true),array('ci','SXSWI11232',false),array('ci','ABC1234',false),array('ci','1234567 ABC',false),array('ci','1234567-ABC',false),array('ci','123; DROP',false),array('ci','../123',false),
  array('phone','+591 71234567',true),array('phone','07123456',true),array('phone','0',true),array('phone','123',false),array('phone','telefono1234567',false),array('phone','7e123456',false),array('phone','1234567890123456',false),
  array('number','12,50',true),array('number','500',true),array('number','500.01',false),array('number','-1',false),array('number','1e2',false),array('number','NaN',false),array('number','2.345',false),
  array('id','1',true),array('id','0',false),array('id','-1',false),array('id','1 OR 1=1',false),array('id','2147483648',false),

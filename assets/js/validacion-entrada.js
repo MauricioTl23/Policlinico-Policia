@@ -30,7 +30,7 @@
     if(!['number','id'].includes(r.type)&&[...value].length>(r.max||2000))return `Usa hasta ${r.max||2000} caracteres.`;
     switch(r.type){
       case 'name': return /^\p{L}[\p{L}\p{M}]*(?:[ '\u2019-]\p{L}[\p{L}\p{M}]*)*$/u.test(value)?'':'Usa solo letras, espacios, apóstrofes o guiones. Ejemplo: Juan Manuel.';
-      case 'ci':return /^[A-Z0-9]+(?:[ .\/-][A-Z0-9]+)*$/.test(value)?'':'Usa letras, números y separadores simples.';
+      case 'ci':return /^[0-9]+(?:-[0-9]+[A-Z])?$/.test(value)?'':'Usa un CI numérico; el complemento opcional va con guion. Ejemplo: 1234567-1A.';
       case 'phone':{
         const n=value.replace(/\D/g,'').length;
         return value==='0'||(/^\+?[0-9 ()-]+$/.test(value)&&n>=7&&n<=15&&(value.match(/\(/g)||[]).length===(value.match(/\)/g)||[]).length&&(value.match(/\(/g)||[]).length<=1)?'':'Usa entre 7 y 15 dígitos. Puedes incluir + al inicio. Déjalo vacío si no se conoce.';
@@ -67,6 +67,7 @@
       if(['name','ci','phone','text','code','email'].includes(r.type))el.maxLength=r.max||2000;
       if(r.type==='date'){el.type='date';if(r.past)el.max=today;}
       if(r.type==='time')el.type='time';
+      if(r.type==='ci'&&el.type!=='hidden'){el.placeholder='1234567 o 1234567-1A';el.title='Número de CI y complemento opcional con guion, como 1234567-1A.';}
       if(r.type==='phone'){el.type='tel';el.inputMode='tel';el.removeAttribute('min');el.removeAttribute('max');el.removeAttribute('pattern');}
       if(r.type==='number'){
         // A text decimal input accepts either decimal separator without number-input rounding.
