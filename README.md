@@ -101,3 +101,7 @@ El Administrador Consultorio dispone del apartado **Estadísticas** en el menú 
 ## Pruebas de los seis roles
 
 El comando de pruebas también ejecuta `scripts/test-roles.py`: 217 comprobaciones de usuarios, permisos y guardado sobre un paciente ficticio que se elimina al terminar. Consulta [PRUEBAS-USUARIOS.md](PRUEBAS-USUARIOS.md) para los resultados y las correcciones realizadas.
+
+## Gestión de cuentas
+
+El administrador dispone de **Usuarios → Nuevo usuario** para crear accesos, vincular personal existente y asignar roles. **Gestionar** permite activar/desactivar cuentas y restablecer contraseñas. Todos los roles tienen **Mi contraseña**. Consulta [USUARIOS.md](USUARIOS.md) para el procedimiento y las 65 pruebas adicionales integradas en `./scripts/dev.sh test`.

@@ -201,6 +201,7 @@ def tests():
     run([PHP,ROOT/'scripts/db-check.php'])
     run([PHP,ROOT/'scripts/test-estadisticas.php'])
     run([sys.executable,ROOT/'scripts/test-roles.py'])
+    run([sys.executable,ROOT/'scripts/test-cuentas.py'])
     phpfiles=list((ROOT/'system').rglob('*.php'))+list((ROOT/'application').rglob('*.php'))+[ROOT/'index.php',ROOT/'dev-router.php']+list((ROOT/'scripts').glob('*.php'))
     for file in phpfiles: run([PHP,'-l',file],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
     check('Sintaxis PHP: '+str(len(phpfiles))+' archivos',True)

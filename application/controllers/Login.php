@@ -19,10 +19,13 @@ class Login extends CI_Controller {
     	$usr=$this->input->post('user');
 		$con=$this->input->post('pass');
 		$this->load->model('usuario_model');
-		$respuesta=$this->usuario_model->verificalogin($usr,$con);
+		$respuesta=is_string($usr)&&is_string($con)?$this->usuario_model->verificalogin($usr,$con):false;
 		if ($respuesta) 
 		{
+			$this->session->sess_regenerate(TRUE);
 			$datosusr = array(
+                'account_id'=>$respuesta[0]->account_id,
+                'credential_version'=>hash('sha256',$respuesta[0]->password),
 				'grado'=>$respuesta[0]->grado,
 				'nombre' =>$respuesta[0]->nombre,
 				'paterno' =>$respuesta[0]->apellido_paterno,
