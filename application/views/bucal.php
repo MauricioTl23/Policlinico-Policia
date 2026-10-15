@@ -112,7 +112,7 @@
                     <textarea class="form-control" id="period" name="period" ><?php echo $bucal['periodontal'];?></textarea>
                 </div>
             </div>
-            <button type='submit' class='btn btn-primary'>Actualizar</button>
+            <button type='submit' class='btn btn-primary'>Guardar cambios</button>
             
         </form>
     </div>

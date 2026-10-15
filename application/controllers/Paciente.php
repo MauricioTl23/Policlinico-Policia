@@ -22,7 +22,7 @@ class Paciente extends CI_Controller {
 		else
         	header('Location: '.base_url());
     }
-    
+
 	public function listabeneficiario()
 	{
 		if($this->session->userdata('login')==1){
@@ -34,9 +34,9 @@ class Paciente extends CI_Controller {
 			$this->load->view('templete/footer',$dato);}
 		else
         	header('Location: '.base_url());
-		
+
 	}
-	
+
 	public function listaparticular()
 	{
 		if($this->session->userdata('login')==1){
@@ -48,26 +48,33 @@ class Paciente extends CI_Controller {
 		else
         header('Location: '.base_url());
     }
-    
+
     public function crearAsegurado($id){
 		$this->paciente_model->storeAsegurado($id);
         header('Location: '.base_url().'Paciente/listasegurado');
-	}  
+	}
+    public function crearParticular(){
+        if ($this->paciente_model->storeParticular()) {
+            $this->session->set_flashdata('ui_success', 'El paciente y su historial clínico se registraron correctamente. Puedes buscarlo en el directorio.');
+        } else {
+            $this->session->set_flashdata('ui_error', 'No se pudo registrar al paciente. Revisa si su cédula de identidad ya está registrada.');
+        }
+        redirect('Paciente/listaparticular');
+    }
 
-	public function crearParticular(){
-        if(!$this->paciente_model->storeParticular())
-			echo '<script>alert("Error, el paciente puede estar registrado");</script>';
-			header('Location: '.base_url().'Paciente/listaparticular');
-	}  
-	
+
 	public function crearBeneficiario($id){
         $this->paciente_model->storeBeneficiario($id);
         header('Location: '.base_url().'Paciente/listabeneficiario');
 	}
-	
+
 	public function updatePart(){
 		$idh=$this->session->userdata('historial')[0];
-        $this->paciente_model->updateParticular();
+        if ($this->paciente_model->updateParticular()) {
+            $this->session->set_flashdata('ui_success', 'Los datos del paciente se guardaron correctamente.');
+        } else {
+            $this->session->set_flashdata('ui_error', 'No se pudieron guardar los cambios. Revisa los datos e inténtalo nuevamente.');
+        }
         header('Location: '.base_url().'Menu/datosPaciente/'.$idh);
 	}
 
@@ -94,7 +101,7 @@ class Paciente extends CI_Controller {
 			p.telefono,p.celular,p.direccion,p.profesion,p.grupo_sanguineo,p.lugar,'SIN' as grado
 			,age(p.fecha_nacimiento) as edad
 			FROM medic.historial h,medic.paciente p
-			where h.fk_id_paciente = p.id_paciente and h.tipo='$htipo' 
+			where h.fk_id_paciente = p.id_paciente and h.tipo='$htipo'
 			and p.id_paciente=$idpac";
 			$paciente=$this->db->query($query);
 			//$this->session->set_userdata(('historial')[3]=>'l');
@@ -120,7 +127,7 @@ class Paciente extends CI_Controller {
 			   'INTERNO' as lugar,
 			   direccion,age(fecha_nacimiento) as edad
 			FROM medic.historial h, public.personal p, domicilio d
-			where h.fk_id_paciente = p.id and p.id=d.personal_id and h.tipo='$htipo' 
+			where h.fk_id_paciente = p.id and p.id=d.personal_id and h.tipo='$htipo'
 			and p.id=$idpac";
 						$paciente=$this->db->query($query);
 			$this->session->set_userdata('historial'[3],$paciente->result_array()[0]['edad']);
@@ -145,15 +152,15 @@ class Paciente extends CI_Controller {
 			   'INTERNO' as lugar,
 			  direccion ,age(fecha_nacimiento) as edad
 			  FROM medic.historial h, public.grupo_familiar p
-			where h.fk_id_paciente = p.id and h.tipo='$htipo' 
-			and p.id=$idpac";	
+			where h.fk_id_paciente = p.id and h.tipo='$htipo'
+			and p.id=$idpac";
 				$paciente=$this->db->query($query);
 			$this->session->set_userdata(['edad'=>$paciente->result_array()[0]['edad']]);
 			echo json_encode($paciente->result());
 		}
 		else
         header('Location: '.base_url().'Paciente/listaparticular');
-		
+
 	}
 
 

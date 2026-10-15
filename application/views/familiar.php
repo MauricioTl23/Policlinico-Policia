@@ -16,7 +16,7 @@
           <div class="modal-content">
             <div class="modal-header">
               <h5 class="modal-title" id="exampleModalLabel">Agregar Familiar</h5>
-              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
             </div>
@@ -112,7 +112,7 @@
                 echo '<td>'.$row['ocupacion'].'</td>';
                 echo '<td>'.$row['telefono'].'</td>';
                 echo '<td>'.$row['direccion'].'</td>';
-                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idfam="'.$row['id_familiar'].'" data-target="#exampleModal2">Actualizar</button></td>';
+                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idfam="'.$row['id_familiar'].'" data-target="#exampleModal2">Guardar cambios</button></td>';
                 echo '</tr>';
             }
             ?>
@@ -126,7 +126,7 @@
           <div class="modal-content">
             <div class="modal-header">
               <h5 class="modal-title" id="exampleModalLabel">Modificar Familiar</h5>
-              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
             </div>
@@ -190,7 +190,7 @@
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-              <button type="submit" class="btn btn-primary">Actualizar</button>
+              <button type="submit" class="btn btn-primary">Guardar cambios</button>
           </form>
             </div>
           </div>

@@ -1,20 +1,22 @@
-<hr>
+<div class="list-jump"><a href="#patient-directory"><i class="fas fa-search" aria-hidden="true"></i> Ir al directorio de pacientes <i class="fas fa-arrow-down" aria-hidden="true"></i></a></div>
+
 <div class="card">
   <div class="card-header text-white bg-success">
-    Pacientes Asegurados 
+    Asegurados
   </div>
   <div class="card-body">
-    <h5 class="card-title">En Consulta <?php echo date("d/m/Y");?></h5>
+    <h5 class="card-title"><span class="live-dot" aria-hidden="true"></span> Atenciones de hoy <span class="card-date"><?php echo date("d/m/Y");?></span></h5>
+    <p class="section-hint">Pacientes con una atención registrada hoy. Para abrir otro historial, vuelve a la pestaña «Directorio de pacientes».</p>
     <table id="example" class="display" style="width:100%">
   <thead class="thead-dark">
         <tr>
-          <th scope="col">NHC</th>
+          <th scope="col">Historial</th>
           <th scope="col">CI</th>
           <th scope="col">Nombre</th>
-          <th scope="col">Paterno</th>
-          <th scope="col">Materno</th>
+          <th scope="col">Ap. paterno</th>
+          <th scope="col">Ap. materno</th>
           <th scope="col">Tipo</th>
-          <th scope="col">Opcion</th>
+          <th scope="col">Acciones</th>
 
         </tr>
       </thead>
@@ -23,8 +25,8 @@
             $query=$this->db->query("SELECT
              h.id_historial,p.id,h.codigo,ci,nombre,apellido_paterno,apellido_materno,h.tipo
              FROM public.personal p, medic.historial h, medic.consulta_signo_vital v
-             where p.id=h.fk_id_paciente 
-             and h.id_historial=v.fk_id_historial 
+             where p.id=h.fk_id_paciente
+             and h.id_historial=v.fk_id_historial
              and date(v.fecha)=current_date
              and tipo='ASEGURADO'");
             foreach ($query->result() as $row){
@@ -36,7 +38,7 @@
                 <td>$row->apellido_materno</td>
                 <td>$row->tipo</td>
                 <td>
-                <a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>VER</a>
+                <a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>Abrir historial</a>
                 </td>
             </tr>";
             };
@@ -46,17 +48,17 @@
   </div>
 </div>
 <hr>
-<div class="card">
+<div class="card directory-card" id="patient-directory">
   <div class="card-header  ">
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-    Registrar Nuevo
+    Registrar paciente
     </button>
   <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="exampleModalLabel">Registro Historial Clinico Asegurado</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <h5 class="modal-title" id="exampleModalLabel">Abrir historial de un asegurado</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
@@ -95,10 +97,10 @@
                     reg[i].addEventListener('click',function(e){
                         if(!confirm('seguro de Crear Historial')){
                             e.preventDefault();
-                        }  
+                        }
                     });
                 }
-        
+
           </script>
         </div>
         <div class="modal-footer">
@@ -109,17 +111,18 @@
   </div>
 </div>
   <div class="card-body">
-    <h5 class="card-title">Listado de Pacientes Asegurados</h5>
+    <h5 class="card-title">Directorio de asegurados</h5>
+    <p class="section-hint">Busca por nombre, cédula de identidad o número de historial.</p>
     <table id="example2" class="display" style="width:100%">
   <thead class="thead-dark">
     <tr>
-      <th scope="col">NHC</th>
+      <th scope="col">Historial</th>
       <th scope="col">CI</th>
       <th scope="col">Grado</th>
       <th scope="col">Nombres</th>
-      <th scope="col">Paterno</th>
-      <th scope="col">Materno</th>
-      <th scope="col">Opcion</th>
+      <th scope="col">Ap. paterno</th>
+      <th scope="col">Ap. materno</th>
+      <th scope="col">Acciones</th>
     </tr>
   </thead>
   <tbody>
@@ -138,8 +141,8 @@
                 <td>$row->apellido_materno</td>
                 <td>";
                 if($rol!='Psicologo')
-                echo "<a class='btn btn-outline-warning' data-idhistorial='$row->id_historial' data-toggle='modal' data-target='#exampleconsulta'>Consulta</a>";
-                echo "<a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>VER</a>
+                echo "<a class='btn btn-outline-warning' data-idhistorial='$row->id_historial' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
+                echo "<a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>Abrir historial</a>
                 </td>
             </tr>";
             };
@@ -152,8 +155,8 @@
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Registrar Datos de Consulta</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <h5 class="modal-title" id="exampleModalLabel">Nueva consulta · Signos vitales</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>

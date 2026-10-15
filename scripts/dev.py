@@ -139,22 +139,22 @@ def tests():
     def check(name,condition):
         checks.append((name,condition));print(('OK  ' if condition else 'FAIL ')+name)
     client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
-    code,body,_=request(client,base,'');check('Pantalla de ingreso',code==200 and b'Ingreso al Sistema' in body)
+    code,body,_=request(client,base,'');check('Pantalla de ingreso',code==200 and b'login-form' in body)
     errors=[b'A PHP Error',b'Fatal error',b'Deprecated',b'Warning:',b'Database Error',b'An uncaught Exception']
     check('Ingreso sin errores PHP',not any(x in body for x in errors))
     for path in ['assets/css/bootstrap.min.css','assets/js/jquery.min.js']:
         code,body,_=request(client,base,path);check('Recurso '+path,code==200 and len(body)>100)
     for path in ['.env','.local/originales/poli.backup','scripts/seed.php','application/config/database.php','.git/config','assets/no-existe.js']:
         code,body,_=request(client,base,path);check('Archivo privado/inexistente bloqueado: '+path,code==404)
-    code,body,_=request(client,base,'Paciente/listaparticular');check('Sin sesion vuelve al ingreso',b'Ingreso al Sistema' in body)
+    code,body,_=request(client,base,'Paciente/listaparticular');check('Sin sesion vuelve al ingreso',b'login-form' in body)
     for user in ['admin','medico','pediatra','odontologo','psicologo','enfermera']:
         client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         code,body,_=request(client,base,'Login/consultar',{'user':user+'@pconsultorio.test','pass':cfg['DEV_PASSWORD']})
-        check('Ingreso rol '+user,code==200 and b'POLI - CONSULTORIO POLICIAL' in body and not any(x in body for x in errors))
+        check('Ingreso rol '+user,code==200 and b'data-app-shell' in body and not any(x in body for x in errors))
         if user=='admin':
             for path in ['Paciente/listasegurado','Paciente/listabeneficiario','Paciente/listaparticular','Informe/informe_med','Informe/informe_est','Informe/informe_ped','Informe/informe_odn','Informe/informe_psi']:
                 code,body,_=request(client,base,path)
-                check(path,code==200 and b'POLI - CONSULTORIO POLICIAL' in body and not any(x in body for x in errors))
+                check(path,code==200 and b'data-app-shell' in body and not any(x in body for x in errors))
             ci='DEVTEST-'+secrets.token_hex(6).upper()
             form={'ci':ci,'nombre':'PRUEBA AUTOMATICA','paterno':'DESARROLLO','materno':'LOCAL','tipo':'PARTICULAR','lugar':'EXTERNO','fechanac':'2000-01-01','genero':'MASCULINO','civil':'SOLTERO','lugarnac':'ORURO','profesion':'PRUEBA','telefono':'0','celular':'0','direc':'ENTORNO LOCAL','sangre':'O+'}
             code,body,_=request(client,base,'Paciente/crearParticular',form)
@@ -179,10 +179,10 @@ def tests():
                         cleanup+='DELETE FROM medic.'+table+' WHERE fk_id_historial='+str(history)+';'
                     cleanup+='DELETE FROM medic.historial WHERE id_historial='+str(history)+';DELETE FROM medic.paciente WHERE id_paciente='+str(patient)+';COMMIT;'
                     sql(cfg,cleanup)
-        code,body,_=request(client,base,'Login/salir');check('Salida rol '+user,b'Ingreso al Sistema' in body)
+        code,body,_=request(client,base,'Login/salir');check('Salida rol '+user,b'login-form' in body)
     for login in [{'user':'admin@pconsultorio.test','pass':'incorrecta'},{'user':"' OR 1=1 --",'pass':cfg['DEV_PASSWORD']}]:
         code,body,_=request(client,base,'Login/consultar',login)
-        check('Credenciales invalidas rechazadas',code==200 and b'Cuenta o Password incorrecto' in body and not any(x in body for x in errors))
+        check('Credenciales invalidas rechazadas',code==200 and 'La cuenta o la contraseña no son correctas'.encode() in body and not any(x in body for x in errors))
     run([PHP,ROOT/'scripts/db-check.php'])
     phpfiles=list((ROOT/'system').rglob('*.php'))+list((ROOT/'application').rglob('*.php'))+[ROOT/'index.php',ROOT/'dev-router.php']+list((ROOT/'scripts').glob('*.php'))
     for file in phpfiles: run([PHP,'-l',file],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)

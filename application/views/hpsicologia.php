@@ -16,7 +16,7 @@
           <div class="modal-content">
             <div class="modal-header">
               <h5 class="modal-title" id="exampleModalLabel">Nuevo Hoja Psicologia</h5>
-              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
             </div>
@@ -118,7 +118,7 @@
                 echo '<td>'.$row['fecha'].'</td>';
                 echo '<td>'.$row['resumen'].'</td>';
                 echo '<td>';
-                echo '<button class="btn btn-warning" data-toggle="modal" data-idhpsi="'.$row['id_psicologia'].'" data-target="#exampleModal2">Actualizar</button>';
+                echo '<button class="btn btn-warning" data-toggle="modal" data-idhpsi="'.$row['id_psicologia'].'" data-target="#exampleModal2">Guardar cambios</button>';
                 echo "<a class='btn btn-info' href='".base_url()."Impresion/hojapsi/".$row['id_psicologia']."'>Imprimir</a>";
                 echo '</td>';
                 echo '</tr>';
@@ -134,7 +134,7 @@
           <div class="modal-content">
             <div class="modal-header">
               <h5 class="modal-title" id="exampleModalLabel">Modificar Hoja Psicologia</h5>
-              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
             </div>
@@ -215,7 +215,7 @@
             </div>
             <div class="modal-footer">
               <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-              <button type="submit" class="btn btn-primary">Actualizar</button>
+              <button type="submit" class="btn btn-primary">Guardar cambios</button>
           </form>
             </div>
           </div>

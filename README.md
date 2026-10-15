@@ -30,7 +30,7 @@ Después de reiniciar la Mac, vuelve a ejecutar `Iniciar.command`. No se necesit
 1. Entra como administrador usando el archivo de accesos.
 2. Abre **Lista de Pacientes → Registrar Nuevo**.
 3. Registra un paciente ficticio, con nombres y apellidos en mayúsculas, fecha de nacimiento y una CI de prueba única.
-4. Busca el registro en la tabla inferior de pacientes. La tabla superior contiene las consultas del día y puede estar vacía.
+4. Busca el registro en la pestaña **Directorio de pacientes**. La pestaña **Atenciones de hoy** contiene las consultas del día y puede estar vacía.
 5. Abre **VER**, comprueba sus datos y edítalos.
 6. Abre la opción de impresión del historial y genera el PDF.
 7. Revisa las listas de asegurados y beneficiarios, y las pantallas de informe.
@@ -76,7 +76,7 @@ Los servidores escuchan solo en esta Mac. El PostgreSQL que ya estaba instalado 
 
 En `.local/originales/` se conservan el ZIP descargado, `poli.backup` y la documentación PDF original. El respaldo de origen es SQL de texto de PostgreSQL 9.5; el instalador elimina únicamente instrucciones incompatibles y cambios de propietario/permisos para restaurarlo de forma transaccional en la base local. Los bloques de datos se conservan.
 
-`.env`, `.local/`, las sesiones y los registros están excluidos de Git. El respaldo contiene información del proyecto original; no subas estas carpetas a repositorios públicos. Git guarda el código original y la preparación local en dos commits. No hay un repositorio remoto configurado.
+`.env`, `.local/`, las sesiones y los registros están excluidos de Git. El respaldo contiene información del proyecto original; no subas estas carpetas a repositorios públicos. Git conserva la importación del código original, la preparación local y las mejoras posteriores. No hay un repositorio remoto configurado.
 
 Para recuperar un respaldo local `.dump`, crea una base nueva y usa `pg_restore --no-owner --no-privileges`; evita restaurar encima de la base en la que estés trabajando. Antes de cambios de estructura, ejecuta `Respaldar.command`.
 
@@ -89,3 +89,7 @@ Para recuperar un respaldo local `.dump`, crea una base nueva y usa `pg_restore 
 - **Finder no abre un `.command`:** ejecútalo desde Terminal, por ejemplo `./Iniciar.command`.
 
 Para continuar programando, lee [CONTINUAR-DESARROLLO.md](CONTINUAR-DESARROLLO.md).
+
+## Interfaz renovada
+
+El sistema usa la interfaz POLI Salud, con navegación lateral, directorios con búsqueda y pestañas, contexto del paciente y avisos al guardar. Consulta [DISENO.md](DISENO.md) para conocer el recorrido y los archivos del diseño.

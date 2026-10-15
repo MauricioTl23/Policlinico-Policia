@@ -116,7 +116,7 @@
             <?php 
             $rol=$this->session->userdata('rol');
             if($rol!='Psicologo')
-            echo "<button type='submit' class='btn btn-primary'>Actualizar</button>";
+            echo "<button type='submit' class='btn btn-primary'>Guardar cambios</button>";
             ?>
         </form>
     </div>

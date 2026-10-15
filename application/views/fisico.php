@@ -74,7 +74,7 @@
                     <input type="text" class="form-control" id="otro" name="otro" value='<?php echo $fisico['otro']?>'>
                 </div>
             </div>
-            <button type='submit' class='btn btn-primary'>Actualizar</button>
+            <button type='submit' class='btn btn-primary'>Guardar cambios</button>
             
         </form>
     </div>

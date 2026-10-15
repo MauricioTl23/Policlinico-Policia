@@ -1,27 +1,29 @@
-<hr>
+<div class="list-jump"><a href="#patient-directory"><i class="fas fa-search" aria-hidden="true"></i> Ir al directorio de pacientes <i class="fas fa-arrow-down" aria-hidden="true"></i></a></div>
+
 <div class="card">
   <div class="card-header text-white bg-success">
-    Pacientes Particular 
+    Particulares y estudiantes
   </div>
   <div class="card-body">
-    <h5 class="card-title">En Consulta <?php echo date("d/m/Y");?></h5>
+    <h5 class="card-title"><span class="live-dot" aria-hidden="true"></span> Atenciones de hoy <span class="card-date"><?php echo date("d/m/Y");?></span></h5>
+    <p class="section-hint">Pacientes con una atención registrada hoy. Para abrir otro historial, vuelve a la pestaña «Directorio de pacientes».</p>
     <table id="example" class="display" style="width:100%">
       <thead class="thead-dark">
         <tr>
-          <th scope="col">NHC</th>
+          <th scope="col">Historial</th>
           <th scope="col">CI</th>
           <th scope="col">Nombre</th>
-          <th scope="col">Paterno</th>
-          <th scope="col">Materno</th>
+          <th scope="col">Ap. paterno</th>
+          <th scope="col">Ap. materno</th>
           <th scope="col">Tipo</th>
-          <th scope="col">Opcion</th>
+          <th scope="col">Acciones</th>
 
         </tr>
       </thead>
       <tbody>
         <?php
             $query=$this->db->query("SELECT h.id_historial,p.id_paciente,h.codigo,ci,nombre,apellido_paterno,apellido_materno,h.tipo
-             FROM medic.paciente p, medic.historial h, medic.consulta_signo_vital v where p.id_paciente=h.fk_id_paciente 
+             FROM medic.paciente p, medic.historial h, medic.consulta_signo_vital v where p.id_paciente=h.fk_id_paciente
              and h.id_historial=v.fk_id_historial and date(v.fecha)=current_date
              and (tipo='PARTICULAR' OR tipo='ESTUDIANTE')");
             foreach ($query->result() as $row){
@@ -33,7 +35,7 @@
                 <td>$row->apellido_materno</td>
                 <td>$row->tipo</td>
                 <td>
-                <a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>VER</a>
+                <a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>Abrir historial</a>
                 </td>
             </tr>";
             };
@@ -43,17 +45,17 @@
   </div>
 </div>
 <hr>
-<div class="card">
+<div class="card directory-card" id="patient-directory">
   <div class="card-header ">
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-      Registrar Nuevo
+      Registrar paciente
     </button>
     <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Registro de Paciente </h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <h5 class="modal-title" id="exampleModalLabel">Registrar nuevo paciente</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
@@ -62,7 +64,7 @@
               <div class="form-row">
                 <div class="form-group col-md-4">
                   <label for="ci">CI:</label>
-                  <input type="text" class="form-control" id="ci" name="ci" required placeholder="Cedula de Identidad">
+                  <input type="text" class="form-control" id="ci" name="ci" required placeholder="Cédula de identidad">
                   <span id='cierror' name='cierror' style='color:red;'></span>
                 </div>
                 <div class="form-group col-md-4">
@@ -84,11 +86,11 @@
 
               <div class="form-row">
                 <div class="form-group col-md-4">
-                  <label for="paterno">Paterno:</label>
+                  <label for="paterno">Apellido paterno:</label>
                   <input type="text" class="form-control" id="paterno" name="paterno" required placeholder="apellido paterno" pattern="[A-Z]+" min='1'>
                 </div>
                 <div class="form-group col-md-4">
-                  <label for="materno">Materno:</label>
+                  <label for="materno">Apellido materno:</label>
                   <input type="text" class="form-control" id="materno" name="materno" required placeholder="apellido materno">
                 </div>
                 <div class="form-group col-md-4">
@@ -98,15 +100,15 @@
               </div>
               <div class="form-row">
                 <div class="form-group col-md-4">
-                    <label for="lugarnac">Lugar Nacimiento:</label>
+                    <label for="lugarnac">Lugar de nacimiento:</label>
                     <input type="text" class="form-control" id="lugarnac" name="lugarnac" value=''>
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="fechanac">Fecha Nacimiento:</label>
+                    <label for="fechanac">Fecha de nacimiento:</label>
                     <input type="date" class="form-control" id="fechanac" required name="fechanac" value="<?php echo date("Y-m-d");?>" >
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="sangre">Grupo Sanguinea:</label>
+                    <label for="sangre">Grupo sanguíneo:</label>
                     <select id="sangre" name="sangre" class="form-control">
                         <option selected value='O+'>O+</option>
                         <option value='O-'>O-</option>
@@ -121,7 +123,7 @@
               </div>
               <div class="form-row">
                 <div class="form-group col-md-4">
-                  <label for="genero">Genero:</label>
+                  <label for="genero">Género:</label>
                   <select id="genero" name="genero" class="form-control">
                         <option value='MASCULINO'>MASCULINO</option>
                         <option value='FEMENINO'>FEMENINO</option>
@@ -129,7 +131,7 @@
                     </select>
                 </div>
                 <div class="form-group col-md-4">
-                  <label for="civil">Estado Civil:</label>
+                  <label for="civil">Estado civil:</label>
                   <select id="civil" name="civil" class="form-control">
                         <option selected value='SOLTERO'>SOLTERO</option>
                         <option value='CASADO'>CASADO</option>
@@ -139,18 +141,18 @@
                     </select>
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="profesion">Profesion:</label>
+                    <label for="profesion">Profesión:</label>
                     <input type="text" class="form-control" id="profesion" name="profesion" value=''>
                 </div>
               </div>
 
               <div class="form-row">
                 <div class="form-group col-md-4">
-                  <label for="direc">Direccion:</label>
+                  <label for="direc">Dirección:</label>
                     <input type="text" class="form-control" id="direc" name="direc" value='' placeholder='# calles'>
                 </div>
                 <div class="form-group col-md-4">
-                  <label for="telefono">Telefono:</label>
+                  <label for="telefono">Teléfono:</label>
                   <input type="number" class="form-control" id="telefono" name="telefono" min=0 value=0>
                 </div>
                 <div class="form-group col-md-4">
@@ -161,7 +163,7 @@
 
           </div>
           <div class="modal-footer">
-            <button type="submit" class="btn btn-primary" id='crear' name='crear'>Crear Historia Clinica</button>
+            <button type="submit" class="btn btn-primary" id='crear' name='crear'>Crear historial clínico</button>
             <button type="button" class="btn btn-danger" data-dismiss="modal">Cancelar</button>
           </div>
           </form>
@@ -170,17 +172,18 @@
     </div>
   </div>
   <div class="card-body">
-    <h5 class="card-title">Listado de Pacientes Asegurados</h5>
+    <h5 class="card-title">Directorio de particulares y estudiantes</h5>
+    <p class="section-hint">Busca por nombre, cédula de identidad o número de historial.</p>
     <table id="example2" class="display" style="width:100%">
       <thead class="thead-dark">
         <tr>
-          <th scope="col">NHC</th>
+          <th scope="col">Historial</th>
           <th scope="col">CI</th>
           <th scope="col">Nombres</th>
-          <th scope="col">Paterno</th>
-          <th scope="col">Materno</th>
+          <th scope="col">Ap. paterno</th>
+          <th scope="col">Ap. materno</th>
           <th scope="col">Tipo</th>
-          <th scope="col">Opcion</th>
+          <th scope="col">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -199,8 +202,8 @@
                 <td>$row->tipo</td>
                 <td>";
                 if($rol!='Psicologo')
-                echo "<a class='btn reg btn-outline-warning' data-idhistorial='$row->id_historial' data-toggle='modal' data-target='#exampleconsulta'>Consulta</a>";
-                echo "<a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>VER</a>
+                echo "<a class='btn reg btn-outline-warning' data-idhistorial='$row->id_historial' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
+                echo "<a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>Abrir historial</a>
                 </td>
             </tr>";
             };
@@ -208,15 +211,15 @@
       </tbody>
     </table>
 
-    
+
   </div>
 </div>
 <div class="modal fade" id="exampleconsulta" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Registrar Datos de Consulta</h5>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <h5 class="modal-title" id="exampleModalLabel">Nueva consulta · Signos vitales</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>

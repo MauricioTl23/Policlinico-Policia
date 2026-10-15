@@ -7,15 +7,15 @@
         <h3 style='text-align:center;'><p>Pacientes Esbapol Atendidos en Medicina General</p></h3>
         <br>
         <form action="<?php echo base_url();?>Informe/imp_med_est" method="post">
-            <input type="date" id='fec' name='fec' max='<? echo date();?>' value='<?php echo date('Y-m-d');?>'>
+            <input type="date" id='fec' name='fec' max='<?=date('Y-m-d')?>' value='<?php echo date('Y-m-d');?>'>
             <select name="esbapol" id="esbapol">
                 <option value="">Seleccione</option>
                 <option value="ESBAPOL HUANUNI">ESBAPOL HUANUNI</option>
                 <option value="ESBAPOL CARACOLLO">ESBAPOL CARACOLLO</option>
             </select>
-            <button type='submit' class='btn btn-info'>Imprmir</button>
+            <button type='submit' class='btn btn-info'>Imprimir informe</button>
             </form>
-            <button class='btn btn-info' id='generar'>GENERAR</button>
+            <button class='btn btn-info' id='generar'>Consultar informe</button>
         <hr>
         <table class="table" style="width:100%">
         <thead>

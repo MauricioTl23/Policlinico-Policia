@@ -1,0 +1,41 @@
+# Interfaz POLI Salud
+
+La interfaz se renovó el 15 de octubre de 2026 con una identidad común para el acceso, el inicio, los directorios, los historiales y los informes.
+
+## Uso
+
+- **Inicio** reúne los accesos habituales y cifras reales de la base. Las atenciones se cuentan por paciente y día a partir de sus signos vitales.
+- **Asegurados**, **Beneficiarios** y **Particulares y estudiantes** abren su directorio. Busca por nombre, CI o número de historial.
+- **Atenciones de hoy** muestra una vista separada de quienes tienen signos vitales registrados en la fecha actual.
+- **Registrar paciente** permite abrir un nuevo historial. **Nueva consulta** registra sus signos vitales. **Abrir historial** entra a la información clínica.
+- Dentro de un historial, el menú presenta las secciones que corresponden al rol. La tarjeta superior identifica al paciente y permite volver a cambiarlo.
+- **Informes de atención** agrupa los reportes por especialidad.
+- En una pantalla pequeña, usa el botón de menú. Puedes cerrarlo con la X, tocando el fondo o con Escape.
+
+Los avisos confirman cuando el registro o la actualización del paciente se completan. En el acceso, los errores se muestran junto al formulario y se puede revelar u ocultar la contraseña.
+
+## Mantener el diseño
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| `assets/css/clinico.css` | Colores, tipografía, componentes, tablas y adaptación a pantallas pequeñas |
+| `assets/js/clinico.js` | Menú móvil, pestañas del directorio, accesibilidad y tablas en español |
+| `assets/js/login-ui.js` | Mostrar/ocultar contraseña |
+| `application/views/templete/shell.php` | Navegación compartida, encabezado y contexto del paciente |
+| `application/views/templete/header.php` | Entrada a la estructura general |
+| `application/views/templete/menu.php` | Entrada a la estructura de un historial |
+| `application/views/templete/footer.php` | Pie y carga de scripts |
+| `application/views/principal.php` | Resumen de actividad y accesos directos |
+| `application/views/login.php` | Pantalla de acceso |
+
+Los colores principales están definidos como variables CSS: verde petróleo `--nav`, verde de acción `--teal`, acento suave `--mint`, fondo `--canvas` y texto `--text`. Los iconos, estilos y scripts se sirven localmente, incluida la traducción de las tablas; la interfaz no necesita cargar fuentes ni traducciones desde un CDN.
+
+Los nombres de campos, destinos de formularios y rutas clínicas se conservan. Los controladores Login y Paciente tienen ajustes de mensajes para presentar errores y confirmaciones dentro de la interfaz.
+
+## Verificación
+
+Ejecuta `./scripts/dev.sh test` para las 39 comprobaciones de arranque, roles, paciente, edición y PDF, además de la sintaxis de 299 archivos PHP y CRUD PostgreSQL. La revisión en navegador comprueba la búsqueda, las pestañas, los modales, la carga AJAX de datos y el menú adaptable. El rediseño no modifica las tablas ni los registros originales.
+
+La interfaz anterior se conservó en `.local/diseno-anterior-20261015-175710/`. Git también permite comparar todos los cambios de este rediseño.
+
+Las capturas están en `.local/capturas/` y el detalle de la revisión visual en `.local/revision-visual.json`. La revisión visual incluyó registro y edición de un paciente ficticio, una consulta con signos vitales, teclado, navegación móvil y odontograma; ese paciente y su consulta se retiraron al finalizar.

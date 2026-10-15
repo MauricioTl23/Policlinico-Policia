@@ -1,18 +1,18 @@
 <hr>
 <div class="card">
     <div class="card-header bg-success">
-        Datos del Paciente
+        Información del paciente
     </div>
     <div class="card-body">
-        <h3 style='text-align:center;'><p>HISTORIA CLINICA</p></h3>
+        <h3 style='text-align:center;'><p>Identificación y contacto</p></h3>
         <form action="<?php echo base_url();?>Paciente/updatePart" method="post">
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    <label>NHC: </label>
+                    <label>N.º de historial: </label>
                     <label id="codigo" name="codigo" readonly></label>
                 </div>
                 <div class="form-group col-md-6">
-                    <label>Fecha Creacion:</label>
+                    <label>Fecha de apertura:</label>
                     <label id="fecha" name="fecha" readonly></label>
                 </div>
             </div>
@@ -20,7 +20,7 @@
             <div class="form-row">
             <div class="form-group col-md-4">
                 <label for="ci">CI:</label>
-                <input type="text" class="form-control" id="ci" name="ci" required placeholder="Cedula de Identidad">
+                <input type="text" class="form-control" id="ci" name="ci" required placeholder="Cédula de identidad">
                 <input type="hidden" id="idpac" name="idpac" required>
             </div>
             <div class="form-group col-md-4">
@@ -50,15 +50,15 @@
 
   <div class="form-row">
   <div class="form-group col-md-3">
-      <label for="grado">grado:</label>
+      <label for="grado">Grado:</label>
       <input type="text" class="form-control" id="grado" name="grado" readonly >
     </div>    
     <div class="form-group col-md-3">
-      <label for="paterno">Paterno:</label>
+      <label for="paterno">Apellido paterno:</label>
       <input type="text" class="form-control" id="paterno" name="paterno" required placeholder="apellido paterno">
     </div>
     <div class="form-group col-md-3">
-      <label for="materno">Materno:</label>
+      <label for="materno">Apellido materno:</label>
       <input type="text" class="form-control" id="materno" name="materno" required placeholder="apellido materno">
     </div>
     <div class="form-group col-md-3">
@@ -68,15 +68,15 @@
   </div>
   <div class="form-row">
     <div class="form-group col-md-4">
-        <label for="lugarnac">Lugar Nacimiento:</label>
+        <label for="lugarnac">Lugar de nacimiento:</label>
         <input type="text" class="form-control" id="lugarnac" name="lugarnac" value=''>
     </div>
     <div class="form-group col-md-4">
-        <label for="fechanac">Fecha Nacimiento:</label>
+        <label for="fechanac">Fecha de nacimiento:</label>
         <input type="date" class="form-control" id="fechanac" name="fechanac" value="<?php echo date("Y-m-d");?>" >
     </div>
     <div class="form-group col-md-4">
-        <label for="sangre">Grupo Sanguinea:</label>
+        <label for="sangre">Grupo sanguíneo:</label>
         <select id="sangre" name="sangre" class="form-control">
             <option selected value='O+'>O+</option>
             <option value='O-'>O-</option>
@@ -91,7 +91,7 @@
   </div>
   <div class="form-row">
     <div class="form-group col-md-4">
-      <label for="genero">Genero:</label>
+      <label for="genero">Género:</label>
       <select id="genero" name="genero" class="form-control">
             <option value='MASCULINO'>MASCULINO</option>
             <option value='FEMENINO'>FEMENINO</option>
@@ -99,7 +99,7 @@
         </select>
     </div>
     <div class="form-group col-md-4">
-      <label for="civil">Estado Civil:</label>
+      <label for="civil">Estado civil:</label>
       <select id="civil" name="civil" class="form-control">
             <option selected value='SOLTERO'>SOLTERO</option>
             <option value='CASADO'>CASADO</option>
@@ -109,7 +109,7 @@
         </select>
     </div>
     <div class="form-group col-md-4">
-        <label for="profesion">Profesion:</label>
+        <label for="profesion">Profesión:</label>
         <input type="text" class="form-control" id="profesion" name="profesion" >
     </div>
   </div>
@@ -117,7 +117,7 @@
   <div class="form-row">
 
     <div class="form-group col-md-4">
-      <label for="telefono">Telefono:</label>
+      <label for="telefono">Teléfono:</label>
       <input type="number" class="form-control" id="telefono" name="telefono" min=0 >
     </div>
     <div class="form-group col-md-4">
@@ -128,13 +128,13 @@
   </div>
   <div class="form-row">
     <div class="form-group col-md-12">
-      <label for="direc">Direccion:</label>
+      <label for="direc">Dirección:</label>
         <input type="text" class="form-control" id="direc" name="direc"  placeholder='# calles'>
     </div>
     </div>
             <?php
             if($this->session->userdata('historial')[1]=='PARTICULAR' || $this->session->userdata('historial')[1]=='ESTUDIANTE')
-            echo "<button type='submit' class='btn btn-primary'>Actualizar</button>";
+            echo "<button type='submit' class='btn btn-primary'>Guardar cambios</button>";
             ?>
         </form>
     </div>

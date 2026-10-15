@@ -8,10 +8,10 @@ class Login extends CI_Controller {
 		$this->load->model('usuario_model');
 	}
 
-	public function index()
+	public function index($error = null)
 	{
 		$this->session->sess_destroy();
-		$this->load->view('login');
+		$this->load->view('login', array('login_error' => $error));
 	}
 
 	public function consultar()
@@ -38,8 +38,9 @@ class Login extends CI_Controller {
 			$this->principal();
 		}
 		else
-		{echo "<script> alert('Cuenta o Password incorrecto');</script>";
-		$this->index();}
+		{
+            $this->index('La cuenta o la contraseña no son correctas. Revisa tus datos e inténtalo de nuevo.');
+        }
 	}
 
 	public function principal()

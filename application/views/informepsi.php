@@ -7,11 +7,11 @@
         <h3 style='text-align:center;'><p>Pacientes Atendidos en Psicologia</p></h3>
         <br>
         <form action="<?php echo base_url();?>Informe/informe_psi" method="post">
-            <input type="date" id='fec' name='fec' max='<? echo date();?>' value='<?php echo $fec;?>'>
-            <button type="submit" class='btn btn-info'>GENERAR</button>
+            <input type="date" id='fec' name='fec' max='<?=date('Y-m-d')?>' value='<?php echo $fec;?>'>
+            <button type="submit" class='btn btn-info'>Consultar informe</button>
         </form>
         <form action="<?php echo base_url();?>Informe/imp_inf_psi" method="post">
-            <input type="date" id='fec1' name='fec1' max='<? echo date();?>' value='<?php echo $fec;?>' hidden>
+            <input type="date" id='fec1' name='fec1' max='<?=date('Y-m-d')?>' value='<?php echo $fec;?>' hidden>
             <button type="submit" class='btn btn-info'>Imprimir</button>
         </form>
         <hr>

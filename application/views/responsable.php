@@ -16,7 +16,7 @@
 
   <div class="form-row">
     <div class="form-group col-md-12">
-      <label for="domicilio">Direccion:</label>
+      <label for="domicilio">Dirección:</label>
       <input type="text" class="form-control" id="domicilio" name="domicilio" value='<?php echo $respon['domicilio'];?>'>
     </div>
     
@@ -27,13 +27,13 @@
         <input type="text" class="form-control" id="celular" name="celular" value='<?php echo $respon['celular'];?>' >
     </div>
     <div class="form-group col-md-6">
-        <label for="telefono">Telefono:</label>
+        <label for="telefono">Teléfono:</label>
         <input type="text" class="form-control" id="telefono" name="telefono" value='<?php echo $respon['telefono'];?>'>
     </div>
     </div>
             <?php
             if($this->session->userdata('historial')[1]=='PARTICULAR' || $this->session->userdata('historial')[1]=='ESTUDIANTE' || $this->session->userdata('historial')[1]=='BENEFICIARIO')
-            echo "<button type='submit' class='btn btn-primary'>Actualizar</button>";
+            echo "<button type='submit' class='btn btn-primary'>Guardar cambios</button>";
             ?>
         </form>
     </div>
