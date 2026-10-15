@@ -1,0 +1,2324 @@
+{
+  "bucal/update": {
+    "fields": {
+      "higiene": {
+        "type": "choice",
+        "max": 20,
+        "label": "Higiene",
+        "options": [
+          "BUENO",
+          "REGULAR",
+          "MALO"
+        ]
+      },
+      "protesis": {
+        "type": "choice",
+        "max": 20,
+        "label": "Protesis",
+        "options": [
+          "NO",
+          "FIJA",
+          "REMOVIBLE"
+        ]
+      },
+      "patprot": {
+        "type": "text",
+        "max": 500,
+        "label": "Patprot"
+      },
+      "dentario": {
+        "type": "text",
+        "max": 500,
+        "label": "Dentario"
+      },
+      "mucosa": {
+        "type": "text",
+        "max": 500,
+        "label": "Mucosa"
+      },
+      "glandula": {
+        "type": "text",
+        "max": 500,
+        "label": "Glandula"
+      },
+      "lengua": {
+        "type": "text",
+        "max": 500,
+        "label": "Lengua"
+      },
+      "oclusion": {
+        "type": "text",
+        "max": 500,
+        "label": "Oclusion"
+      },
+      "labio": {
+        "type": "text",
+        "max": 500,
+        "label": "Labio"
+      },
+      "atm": {
+        "type": "text",
+        "max": 500,
+        "label": "Atm"
+      },
+      "otro": {
+        "type": "text",
+        "max": 1000,
+        "label": "Otro"
+      },
+      "obser": {
+        "type": "text",
+        "max": 1000,
+        "label": "Obser"
+      },
+      "tartaro": {
+        "type": "text",
+        "max": 1000,
+        "label": "Tartaro"
+      },
+      "mov": {
+        "type": "text",
+        "max": 1000,
+        "label": "Mov"
+      },
+      "period": {
+        "type": "text",
+        "max": 1000,
+        "label": "Period"
+      },
+      "idbucal": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idbucal"
+      },
+      "estpro": {
+        "type": "text",
+        "max": 500,
+        "label": "Estado de la prótesis"
+      }
+    },
+    "required": [
+      "idbucal",
+      "higiene",
+      "protesis"
+    ]
+  },
+  "hpsicologia/update": {
+    "fields": {
+      "resumen2": {
+        "type": "text",
+        "max": 1500,
+        "label": "Resumen"
+      },
+      "valorado2": {
+        "type": "text",
+        "max": 1500,
+        "label": "Valorado"
+      },
+      "iq2": {
+        "type": "text",
+        "max": 1000,
+        "label": "Iq"
+      },
+      "depre2": {
+        "type": "text",
+        "max": 1000,
+        "label": "Depre"
+      },
+      "ansie2": {
+        "type": "text",
+        "max": 1000,
+        "label": "Ansie"
+      },
+      "person2": {
+        "type": "text",
+        "max": 1000,
+        "label": "Person"
+      },
+      "hsocial2": {
+        "type": "text",
+        "max": 1000,
+        "label": "Hsocial"
+      },
+      "conducta2": {
+        "type": "text",
+        "max": 2000,
+        "label": "Conducta"
+      },
+      "prelim2": {
+        "type": "text",
+        "max": 2000,
+        "label": "Prelim"
+      },
+      "recomen2": {
+        "type": "text",
+        "max": 2000,
+        "label": "Recomen"
+      },
+      "idhpsi": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idhpsi"
+      }
+    },
+    "required": [
+      "idhpsi",
+      "resumen2"
+    ]
+  },
+  "hpsicologia/store": {
+    "fields": {
+      "resumen": {
+        "type": "text",
+        "max": 1500,
+        "label": "Resumen"
+      },
+      "valorado": {
+        "type": "text",
+        "max": 1500,
+        "label": "Valorado"
+      },
+      "iq": {
+        "type": "text",
+        "max": 1000,
+        "label": "Iq"
+      },
+      "depre": {
+        "type": "text",
+        "max": 1000,
+        "label": "Depre"
+      },
+      "ansie": {
+        "type": "text",
+        "max": 1000,
+        "label": "Ansie"
+      },
+      "person": {
+        "type": "text",
+        "max": 1000,
+        "label": "Person"
+      },
+      "hsocial": {
+        "type": "text",
+        "max": 1000,
+        "label": "Hsocial"
+      },
+      "conducta": {
+        "type": "text",
+        "max": 2000,
+        "label": "Conducta"
+      },
+      "prelim": {
+        "type": "text",
+        "max": 2000,
+        "label": "Prelim"
+      },
+      "recomen": {
+        "type": "text",
+        "max": 2000,
+        "label": "Recomen"
+      }
+    },
+    "required": [
+      "resumen"
+    ]
+  },
+  "hpsicologia/dato_hpsi": {
+    "fields": {
+      "idhpsi": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idhpsi"
+      }
+    },
+    "required": [
+      "idhpsi"
+    ]
+  },
+  "antecedente/update": {
+    "fields": {
+      "alergia": {
+        "type": "text",
+        "max": 500,
+        "label": "Alergia"
+      },
+      "asma": {
+        "type": "text",
+        "max": 500,
+        "label": "Asma"
+      },
+      "diabete": {
+        "type": "text",
+        "max": 500,
+        "label": "Diabete"
+      },
+      "tuber": {
+        "type": "text",
+        "max": 500,
+        "label": "Tuber"
+      },
+      "hipert": {
+        "type": "text",
+        "max": 500,
+        "label": "Hipert"
+      },
+      "hepat": {
+        "type": "text",
+        "max": 500,
+        "label": "Hepat"
+      },
+      "enfgast": {
+        "type": "text",
+        "max": 500,
+        "label": "Enfgast"
+      },
+      "chagas": {
+        "type": "text",
+        "max": 500,
+        "label": "Chagas"
+      },
+      "enfrenal": {
+        "type": "text",
+        "max": 500,
+        "label": "Enfrenal"
+      },
+      "hemorra": {
+        "type": "text",
+        "max": 500,
+        "label": "Hemorra"
+      },
+      "epilep": {
+        "type": "text",
+        "max": 500,
+        "label": "Epilep"
+      },
+      "cardio": {
+        "type": "text",
+        "max": 500,
+        "label": "Cardio"
+      },
+      "cancer": {
+        "type": "text",
+        "max": 500,
+        "label": "Cancer"
+      },
+      "its": {
+        "type": "text",
+        "max": 500,
+        "label": "Its"
+      },
+      "vih": {
+        "type": "text",
+        "max": 500,
+        "label": "Vih"
+      },
+      "transpsi": {
+        "type": "text",
+        "max": 500,
+        "label": "Transpsi"
+      },
+      "itu": {
+        "type": "text",
+        "max": 500,
+        "label": "Itu"
+      },
+      "otro": {
+        "type": "text",
+        "max": 1000,
+        "label": "Otro"
+      },
+      "nopat": {
+        "type": "text",
+        "max": 1000,
+        "label": "Nopat"
+      },
+      "fampat": {
+        "type": "text",
+        "max": 1000,
+        "label": "Fampat"
+      },
+      "famnopat": {
+        "type": "text",
+        "max": 1000,
+        "label": "Famnopat"
+      },
+      "idant": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idant"
+      }
+    },
+    "required": [
+      "idant"
+    ]
+  },
+  "consultap/update": {
+    "fields": {
+      "actividad2": {
+        "type": "choice",
+        "max": 20,
+        "label": "Actividad",
+        "options": [
+          "EVALUACION",
+          "PREVENCION",
+          "INTERVENCION",
+          "ASESORAMIENTO"
+        ]
+      },
+      "nivel2": {
+        "type": "choice",
+        "max": 20,
+        "label": "Nivel de intervención",
+        "options": [
+          "INDIVIDUAL",
+          "PAREJA",
+          "FAMILIAR"
+        ]
+      },
+      "obser2": {
+        "type": "text",
+        "max": 2000,
+        "label": "Obser"
+      },
+      "cie102": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Diagnóstico CIE-10"
+      },
+      "idpsi": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idpsi"
+      },
+      "cod2": {
+        "type": "code",
+        "max": 10,
+        "label": "Código CIE-10"
+      }
+    },
+    "required": [
+      "idpsi",
+      "actividad2",
+      "nivel2",
+      "cie102"
+    ]
+  },
+  "consultap/store": {
+    "fields": {
+      "fecha": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha",
+        "past": true
+      },
+      "hora": {
+        "type": "time",
+        "max": 5,
+        "label": "Hora"
+      },
+      "actividad": {
+        "type": "choice",
+        "max": 20,
+        "label": "Actividad",
+        "options": [
+          "EVALUACION",
+          "PREVENCION",
+          "INTERVENCION",
+          "ASESORAMIENTO"
+        ]
+      },
+      "nivel": {
+        "type": "choice",
+        "max": 20,
+        "label": "Nivel de intervención",
+        "options": [
+          "INDIVIDUAL",
+          "PAREJA",
+          "FAMILIAR"
+        ]
+      },
+      "obser": {
+        "type": "text",
+        "max": 2000,
+        "label": "Obser"
+      },
+      "cie10": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Diagnóstico CIE-10"
+      },
+      "cod": {
+        "type": "code",
+        "max": 10,
+        "label": "Código CIE-10"
+      }
+    },
+    "required": [
+      "fecha",
+      "hora",
+      "actividad",
+      "nivel",
+      "cie10"
+    ]
+  },
+  "consultap/dato_psi": {
+    "fields": {
+      "idpsi": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idpsi"
+      }
+    },
+    "required": [
+      "idpsi"
+    ]
+  },
+  "consultap/dato_cie": {
+    "fields": {
+      "idcie": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idcie"
+      }
+    },
+    "required": [
+      "idcie"
+    ]
+  },
+  "consultap/dato_codigo": {
+    "fields": {
+      "codigo": {
+        "type": "code",
+        "max": 10,
+        "label": "Codigo"
+      }
+    },
+    "required": [
+      "codigo"
+    ]
+  },
+  "responsable/update": {
+    "fields": {
+      "nombre": {
+        "type": "name",
+        "max": 200,
+        "label": "Nombres"
+      },
+      "domicilio": {
+        "type": "text",
+        "max": 200,
+        "label": "Domicilio"
+      },
+      "telefono": {
+        "type": "phone",
+        "max": 30,
+        "label": "Teléfono"
+      },
+      "celular": {
+        "type": "phone",
+        "max": 30,
+        "label": "Celular"
+      },
+      "idres": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idres"
+      }
+    },
+    "required": [
+      "idres",
+      "nombre"
+    ]
+  },
+  "signo/storep": {
+    "fields": {
+      "idhist": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idhist"
+      },
+      "talla": {
+        "type": "number",
+        "max": 400,
+        "label": "Talla",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "peso": {
+        "type": "number",
+        "max": 500,
+        "label": "Peso",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "tempt": {
+        "type": "number",
+        "max": 100,
+        "label": "Temperatura",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "fc": {
+        "type": "number",
+        "max": 300,
+        "label": "Frecuencia cardíaca",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      },
+      "pa": {
+        "type": "pressure",
+        "max": 20,
+        "label": "Presión arterial"
+      },
+      "fr": {
+        "type": "number",
+        "max": 100,
+        "label": "Frecuencia respiratoria",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      }
+    },
+    "required": [
+      "idhist",
+      "talla",
+      "peso",
+      "tempt",
+      "fc",
+      "pa",
+      "fr"
+    ]
+  },
+  "signo/storea": {
+    "fields": {
+      "idhist": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idhist"
+      },
+      "talla": {
+        "type": "number",
+        "max": 400,
+        "label": "Talla",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "peso": {
+        "type": "number",
+        "max": 500,
+        "label": "Peso",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "tempt": {
+        "type": "number",
+        "max": 100,
+        "label": "Temperatura",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "fc": {
+        "type": "number",
+        "max": 300,
+        "label": "Frecuencia cardíaca",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      },
+      "pa": {
+        "type": "pressure",
+        "max": 20,
+        "label": "Presión arterial"
+      },
+      "fr": {
+        "type": "number",
+        "max": 100,
+        "label": "Frecuencia respiratoria",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      }
+    },
+    "required": [
+      "idhist",
+      "talla",
+      "peso",
+      "tempt",
+      "fc",
+      "pa",
+      "fr"
+    ]
+  },
+  "signo/storeb": {
+    "fields": {
+      "idhist": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idhist"
+      },
+      "talla": {
+        "type": "number",
+        "max": 400,
+        "label": "Talla",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "peso": {
+        "type": "number",
+        "max": 500,
+        "label": "Peso",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "tempt": {
+        "type": "number",
+        "max": 100,
+        "label": "Temperatura",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "fc": {
+        "type": "number",
+        "max": 300,
+        "label": "Frecuencia cardíaca",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      },
+      "pa": {
+        "type": "pressure",
+        "max": 20,
+        "label": "Presión arterial"
+      },
+      "fr": {
+        "type": "number",
+        "max": 100,
+        "label": "Frecuencia respiratoria",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      }
+    },
+    "required": [
+      "idhist",
+      "talla",
+      "peso",
+      "tempt",
+      "fc",
+      "pa",
+      "fr"
+    ]
+  },
+  "signo/update": {
+    "fields": {
+      "idsigno": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idsigno"
+      },
+      "talla": {
+        "type": "number",
+        "max": 400,
+        "label": "Talla",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "peso": {
+        "type": "number",
+        "max": 500,
+        "label": "Peso",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "tempt": {
+        "type": "number",
+        "max": 100,
+        "label": "Temperatura",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "fc": {
+        "type": "number",
+        "max": 300,
+        "label": "Frecuencia cardíaca",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      },
+      "pa": {
+        "type": "pressure",
+        "max": 20,
+        "label": "Presión arterial"
+      },
+      "fr": {
+        "type": "number",
+        "max": 100,
+        "label": "Frecuencia respiratoria",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      }
+    },
+    "required": [
+      "idsigno",
+      "talla",
+      "peso",
+      "tempt",
+      "fc",
+      "pa",
+      "fr"
+    ]
+  },
+  "paciente/crearparticular": {
+    "fields": {
+      "paterno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido paterno"
+      },
+      "tipo": {
+        "type": "choice",
+        "max": 2000,
+        "label": "Tipo",
+        "options": [
+          "PARTICULAR",
+          "ESTUDIANTE"
+        ]
+      },
+      "ci": {
+        "type": "ci",
+        "max": 255,
+        "label": "CI"
+      },
+      "nombre": {
+        "type": "name",
+        "max": 100,
+        "label": "Nombres"
+      },
+      "materno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido materno"
+      },
+      "genero": {
+        "type": "choice",
+        "max": 255,
+        "label": "Genero",
+        "options": [
+          "MASCULINO",
+          "FEMENINO",
+          "SIN DEFINIR"
+        ]
+      },
+      "civil": {
+        "type": "choice",
+        "max": 100,
+        "label": "Civil",
+        "options": [
+          "SOLTERO",
+          "CASADO",
+          "DIVORCIADO",
+          "VIUDO",
+          "CONCUVINO"
+        ]
+      },
+      "fechanac": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha de nacimiento",
+        "past": true
+      },
+      "lugarnac": {
+        "type": "text",
+        "max": 255,
+        "label": "Lugarnac"
+      },
+      "profesion": {
+        "type": "text",
+        "max": 150,
+        "label": "Profesion"
+      },
+      "telefono": {
+        "type": "phone",
+        "max": 30,
+        "label": "Teléfono"
+      },
+      "celular": {
+        "type": "phone",
+        "max": 30,
+        "label": "Celular"
+      },
+      "direc": {
+        "type": "text",
+        "max": 500,
+        "label": "Direc"
+      },
+      "lugar": {
+        "type": "choice",
+        "max": 100,
+        "label": "Lugar",
+        "options": [
+          "EXTERNO",
+          "ESBAPOL HUANUNI",
+          "ESBAPOL CARACOLLO"
+        ]
+      },
+      "sangre": {
+        "type": "choice",
+        "max": 20,
+        "label": "Sangre",
+        "options": [
+          "O+",
+          "O-",
+          "A+",
+          "A-",
+          "B+",
+          "B-",
+          "AB+",
+          "AB-"
+        ]
+      }
+    },
+    "required": [
+      "ci",
+      "nombre",
+      "fechanac",
+      "tipo",
+      "lugar",
+      "genero",
+      "civil"
+    ]
+  },
+  "paciente/updatepart": {
+    "fields": {
+      "idpac": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Paciente"
+      },
+      "nombre": {
+        "type": "name",
+        "max": 100,
+        "label": "Nombres"
+      },
+      "materno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido materno"
+      },
+      "genero": {
+        "type": "choice",
+        "max": 255,
+        "label": "Genero",
+        "options": [
+          "MASCULINO",
+          "FEMENINO",
+          "SIN DEFINIR"
+        ]
+      },
+      "civil": {
+        "type": "choice",
+        "max": 100,
+        "label": "Civil",
+        "options": [
+          "SOLTERO",
+          "CASADO",
+          "DIVORCIADO",
+          "VIUDO",
+          "CONCUVINO"
+        ]
+      },
+      "fechanac": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha de nacimiento",
+        "past": true
+      },
+      "lugarnac": {
+        "type": "text",
+        "max": 255,
+        "label": "Lugarnac"
+      },
+      "profesion": {
+        "type": "text",
+        "max": 150,
+        "label": "Profesion"
+      },
+      "telefono": {
+        "type": "phone",
+        "max": 30,
+        "label": "Teléfono"
+      },
+      "celular": {
+        "type": "phone",
+        "max": 30,
+        "label": "Celular"
+      },
+      "direc": {
+        "type": "text",
+        "max": 500,
+        "label": "Direc"
+      },
+      "lugar": {
+        "type": "choice",
+        "max": 100,
+        "label": "Lugar",
+        "options": [
+          "EXTERNO",
+          "ESBAPOL HUANUNI",
+          "ESBAPOL CARACOLLO"
+        ]
+      },
+      "sangre": {
+        "type": "choice",
+        "max": 20,
+        "label": "Sangre",
+        "options": [
+          "O+",
+          "O-",
+          "A+",
+          "A-",
+          "B+",
+          "B-",
+          "AB+",
+          "AB-"
+        ]
+      },
+      "tipo": {
+        "type": "choice",
+        "max": 2000,
+        "label": "Tipo",
+        "options": [
+          "PARTICULAR",
+          "ESTUDIANTE"
+        ]
+      }
+    },
+    "required": [
+      "idpac",
+      "nombre",
+      "fechanac",
+      "tipo",
+      "lugar",
+      "genero",
+      "civil"
+    ]
+  },
+  "paciente/validaci": {
+    "fields": {
+      "ci": {
+        "type": "ci",
+        "max": 255,
+        "label": "CI"
+      }
+    },
+    "required": [
+      "ci"
+    ]
+  },
+  "consultao/updateo": {
+    "fields": {
+      "diag2": {
+        "type": "text",
+        "max": 1000,
+        "label": "Diag"
+      },
+      "trata2": {
+        "type": "text",
+        "max": 1000,
+        "label": "Tratamiento"
+      },
+      "resumen2": {
+        "type": "text",
+        "max": 1000,
+        "label": "Resumen"
+      },
+      "idodonto2": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idodonto"
+      },
+      "cie102": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Diagnóstico CIE-10"
+      },
+      "idodn2": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idodn"
+      },
+      "cod2": {
+        "type": "code",
+        "max": 10,
+        "label": "Código CIE-10"
+      }
+    },
+    "required": [
+      "idodn2",
+      "diag2",
+      "trata2",
+      "cie102",
+      "idodonto2"
+    ]
+  },
+  "consultao/updatesv": {
+    "fields": {
+      "idsigno3": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idsigno"
+      },
+      "talla3": {
+        "type": "number",
+        "max": 400,
+        "label": "Talla",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "peso3": {
+        "type": "number",
+        "max": 500,
+        "label": "Peso",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "temp3": {
+        "type": "number",
+        "max": 100,
+        "label": "Temperatura",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "fc3": {
+        "type": "number",
+        "max": 300,
+        "label": "Frecuencia cardíaca",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      },
+      "pa3": {
+        "type": "pressure",
+        "max": 20,
+        "label": "Presión arterial"
+      },
+      "fr3": {
+        "type": "number",
+        "max": 100,
+        "label": "Frecuencia respiratoria",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      }
+    },
+    "required": [
+      "idsigno3",
+      "talla3",
+      "peso3",
+      "temp3",
+      "fc3",
+      "pa3",
+      "fr3"
+    ]
+  },
+  "consultao/storeodn": {
+    "fields": {
+      "diag": {
+        "type": "text",
+        "max": 1000,
+        "label": "Diag"
+      },
+      "trata": {
+        "type": "text",
+        "max": 1000,
+        "label": "Tratamiento"
+      },
+      "resumen": {
+        "type": "text",
+        "max": 1000,
+        "label": "Resumen"
+      },
+      "idodonto": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idodonto"
+      },
+      "cie10": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Diagnóstico CIE-10"
+      },
+      "idsigno": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idsigno"
+      },
+      "cod": {
+        "type": "code",
+        "max": 10,
+        "label": "Código CIE-10"
+      }
+    },
+    "required": [
+      "diag",
+      "trata",
+      "resumen",
+      "cie10",
+      "idsigno",
+      "idodonto"
+    ]
+  },
+  "consultao/dato_odn": {
+    "fields": {
+      "idodn": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idodn"
+      }
+    },
+    "required": [
+      "idodn"
+    ]
+  },
+  "consultao/dato_signo": {
+    "fields": {
+      "idsigno": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idsigno"
+      }
+    },
+    "required": [
+      "idsigno"
+    ]
+  },
+  "consultao/dato_cie": {
+    "fields": {
+      "idcie": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idcie"
+      }
+    },
+    "required": [
+      "idcie"
+    ]
+  },
+  "consultao/dato_codigo": {
+    "fields": {
+      "codigo": {
+        "type": "code",
+        "max": 10,
+        "label": "Codigo"
+      }
+    },
+    "required": [
+      "codigo"
+    ]
+  },
+  "consultao/dato_odonto": {
+    "fields": {
+      "idodonto": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idodonto"
+      }
+    },
+    "required": [
+      "idodonto"
+    ]
+  },
+  "consultao/storesigno": {
+    "fields": {
+      "idhist": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idhist"
+      },
+      "fechac": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha de atención",
+        "past": true
+      },
+      "horac": {
+        "type": "time",
+        "max": 5,
+        "label": "Hora de atención"
+      },
+      "talla": {
+        "type": "number",
+        "max": 400,
+        "label": "Talla",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "peso": {
+        "type": "number",
+        "max": 500,
+        "label": "Peso",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "tempt": {
+        "type": "number",
+        "max": 100,
+        "label": "Temperatura",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "fc": {
+        "type": "number",
+        "max": 300,
+        "label": "Frecuencia cardíaca",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      },
+      "pa": {
+        "type": "pressure",
+        "max": 20,
+        "label": "Presión arterial"
+      },
+      "fr": {
+        "type": "number",
+        "max": 100,
+        "label": "Frecuencia respiratoria",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      }
+    },
+    "required": [
+      "idhist",
+      "fechac",
+      "horac",
+      "talla",
+      "peso",
+      "tempt",
+      "fc",
+      "pa",
+      "fr"
+    ]
+  },
+  "consultam/updatem": {
+    "fields": {
+      "subjet2": {
+        "type": "text",
+        "max": 2500,
+        "label": "Subjetivo"
+      },
+      "objet2": {
+        "type": "text",
+        "max": 2500,
+        "label": "Objetivo"
+      },
+      "trata2": {
+        "type": "text",
+        "max": 2500,
+        "label": "Tratamiento"
+      },
+      "resumen2": {
+        "type": "text",
+        "max": 2000,
+        "label": "Resumen"
+      },
+      "cie102": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Diagnóstico CIE-10"
+      },
+      "idmed2": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idmed"
+      },
+      "cod2": {
+        "type": "code",
+        "max": 10,
+        "label": "Código CIE-10"
+      }
+    },
+    "required": [
+      "idmed2",
+      "trata2",
+      "cie102"
+    ]
+  },
+  "consultam/updateped": {
+    "fields": {
+      "subjet2": {
+        "type": "text",
+        "max": 2500,
+        "label": "Subjetivo"
+      },
+      "objet2": {
+        "type": "text",
+        "max": 2500,
+        "label": "Objetivo"
+      },
+      "trata2": {
+        "type": "text",
+        "max": 2500,
+        "label": "Tratamiento"
+      },
+      "resumen2": {
+        "type": "text",
+        "max": 2000,
+        "label": "Resumen"
+      },
+      "cie102": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Diagnóstico CIE-10"
+      },
+      "idmed2": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idmed"
+      },
+      "cod2": {
+        "type": "code",
+        "max": 10,
+        "label": "Código CIE-10"
+      }
+    },
+    "required": [
+      "idmed2",
+      "trata2",
+      "cie102"
+    ]
+  },
+  "consultam/updatesv": {
+    "fields": {
+      "idsigno3": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idsigno"
+      },
+      "talla3": {
+        "type": "number",
+        "max": 400,
+        "label": "Talla",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "peso3": {
+        "type": "number",
+        "max": 500,
+        "label": "Peso",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "temp3": {
+        "type": "number",
+        "max": 100,
+        "label": "Temperatura",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "fc3": {
+        "type": "number",
+        "max": 300,
+        "label": "Frecuencia cardíaca",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      },
+      "pa3": {
+        "type": "pressure",
+        "max": 20,
+        "label": "Presión arterial"
+      },
+      "fr3": {
+        "type": "number",
+        "max": 100,
+        "label": "Frecuencia respiratoria",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      }
+    },
+    "required": [
+      "idsigno3",
+      "talla3",
+      "peso3",
+      "temp3",
+      "fc3",
+      "pa3",
+      "fr3"
+    ]
+  },
+  "consultam/updatesv2": {
+    "fields": {
+      "idsigno3": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idsigno"
+      },
+      "talla3": {
+        "type": "number",
+        "max": 400,
+        "label": "Talla",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "peso3": {
+        "type": "number",
+        "max": 500,
+        "label": "Peso",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "temp3": {
+        "type": "number",
+        "max": 100,
+        "label": "Temperatura",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "fc3": {
+        "type": "number",
+        "max": 300,
+        "label": "Frecuencia cardíaca",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      },
+      "pa3": {
+        "type": "pressure",
+        "max": 20,
+        "label": "Presión arterial"
+      },
+      "fr3": {
+        "type": "number",
+        "max": 100,
+        "label": "Frecuencia respiratoria",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      }
+    },
+    "required": [
+      "idsigno3",
+      "talla3",
+      "peso3",
+      "temp3",
+      "fc3",
+      "pa3",
+      "fr3"
+    ]
+  },
+  "consultam/store": {
+    "fields": {
+      "subjet": {
+        "type": "text",
+        "max": 2500,
+        "label": "Subjetivo"
+      },
+      "objet": {
+        "type": "text",
+        "max": 2500,
+        "label": "Objetivo"
+      },
+      "trata": {
+        "type": "text",
+        "max": 2500,
+        "label": "Tratamiento"
+      },
+      "resumen": {
+        "type": "text",
+        "max": 2000,
+        "label": "Resumen"
+      },
+      "cie10": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Diagnóstico CIE-10"
+      },
+      "idsigno": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idsigno"
+      },
+      "cod": {
+        "type": "code",
+        "max": 10,
+        "label": "Código CIE-10"
+      }
+    },
+    "required": [
+      "subjet",
+      "trata",
+      "resumen",
+      "cie10",
+      "idsigno"
+    ]
+  },
+  "consultam/storeped": {
+    "fields": {
+      "subjet": {
+        "type": "text",
+        "max": 2500,
+        "label": "Subjetivo"
+      },
+      "objet": {
+        "type": "text",
+        "max": 2500,
+        "label": "Objetivo"
+      },
+      "trata": {
+        "type": "text",
+        "max": 2500,
+        "label": "Tratamiento"
+      },
+      "resumen": {
+        "type": "text",
+        "max": 2000,
+        "label": "Resumen"
+      },
+      "cie10": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Diagnóstico CIE-10"
+      },
+      "idsigno": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idsigno"
+      },
+      "cod": {
+        "type": "code",
+        "max": 10,
+        "label": "Código CIE-10"
+      }
+    },
+    "required": [
+      "subjet",
+      "trata",
+      "resumen",
+      "cie10",
+      "idsigno"
+    ]
+  },
+  "consultam/storesigno": {
+    "fields": {
+      "idhist": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idhist"
+      },
+      "fechac": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha de atención",
+        "past": true
+      },
+      "horac": {
+        "type": "time",
+        "max": 5,
+        "label": "Hora de atención"
+      },
+      "talla": {
+        "type": "number",
+        "max": 400,
+        "label": "Talla",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "peso": {
+        "type": "number",
+        "max": 500,
+        "label": "Peso",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "tempt": {
+        "type": "number",
+        "max": 100,
+        "label": "Temperatura",
+        "min": 0,
+        "integer": false,
+        "precision": 2
+      },
+      "fc": {
+        "type": "number",
+        "max": 300,
+        "label": "Frecuencia cardíaca",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      },
+      "pa": {
+        "type": "pressure",
+        "max": 20,
+        "label": "Presión arterial"
+      },
+      "fr": {
+        "type": "number",
+        "max": 100,
+        "label": "Frecuencia respiratoria",
+        "min": 0,
+        "integer": true,
+        "precision": 0
+      }
+    },
+    "required": [
+      "idhist",
+      "fechac",
+      "horac",
+      "talla",
+      "peso",
+      "tempt",
+      "fc",
+      "pa",
+      "fr"
+    ]
+  },
+  "consultam/dato_med": {
+    "fields": {
+      "idmed": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idmed"
+      }
+    },
+    "required": [
+      "idmed"
+    ]
+  },
+  "consultam/dato_signo": {
+    "fields": {
+      "idsigno": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idsigno"
+      }
+    },
+    "required": [
+      "idsigno"
+    ]
+  },
+  "consultam/dato_cie": {
+    "fields": {
+      "idcie": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idcie"
+      }
+    },
+    "required": [
+      "idcie"
+    ]
+  },
+  "consultam/dato_codigo": {
+    "fields": {
+      "codigo": {
+        "type": "code",
+        "max": 10,
+        "label": "Codigo"
+      }
+    },
+    "required": [
+      "codigo"
+    ]
+  },
+  "informe/informe_psi": {
+    "fields": {
+      "fec": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      }
+    },
+    "required": [
+      "fec"
+    ]
+  },
+  "informe/informe_med": {
+    "fields": {
+      "fec": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      }
+    },
+    "required": [
+      "fec"
+    ]
+  },
+  "informe/datos_est": {
+    "fields": {
+      "fec": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      },
+      "esbapol": {
+        "type": "choice",
+        "max": 2000,
+        "label": "Esbapol",
+        "options": [
+          "ESBAPOL HUANUNI",
+          "ESBAPOL CARACOLLO"
+        ]
+      }
+    },
+    "required": [
+      "fec",
+      "esbapol"
+    ]
+  },
+  "informe/informe_ped": {
+    "fields": {
+      "fec": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      }
+    },
+    "required": [
+      "fec"
+    ]
+  },
+  "informe/informe_odn": {
+    "fields": {
+      "fec": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      }
+    },
+    "required": [
+      "fec"
+    ]
+  },
+  "informe/imp_inf_odn": {
+    "fields": {
+      "fec1": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      }
+    },
+    "required": [
+      "fec1"
+    ]
+  },
+  "informe/imp_med_est": {
+    "fields": {
+      "fec": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      },
+      "esbapol": {
+        "type": "choice",
+        "max": 2000,
+        "label": "Esbapol",
+        "options": [
+          "ESBAPOL HUANUNI",
+          "ESBAPOL CARACOLLO"
+        ]
+      }
+    },
+    "required": [
+      "fec",
+      "esbapol"
+    ]
+  },
+  "informe/imp_inf_med": {
+    "fields": {
+      "fec1": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      }
+    },
+    "required": [
+      "fec1"
+    ]
+  },
+  "informe/imp_inf_ped": {
+    "fields": {
+      "fec1": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      }
+    },
+    "required": [
+      "fec1"
+    ]
+  },
+  "informe/imp_inf_psi": {
+    "fields": {
+      "fec1": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha del informe",
+        "past": true
+      }
+    },
+    "required": [
+      "fec1"
+    ]
+  },
+  "fisico/update": {
+    "fields": {
+      "general": {
+        "type": "text",
+        "max": 2000,
+        "label": "General"
+      },
+      "piel": {
+        "type": "text",
+        "max": 2000,
+        "label": "Piel"
+      },
+      "cabeza": {
+        "type": "text",
+        "max": 2000,
+        "label": "Cabeza"
+      },
+      "torax": {
+        "type": "text",
+        "max": 2000,
+        "label": "Torax"
+      },
+      "pulmon": {
+        "type": "text",
+        "max": 2000,
+        "label": "Pulmon"
+      },
+      "cardio": {
+        "type": "text",
+        "max": 2000,
+        "label": "Cardio"
+      },
+      "abdomen": {
+        "type": "text",
+        "max": 2000,
+        "label": "Abdomen"
+      },
+      "genito": {
+        "type": "text",
+        "max": 2000,
+        "label": "Genito"
+      },
+      "extrem": {
+        "type": "text",
+        "max": 2000,
+        "label": "Extrem"
+      },
+      "conciencia": {
+        "type": "text",
+        "max": 2000,
+        "label": "Conciencia"
+      },
+      "otro": {
+        "type": "text",
+        "max": 2000,
+        "label": "Otro"
+      },
+      "idfis": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idfis"
+      }
+    },
+    "required": [
+      "idfis"
+    ]
+  },
+  "odontograma/update": {
+    "fields": {
+      "centro": {
+        "type": "choice",
+        "max": 100,
+        "label": "Centro",
+        "options": [
+          "NORMAL",
+          "REQUIERE",
+          "REALIZADO"
+        ]
+      },
+      "arriba": {
+        "type": "choice",
+        "max": 100,
+        "label": "Arriba",
+        "options": [
+          "NORMAL",
+          "REQUIERE",
+          "REALIZADO"
+        ]
+      },
+      "abajo": {
+        "type": "choice",
+        "max": 100,
+        "label": "Abajo",
+        "options": [
+          "NORMAL",
+          "REQUIERE",
+          "REALIZADO"
+        ]
+      },
+      "izquierda": {
+        "type": "choice",
+        "max": 100,
+        "label": "Izquierda",
+        "options": [
+          "NORMAL",
+          "REQUIERE",
+          "REALIZADO"
+        ]
+      },
+      "derecha": {
+        "type": "choice",
+        "max": 100,
+        "label": "Derecha",
+        "options": [
+          "NORMAL",
+          "REQUIERE",
+          "REALIZADO"
+        ]
+      },
+      "estado": {
+        "type": "choice",
+        "max": 100,
+        "label": "Estado",
+        "options": [
+          "NORMAL",
+          "CORONA NECESARIA",
+          "CORONA REALIZADA",
+          "EXTRACCION NECESARIA",
+          "EXTRACCION REALIZADA",
+          "ENDODONCIA NECESARIA",
+          "ENDODONCIA REALIZADA",
+          "SELLANTE REALIZADO",
+          "SELLANTE NECESARIO",
+          "PROTESIS TOTAL NECESARIA",
+          "PROTESIS TOTAL REALIZADA",
+          "PROTESIS FIJA REALIZADA I",
+          "PROTESIS FIJA REALIZADA F",
+          "PROTESIS REALIZADA",
+          "PROTESIS REMOVIBLE REALIZADA I",
+          "PROTESIS REMOVIBLE REALIZADA F",
+          "PROTESIS FIJA NECESARIA I",
+          "PROTESIS FIJA NECESARIA F",
+          "PROTESIS REMOVIBLE NECESARIA I",
+          "PROTESIS REMOVIBLE NECESARIA F",
+          "PROTESIS NECESARIA"
+        ]
+      },
+      "idodont": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idodont"
+      }
+    },
+    "required": [
+      "idodont",
+      "estado",
+      "centro",
+      "arriba",
+      "abajo",
+      "izquierda",
+      "derecha"
+    ]
+  },
+  "odontograma/dato": {
+    "fields": {
+      "idodonto": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idodonto"
+      }
+    },
+    "required": [
+      "idodonto"
+    ]
+  },
+  "familiar/update": {
+    "fields": {
+      "fechanac2": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha de nacimiento",
+        "past": true
+      },
+      "nombre2": {
+        "type": "name",
+        "max": 100,
+        "label": "Nombres"
+      },
+      "paterno2": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido paterno"
+      },
+      "materno2": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido materno"
+      },
+      "parentesco2": {
+        "type": "text",
+        "max": 30,
+        "label": "Parentesco"
+      },
+      "civil2": {
+        "type": "choice",
+        "max": 20,
+        "label": "Civil",
+        "options": [
+          "SOLTERO",
+          "CASADO",
+          "DIVORCIADO",
+          "VIUDO",
+          "CONCUVINO"
+        ]
+      },
+      "ocupacion2": {
+        "type": "text",
+        "max": 100,
+        "label": "Ocupacion"
+      },
+      "telefono2": {
+        "type": "phone",
+        "max": 30,
+        "label": "Teléfono"
+      },
+      "direccion2": {
+        "type": "text",
+        "max": 200,
+        "label": "Direccion"
+      },
+      "idfam": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Familiar"
+      }
+    },
+    "required": [
+      "idfam",
+      "nombre2"
+    ]
+  },
+  "familiar/store": {
+    "fields": {
+      "fechanac": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha de nacimiento",
+        "past": true
+      },
+      "nombre": {
+        "type": "name",
+        "max": 100,
+        "label": "Nombres"
+      },
+      "paterno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido paterno"
+      },
+      "materno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido materno"
+      },
+      "parentesco": {
+        "type": "text",
+        "max": 30,
+        "label": "Parentesco"
+      },
+      "civil": {
+        "type": "choice",
+        "max": 20,
+        "label": "Civil",
+        "options": [
+          "SOLTERO",
+          "CASADO",
+          "DIVORCIADO",
+          "VIUDO",
+          "CONCUVINO"
+        ]
+      },
+      "ocupacion": {
+        "type": "text",
+        "max": 100,
+        "label": "Ocupacion"
+      },
+      "telefono": {
+        "type": "phone",
+        "max": 30,
+        "label": "Teléfono"
+      },
+      "direccion": {
+        "type": "text",
+        "max": 200,
+        "label": "Direccion"
+      }
+    },
+    "required": [
+      "nombre"
+    ]
+  },
+  "familiar/dato_fm": {
+    "fields": {
+      "idfamiliar": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Idfamiliar"
+      }
+    },
+    "required": [
+      "idfamiliar"
+    ]
+  },
+  "impresion/consulta_medica": {
+    "fields": {
+      "fecini": {
+        "label": "Fecini",
+        "type": "date",
+        "max": 10,
+        "past": true
+      }
+    },
+    "required": [
+      "fecini"
+    ]
+  },
+  "impresion/consulta_pediat": {
+    "fields": {
+      "fecini": {
+        "label": "Fecini",
+        "type": "date",
+        "max": 10,
+        "past": true
+      }
+    },
+    "required": [
+      "fecini"
+    ]
+  },
+  "impresion/consulta_odonto": {
+    "fields": {
+      "fecini": {
+        "label": "Fecini",
+        "type": "date",
+        "max": 10,
+        "past": true
+      }
+    },
+    "required": [
+      "fecini"
+    ]
+  },
+  "usuarios/guardar": {
+    "fields": {
+      "ci": {
+        "type": "ci",
+        "max": 255,
+        "label": "CI"
+      },
+      "nombre": {
+        "type": "name",
+        "max": 100,
+        "label": "Nombres"
+      },
+      "apellido_paterno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido paterno"
+      },
+      "apellido_materno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido materno"
+      },
+      "grado": {
+        "type": "text",
+        "max": 255,
+        "label": "Grado"
+      },
+      "unidad": {
+        "type": "text",
+        "max": 255,
+        "label": "Unidad"
+      },
+      "email": {
+        "type": "email",
+        "max": 255,
+        "label": "Email"
+      },
+      "rol": {
+        "type": "choice",
+        "max": 255,
+        "label": "Rol",
+        "options": [
+          "Administrador Consultorio",
+          "Medico General",
+          "Pediatra",
+          "Odontologo",
+          "Psicologo",
+          "Enfermera"
+        ]
+      },
+      "alta": {
+        "type": "choice",
+        "max": 255,
+        "label": "Alta",
+        "options": [
+          "0",
+          "1"
+        ]
+      },
+      "personal_id": {
+        "type": "id",
+        "max": 2147483647,
+        "label": "Personal id"
+      }
+    },
+    "required": [],
+    "delegate": true
+  }
+}

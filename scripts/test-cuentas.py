@@ -4,7 +4,7 @@ from pathlib import Path
 import runpy,urllib.request,http.cookiejar,secrets,re,json
 ROOT=Path(__file__).resolve().parent.parent
 m=runpy.run_path(str(ROOT/'scripts/dev.py'),run_name='dev_module');cfg=m['settings']();base=cfg['APP_BASE_URL'];request=m['request'];sql=m['sql']
-checks=[];suffix=secrets.token_hex(6);ci='TESTCUENTA-'+suffix;email='test-'+suffix+'@pconsultorio.test';password='Prueba-Acceso-'+suffix;newpassword='Nueva-Clave-'+suffix
+checks=[];suffix=secrets.token_hex(6);ci='TESTCUENTA-'+suffix.upper();email='test-'+suffix+'@pconsultorio.test';password='Prueba-Acceso-'+suffix;newpassword='Nueva-Clave-'+suffix
 errors=[b'A PHP Error',b'Fatal error',b'Warning:',b'Database Error',b'An uncaught Exception']
 def client():return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def req(c,path,data=None):return request(c,base,path,data)
@@ -63,7 +63,7 @@ try:
  sql(cfg,'DELETE FROM public.users WHERE id='+uid)
  code,body,_=req(admin,'Usuarios/nuevo?ci='+ci);check('Búsqueda ofrece vínculo al personal existente',code==200 and b'name="personal_id"' in body and b'Ya tiene cuenta' not in body)
  code,body,_=req(admin,'Usuarios/guardar',dict(form,personal_id=pid,nombre='NO MODIFICAR'));check('Crear acceso vinculado al personal existente',code==200 and logged(body))
- check('Vínculo conserva los datos personales',sql(cfg,'SELECT nombre FROM public.personal WHERE id='+pid)=='PRUEBA CUENTA')
+ check('Vínculo conserva los datos personales',sql(cfg,'SELECT nombre FROM public.personal WHERE id='+pid)=='Prueba Cuenta')
  check('No duplica al funcionario',sql(cfg,"SELECT count(*) FROM public.personal WHERE ci='"+ci+"'")=='1')
 finally:
  sql(cfg,"BEGIN; DELETE FROM public.users WHERE personal_id IN (SELECT id FROM public.personal WHERE ci='"+ci+"'); DELETE FROM public.destino WHERE personal_id IN (SELECT id FROM public.personal WHERE ci='"+ci+"'); DELETE FROM public.personal WHERE ci='"+ci+"'; COMMIT;")

@@ -54,9 +54,9 @@ class familiar_model extends CI_Model {
         else 
             $fec=$this->input->post('fechanac2');
         $fam=[
-            'nombre' => strtoupper($this->input->post('nombre2')),
-            'apellido_paterno' => strtoupper($this->input->post('paterno2')),
-            'apellido_materno' => strtoupper($this->input->post('materno2')),
+            'nombre' => $this->input->post('nombre2'),
+            'apellido_paterno' => $this->input->post('paterno2'),
+            'apellido_materno' => $this->input->post('materno2'),
             'parentesco' => strtoupper($this->input->post('parentesco2')),
             'fecha_nacimiento' => $fec,
             'estado_civil' => strtoupper($this->input->post('civil2')),
@@ -74,9 +74,9 @@ class familiar_model extends CI_Model {
         else 
             $fec=$this->input->post('fechanac');
         $fam=[
-            'nombre' => strtoupper($this->input->post('nombre')),
-            'apellido_paterno' => strtoupper($this->input->post('paterno')),
-            'apellido_materno' => strtoupper($this->input->post('materno')),
+            'nombre' => $this->input->post('nombre'),
+            'apellido_paterno' => $this->input->post('paterno'),
+            'apellido_materno' => $this->input->post('materno'),
             'parentesco' => strtoupper($this->input->post('parentesco')),
             'fecha_nacimiento' => $fec,
             'estado_civil' => strtoupper($this->input->post('civil')),

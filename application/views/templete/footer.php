@@ -11,5 +11,8 @@
 <script src="<?=base_url('assets/js/jquery.dataTables.min.js')?>"></script>
 <?php if(isset($js) && !preg_match('/src=[\'\"]\s*[\'\"]/', $js)) { echo $js; } ?>
 <script src="<?=base_url('assets/js/clinico.js')?>?v=2"></script>
+<?php $this->load->library('validacion_entrada'); ?>
+<script type="application/json" id="entrada-reglas"><?=json_encode($this->validacion_entrada->perfiles(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE)?></script>
+<script src="<?=base_url('assets/js/validacion-entrada.js')?>?v=1"></script>
 </body>
 </html>

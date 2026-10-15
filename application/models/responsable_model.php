@@ -33,7 +33,7 @@ class responsable_model extends CI_Model {
 
     public function update_resp(){
         $resp=[
-            'nombre_completo'=>strtoupper($this->input->post('nombre')),
+            'nombre_completo'=>$this->input->post('nombre'),
             'domicilio'=>strtoupper($this->input->post('domicilio')),
             'telefono'=>strtoupper($this->input->post('telefono')),
             'celular'=>strtoupper($this->input->post('celular'))

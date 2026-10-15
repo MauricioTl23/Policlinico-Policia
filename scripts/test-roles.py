@@ -78,7 +78,7 @@ try:
             code,body,_=request(browser,base,'ConsultaO/storeodn',{'diag':'PRUEBA','trata':'PRUEBA','resumen':'PRUEBA','idodonto':tooth,'cie10':cie,'idsigno':sign})
             check(role,'Guardar consulta odontologica',clean_page(code,body) and sql(cfg,'SELECT count(*) FROM medic.consulta_o WHERE fk_id_historial='+str(history))=='1')
         elif role=='psicologo':
-            code,body,_=request(browser,base,'ConsultaP/store',{'fecha':datetime.date.today().isoformat(),'hora':'10:00','actividad':'PRUEBA','nivel':'PRUEBA','obser':'PRUEBA','cie10':cie})
+            code,body,_=request(browser,base,'ConsultaP/store',{'fecha':datetime.date.today().isoformat(),'hora':'10:00','actividad':'EVALUACION','nivel':'INDIVIDUAL','obser':'PRUEBA','cie10':cie})
             check(role,'Guardar consulta psicologica',clean_page(code,body) and sql(cfg,'SELECT count(*) FROM medic.consulta_psi WHERE fk_id_historial='+str(history))=='1')
         elif role=='enfermera':
             code,body,_=request(browser,base,'Signo/storep',vital)

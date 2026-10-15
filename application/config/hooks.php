@@ -13,3 +13,5 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 */
 
 $hook['post_controller_constructor'][] = array('class'=>'Validar_acceso','function'=>'comprobar','filename'=>'Validar_acceso.php','filepath'=>'hooks');
+
+$hook['post_controller_constructor'][] = array('class'=>'Validar_entrada','function'=>'comprobar','filename'=>'Validar_entrada.php','filepath'=>'hooks');

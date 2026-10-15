@@ -50,7 +50,8 @@ class Paciente extends MY_Controller {
     }
 
     public function crearAsegurado($id){
-		$this->paciente_model->storeAsegurado($id);
+        if (!ctype_digit((string)$id)||(int)$id<1||(int)$id>2147483647||!$this->db->where('id',(int)$id)->get('public.personal')->num_rows()) { show_404(); }
+		$this->paciente_model->storeAsegurado((int)$id);
         header('Location: '.base_url().'Paciente/listasegurado');
 	}
     public function crearParticular(){
@@ -64,7 +65,8 @@ class Paciente extends MY_Controller {
 
 
 	public function crearBeneficiario($id){
-        $this->paciente_model->storeBeneficiario($id);
+        if (!ctype_digit((string)$id)||(int)$id<1||(int)$id>2147483647||!$this->db->where('id',(int)$id)->get('public.grupo_familiar')->num_rows()) { show_404(); }
+        $this->paciente_model->storeBeneficiario((int)$id);
         header('Location: '.base_url().'Paciente/listabeneficiario');
 	}
 
@@ -84,8 +86,7 @@ class Paciente extends MY_Controller {
 
 	public function validaci(){
 		$ci=$_POST['ci'];
-		$query="SELECT * FROM medic.paciente where ci='$ci'";
-		$result=$this->db->query($query);
+		$result=$this->db->query('SELECT 1 FROM medic.paciente WHERE upper(trim(ci))=?',array($ci));
 		echo $result->num_rows();
 	}
 

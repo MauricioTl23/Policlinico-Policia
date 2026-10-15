@@ -18,7 +18,7 @@ class bucal_model extends CI_Model {
         $buc=[
             'higuiene' =>strtoupper($this->input->post('higiene')),
             'protesis' =>strtoupper($this->input->post('protesis')),
-            'estado_prot' =>$this->input->post('estprot'),
+            'estado_prot' =>$this->input->post('estpro'),
             'pat_protesis' =>$this->input->post('patprot'),
             'dentario' =>$this->input->post('dentario'),
             'mucosa' =>$this->input->post('mucosa'),

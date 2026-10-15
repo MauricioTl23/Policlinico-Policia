@@ -14,7 +14,7 @@ class paciente_model extends CI_Model {
 			p.telefono,p.celular,p.direccion,p.profesion,p.grupo_sanguineo,p.lugar,'' as grado
 			,age(p.fecha_nacimiento) as edad
 			FROM medic.historial h,medic.paciente p
-			where h.fk_id_paciente = p.id_paciente and h.tipo='$htipo' 
+			where h.fk_id_paciente = p.id_paciente and h.tipo='$htipo'
 			and p.id_paciente=$idpac";
 			$paciente=$this->db->query($query);
 			return $paciente->result_array()[0];
@@ -38,7 +38,7 @@ class paciente_model extends CI_Model {
 			   'INTERNO' as lugar,
 			   direccion,age(fecha_nacimiento) as edad
 			FROM medic.historial h, public.personal p, domicilio d
-			where h.fk_id_paciente = p.id and p.id=d.personal_id and h.tipo='$htipo' 
+			where h.fk_id_paciente = p.id and p.id=d.personal_id and h.tipo='$htipo'
 			and p.id=$idpac";
 						$paciente=$this->db->query($query);
 			return $paciente->result_array()[0];
@@ -62,8 +62,8 @@ class paciente_model extends CI_Model {
 			   'INTERNO' as lugar,
 			  direccion ,age(fecha_nacimiento) as edad
 			  FROM medic.historial h, public.grupo_familiar p
-			where h.fk_id_paciente = p.id and h.tipo='$htipo' 
-			and p.id=$idpac";	
+			where h.fk_id_paciente = p.id and h.tipo='$htipo'
+			and p.id=$idpac";
 				$paciente=$this->db->query($query);
 			return $paciente->result_array()[0];
 		}
@@ -74,21 +74,22 @@ class paciente_model extends CI_Model {
 	{
 		$this->db->where('id',$id);
 		$asegurado = $this->db->get('personal');
-		$apaterno=$asegurado->result_array()[0]['apellido_paterno'];
-		
+		$persona=$asegurado->row_array();
+        $apaterno=mb_strtoupper($persona['apellido_paterno'] ?: $persona['nombre'],'UTF-8');
+
 		$historial=['tipo'=>'ASEGURADO',
 					'fk_id_paciente'=>$id];
-					$query="INSERT INTO medic.historial (codigo,fecha,tipo,fk_id_paciente) 
-					values ((SELECT case count(*) when 0 then concat(substr('$apaterno',1,1),'1')
+					$query="INSERT INTO medic.historial (codigo,fecha,tipo,fk_id_paciente)
+					values ((SELECT case count(*) when 0 then concat(substr(?,1,1),'1')
 					else (SELECT concat(substr(codigo,1,1),max((substr(codigo,2,18))::integer +1))
-						  from medic.historial 
-						  where substr(codigo,1,1)=substr('$apaterno',1,1) and codigo=(
+						  from medic.historial
+						  where substr(codigo,1,1)=substr(?,1,1) and codigo=(
 							  select max(h1.codigo) from medic.historial h1
-							   where substr(h1.codigo,1,1)=substr('$apaterno',1,1)) group by codigo) 
+							   where substr(h1.codigo,1,1)=substr(?,1,1)) group by codigo)
 					end
 					 from medic.historial h
-		where substr(h.codigo,1,1)=substr('$apaterno',1,1)),current_timestamp,'ASEGURADO',$id)";
-        $this->db->query($query);
+		where substr(h.codigo,1,1)=substr(?,1,1)),current_timestamp,'ASEGURADO',?)";
+        $this->db->query($query,array($apaterno,$apaterno,$apaterno,$apaterno,$id));
 		$idh=$this->db->insert_id();
 		$this->creardatos($idh);
 		return true;
@@ -99,38 +100,42 @@ class paciente_model extends CI_Model {
 	{
 		$this->db->where('id',$id);
 		$benef = $this->db->get('grupo_familiar');
-		$apaterno=$benef->result_array()[0]['apellido_paterno'];
-		
+		$persona=$benef->row_array();
+        $apaterno=mb_strtoupper($persona['apellido_paterno'] ?: $persona['nombre'],'UTF-8');
+
 		$historial=['tipo'=>'BENEFICIARIO',
 					'fk_id_paciente'=>$id];
-		$query="INSERT INTO medic.historial (codigo,fecha,tipo,fk_id_paciente) 
-		values ((SELECT case count(*) 
-		when 0 then concat(substr('$apaterno',1,1),'1')
+		$query="INSERT INTO medic.historial (codigo,fecha,tipo,fk_id_paciente)
+		values ((SELECT case count(*)
+		when 0 then concat(substr(?,1,1),'1')
 		else (SELECT concat(substr(codigo,1,1),max((substr(codigo,2,18))::integer +1))
-	          from medic.historial 
-			  where substr(codigo,1,1)=substr('$apaterno',1,1) and codigo=(
+	          from medic.historial
+			  where substr(codigo,1,1)=substr(?,1,1) and codigo=(
 				  select max(h1.codigo) from medic.historial h1
-				   where substr(h1.codigo,1,1)=substr('$apaterno',1,1)) group by codigo) 
+				   where substr(h1.codigo,1,1)=substr(?,1,1)) group by codigo)
         end
- 		from medic.historial h where substr(h.codigo,1,1)=substr('$apaterno',1,1)),current_timestamp,'BENEFICIARIO',$id)";
-        $this->db->query($query);
+		from medic.historial h where substr(h.codigo,1,1)=substr(?,1,1)),current_timestamp,'BENEFICIARIO',?)";
+        $this->db->query($query,array($apaterno,$apaterno,$apaterno,$apaterno,$id));
 		$idh=$this->db->insert_id();
 		$this->creardatos($idh);
 		$res=['fk_id_historial'=>$idh];
 		$this->db->insert("medic.responsable",$res);
 		return true;
 	}
-	
+
 	public function storeParticular()
 	{
-		$apaterno=strtoupper($this->input->post('paterno'));
+		$apaterno=mb_strtoupper($this->input->post('paterno') ?: $this->input->post('nombre'),'UTF-8');
 		$tipo=strtoupper($this->input->post('tipo'));
-		
+        $this->db->trans_begin();
+        $this->db->query('LOCK TABLE medic.paciente,medic.historial IN SHARE ROW EXCLUSIVE MODE');
+        if ($this->db->query('SELECT 1 FROM medic.paciente WHERE upper(trim(ci))=?',array($this->input->post('ci')))->num_rows()) { $this->db->trans_rollback();return false; }
+
 		$particular= [
 			'ci'=> strtoupper($this->input->post('ci')),
-			'nombre'=>strtoupper($this->input->post('nombre')),
-			'apellido_paterno'=> strtoupper($this->input->post('paterno')),
-			'apellido_materno'=>strtoupper($this->input->post('materno')),
+			'nombre'=>$this->input->post('nombre'),
+			'apellido_paterno'=> $this->input->post('paterno'),
+			'apellido_materno'=>$this->input->post('materno'),
 			'genero'=>strtoupper($this->input->post('genero')),
 			'estado_civil'=> strtoupper($this->input->post('civil')),
 			'fecha_nacimiento'=>$this->input->post('fechanac'),
@@ -144,35 +149,36 @@ class paciente_model extends CI_Model {
         ];
 		if($this->db->insert("medic.paciente",$particular))
 		{$id=$this->db->insert_id();
-		
-		$query="INSERT INTO medic.historial (codigo,fecha,tipo,fk_id_paciente) 
-		values ((SELECT case count(*) when 0 then concat(substr('$apaterno',1,1),'1')
+
+		$query="INSERT INTO medic.historial (codigo,fecha,tipo,fk_id_paciente)
+		values ((SELECT case count(*) when 0 then concat(substr(?,1,1),'1')
 		else (SELECT concat(substr(codigo,1,1),max((substr(codigo,2,18))::integer +1))
-	          from medic.historial 
-			  where substr(codigo,1,1)=substr('$apaterno',1,1) and codigo=(
+	          from medic.historial
+			  where substr(codigo,1,1)=substr(?,1,1) and codigo=(
 				  select max(h1.codigo) from medic.historial h1
-				   where substr(h1.codigo,1,1)=substr('$apaterno',1,1)) group by codigo) 
+				   where substr(h1.codigo,1,1)=substr(?,1,1)) group by codigo)
         end
  		from medic.historial h
-		where substr(h.codigo,1,1)=substr('$apaterno',1,1)),current_timestamp,'$tipo',$id)";
-        $this->db->query($query);
+		where substr(h.codigo,1,1)=substr(?,1,1)),current_timestamp,?,?)";
+        $this->db->query($query,array($apaterno,$apaterno,$apaterno,$apaterno,$tipo,$id));
 		$idh=$this->db->insert_id();
 		$this->creardatos($idh);
 		$res=['fk_id_historial'=>$idh];
 		$this->db->insert("medic.responsable",$res);
-		return true;
+        if (!$this->db->trans_status()) { $this->db->trans_rollback();return false; }
+        $this->db->trans_commit();return true;
 		} else
-		return false;
-	} 
+        { $this->db->trans_rollback();return false; }
+	}
 
 	public function updateParticular()
 	{
 
 		$id=$this->input->post('idpac');
 		$idh=$this->session->userdata('historial')[0];
-		$particular= [			
-			'nombre'=>strtoupper($this->input->post('nombre')),
-			'apellido_materno'=>strtoupper($this->input->post('materno')),
+		$particular= [
+			'nombre'=>$this->input->post('nombre'),
+			'apellido_materno'=>$this->input->post('materno'),
 			'genero'=>strtoupper($this->input->post('genero')),
 			'estado_civil'=> strtoupper($this->input->post('civil')),
 			'fecha_nacimiento'=>$this->input->post('fechanac'),
@@ -187,12 +193,12 @@ class paciente_model extends CI_Model {
 
 		$hist=['tipo'=>strtoupper($this->input->post('tipo'))];
 		$this->db->where('id_historial',$idh);
-		$this->db->update("medic.historial",$hist);		
+		$this->db->update("medic.historial",$hist);
 
 		$this->db->where('id_paciente',$id);
-		return $this->db->update("medic.paciente",$particular);		
-	} 
-	
+		return $this->db->update("medic.paciente",$particular);
+	}
+
 
 public function creardatos($idh){
 	$antecen=['fk_id_historial'=>"$idh"];
@@ -227,7 +233,7 @@ public function creardatos($idh){
 	$od11=[ 'diente'=>'11',
 			'detalle'=>'INCISIVO CENTRAL SUPERIOR DERECHO ',
 			'fk_id_historial'=>$idh];
-	
+
 	$od21=[ 'diente'=>'21',
 			'detalle'=>'INCISIVO SUPERIOR IZQUIERDO',
 			'fk_id_historial'=>$idh];
@@ -252,7 +258,7 @@ public function creardatos($idh){
 	$od28=[ 'diente'=>'28',
 			'detalle'=>'TERCER MOLAR SUPERIOR IZQUIERDO ',
 			'fk_id_historial'=>$idh];
-	
+
 	$od48=[ 'diente'=>'48',
 			'detalle'=>'TERCER MOLAR INFERIOR DERECHO ',
 			'fk_id_historial'=>$idh];
@@ -261,16 +267,16 @@ public function creardatos($idh){
 			'fk_id_historial'=>$idh];
 	$od46=[ 'diente'=>'46',
 			'detalle'=>'PRIMER MOLAR INFERIOR DERECHO ',
-			'fk_id_historial'=>$idh];	
+			'fk_id_historial'=>$idh];
 	$od45=[ 'diente'=>'45',
 			'detalle'=>'SEGUNDO PREMOLAR INFERIOR DERECHO ',
-			'fk_id_historial'=>$idh];	
+			'fk_id_historial'=>$idh];
 	$od44=[ 'diente'=>'44',
 			'detalle'=>'PRIMER PREMOLAR INFERIOR DERECHO ',
 			'fk_id_historial'=>$idh];
 	$od43=[ 'diente'=>'43',
 			'detalle'=>'CANINO INFERIOR DERECHO ',
-			'fk_id_historial'=>$idh];		
+			'fk_id_historial'=>$idh];
 	$od42=[ 'diente'=>'42',
 			'detalle'=>'INCISIVO LATERAL INFERIOR DERECHO ',
 			'fk_id_historial'=>$idh];
@@ -318,7 +324,7 @@ public function creardatos($idh){
 	$od51=[ 'diente'=>'51',
 			'detalle'=>'INCISIVO CENTRAL SUPERIOR DERECHO',
 			'fk_id_historial'=>$idh];
-			
+
 	$od61=[ 'diente'=>'61',
 			'detalle'=>'INCISIVO CENTRAL SUPERIOR IZQUIERDO',
 			'fk_id_historial'=>$idh];
@@ -334,7 +340,7 @@ public function creardatos($idh){
 	$od65=[ 'diente'=>'65',
 			'detalle'=>'SEGUNDO PREMOLAR SUPERIOR IZQUIERDO ',
 			'fk_id_historial'=>$idh];
-	
+
 	$od85=[ 'diente'=>'85',
 			'detalle'=>'SEGUNDO PREMOLAR INFERIOR DERECHO ',
 			'fk_id_historial'=>$idh];
@@ -365,8 +371,8 @@ public function creardatos($idh){
 			'fk_id_historial'=>$idh];
 	$od75=[ 'diente'=>'75',
 			'detalle'=>'SEGUNDO PREMOLAR INFERIOR IZQUIERDO ',
-			'fk_id_historial'=>$idh];		
-	
+			'fk_id_historial'=>$idh];
+
 	$this->db->insert("medic.odontograma",$od18);
 	$this->db->insert("medic.odontograma",$od17);
 	$this->db->insert("medic.odontograma",$od16);
@@ -408,7 +414,7 @@ public function creardatos($idh){
 	$this->db->insert("medic.odontograma",$od53);
 	$this->db->insert("medic.odontograma",$od52);
 	$this->db->insert("medic.odontograma",$od51);
-					
+
 	$this->db->insert("medic.odontograma",$od61);
 	$this->db->insert("medic.odontograma",$od62);
 	$this->db->insert("medic.odontograma",$od63);
@@ -429,6 +435,6 @@ public function creardatos($idh){
 
 	return true;
 }
-    
+
 }
 

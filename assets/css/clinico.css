@@ -2019,3 +2019,10 @@ the table alone scrolls on phones. */
     margin-bottom:11px;
   }
 }
+
+/* Field-specific validation and readable personal names. */
+.workspace-content [data-entrada-name]{text-transform:none!important}
+.entrada-feedback{display:block;color:#a13535;font-size:13px;margin-top:6px}
+.entrada-feedback[hidden]{display:none}
+.entrada-hint{display:block;color:#657571;font-size:12px;margin-top:6px}
+.workspace-content .entrada-invalid{border-color:#b44747;box-shadow:0 0 0 2px #b4474712}

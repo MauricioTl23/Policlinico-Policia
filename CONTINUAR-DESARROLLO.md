@@ -62,3 +62,5 @@ git commit -m "Describir el cambio"
 La rama preparada es `codex/preparacion-macos`. No se ha enviado código a GitHub ni se han modificado los archivos de Drive. Las contraseñas, respaldos, datos clínicos y sesiones se mantienen fuera del control de versiones.
 
 Documentación de referencia: [CodeIgniter 3](https://codeigniter.com/userguide3/), [PHP](https://www.php.net/docs.php), [PostgreSQL 18](https://www.postgresql.org/docs/18/).
+
+La validación de captura está centralizada en `Validacion_entrada` y `entrada.json`; consulta [VALIDACION-DATOS.md](VALIDACION-DATOS.md) antes de ampliar formularios. Las condiciones de cuentas y los períodos estadísticos conservan sus validaciones específicas.

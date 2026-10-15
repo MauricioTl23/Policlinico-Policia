@@ -87,7 +87,7 @@
               <div class="form-row">
                 <div class="form-group col-md-4">
                   <label for="paterno">Apellido paterno:</label>
-                  <input type="text" class="form-control" id="paterno" name="paterno" required placeholder="apellido paterno" pattern="[A-Z]+" min='1'>
+                  <input type="text" class="form-control" id="paterno" name="paterno" required placeholder="apellido paterno">
                 </div>
                 <div class="form-group col-md-4">
                   <label for="materno">Apellido materno:</label>
@@ -105,12 +105,13 @@
                 </div>
                 <div class="form-group col-md-4">
                     <label for="fechanac">Fecha de nacimiento:</label>
-                    <input type="date" class="form-control" id="fechanac" required name="fechanac" value="<?php echo date("Y-m-d");?>" >
+                    <input type="date" class="form-control" id="fechanac" required name="fechanac" value="" >
                 </div>
                 <div class="form-group col-md-4">
                     <label for="sangre">Grupo sanguíneo:</label>
                     <select id="sangre" name="sangre" class="form-control">
-                        <option selected value='O+'>O+</option>
+                        <option selected value=''>Sin dato</option>
+                        <option value='O+'>O+</option>
                         <option value='O-'>O-</option>
                         <option value='A+'>A+</option>
                         <option value='A-'>A-</option>
@@ -153,11 +154,11 @@
                 </div>
                 <div class="form-group col-md-4">
                   <label for="telefono">Teléfono:</label>
-                  <input type="number" class="form-control" id="telefono" name="telefono" min=0 value=0>
+                  <input type="number" class="form-control" id="telefono" name="telefono" min=0 value="">
                 </div>
                 <div class="form-group col-md-4">
                     <label for="celular">Celular:</label>
-                    <input type="number" class="form-control" id="celular" name="celular" min=0 value=0>
+                    <input type="number" class="form-control" id="celular" name="celular" min=0 value="">
                 </div>
               </div>
 

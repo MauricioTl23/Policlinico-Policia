@@ -1,0 +1,2 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+<section class="card"><div class="card-body"><h2 class="card-title">Revisa los datos antes de guardar</h2><p>No se guardaron cambios. Corrige los siguientes campos:</p><ul role="alert"><?php foreach($errors as $error): ?><li><?=html_escape($error)?></li><?php endforeach; ?></ul><button type="button" class="btn btn-primary" data-volver-formulario>Volver al formulario</button><p class="users-note">Puedes volver al formulario con el botón o con Atrás en tu navegador.</p></div></section>
