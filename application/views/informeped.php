@@ -1,0 +1,94 @@
+<hr>
+<div class="card">
+    <div class="card-header bg-success">
+        Informe de Atencion en Pediatria 
+    </div>
+    <div class="card-body">
+        <h3 style='text-align:center;'><p>Pacientes Atendidos en Pediatria</p></h3>
+        <br>
+        <form action="<?php echo base_url();?>Informe/informe_ped" method="post">
+            <input type="date" id='fec' name='fec' max='<? echo date();?>' value='<?php echo $fec;?>'>
+            <button type="submit" class='btn btn-info'>GENERAR</button>
+        </form>
+        <form action="<?php echo base_url();?>Informe/imp_inf_ped" method="post">
+            <input type="date" id='fec1' name='fec1' max='<? echo date();?>' value='<?php echo $fec;?>' hidden>
+
+            <button type="submit" class='btn btn-info'>Imprmir</button>
+        </form>
+        <hr>
+        <table class="table" style="width:100%">
+        <thead>
+            <tr>
+                <th>Nº </th>
+                <th>GRADO</th>
+                <th>TIPO PACIENTE</th>
+                <th>CI</th>
+                <th>PATERNO</th>
+                <th>MATERNO</th>
+                <th>NOMBRES</th>
+                <th>EDAD</th>
+                <th>LUGAR TRAB</th>
+                <th>SEXO</th>
+                <th>DIAGNOSTICO CIE-10 </th>
+                <th>TRATAMIENTO</th>
+                <th>MEDICO</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php
+            $i=1;
+            $contmas=0;
+            $contotro=0;
+            $contfem=0;
+            $conta=0;
+            $contb=0;
+            $contp=0;
+            foreach ($inf as $row) {
+                echo '<tr>';
+                echo '<td>'.$i++.'</td>';
+                echo '<td>'.$row['grado'].'</td>';
+                if($row['tipo']=='ASEGURADO')    
+                    {echo '<td>A</td>'; $conta++;}
+                elseif($row['tipo']=='BENEFICIARIO')    
+                {echo '<td>B</td>'; $contb++;}
+                else
+                {echo '<td>P</td>'; $contp++;}
+                
+                echo '<td>'.$row['ci'].'</td>';
+                echo '<td>'.$row['apellido_paterno'].'</td>';
+                echo '<td>'.$row['apellido_materno'].'</td>';
+                echo '<td>'.$row['nombre'].'</td>';
+                if($row['edad']==0)
+                    $edd=$row['semanas'].' sem';
+                else $edd=$row['edad'].' años';
+                echo '<td>'.$edd.'</td>';
+                echo '<td>'.$row['unidad'].'</td>';
+                if ($row['genero'] =='MASCULINO')
+                {echo '<td>M</td>'; $contmas++;}
+                elseif($row['genero'] =='FEMENINO')
+                {echo '<td>F</td>'; $contfem++;}
+                else
+                {echo '<td>O</td>'; $contotro++;}
+                echo '<td>'.$row['codigo'].'</td>';
+
+                echo '<td>'.$row['resumen'].'</td>';
+                echo '<td>'.$row['medico'].'</td>';
+                echo '</tr>';
+            }
+            ?>
+        </tbody>
+        </table>
+
+        <hr>
+        <div>
+        <div class='row'><label for=""><p>Total Masculino    =<?php echo $contmas;?></p></label></div>
+        <div class='row'><label for=""><p>Total Femenino     =<?php echo $contfem;?></p></label></div>
+        <div class='row'><label for=""><p>Total Otro         =<?php echo $contotro;?></p></label></div>
+        <div class='row'><label for=""><p>Total Asegurado    =<?php echo $conta;?></p></label></div>
+        <div class='row'><label for=""><p>Total Beneficiario =<?php echo $contb;?></p></label></div>
+        <div class='row'><label for=""><p>Total Particular   =<?php echo $contp;?></p></label></div>
+        </div>
+    </div>
+
+</div>
+

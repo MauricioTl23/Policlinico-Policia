@@ -1,0 +1,60 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Login extends CI_Controller {
+	function __construct()
+	{
+		parent::__construct();
+		$this->load->model('usuario_model');
+	}
+
+	public function index()
+	{
+		$this->session->sess_destroy();
+		$this->load->view('login');
+	}
+
+	public function consultar()
+	{
+    	$usr=$this->input->post('user');
+		$con=$this->input->post('pass');
+		$this->load->model('usuario_model');
+		$respuesta=$this->usuario_model->verificalogin($usr,$con);
+		if ($respuesta) 
+		{
+			$datosusr = array(
+				'grado'=>$respuesta[0]->grado,
+				'nombre' =>$respuesta[0]->nombre,
+				'paterno' =>$respuesta[0]->apellido_paterno,
+				'materno' =>$respuesta[0]->apellido_materno,
+				'rol' =>$respuesta[0]->rol,
+				'completo' =>$respuesta[0]->grado.' '.$respuesta[0]->nombre.' '.
+				$respuesta[0]->apellido_paterno.' '.$respuesta[0]->apellido_materno,
+				'unidad'=>$respuesta[0]->unidad,
+				'idUs'=>$respuesta[0]->id,
+				'login'=>1
+			  );
+			  $this->session->set_userdata($datosusr);
+			$this->principal();
+		}
+		else
+		{echo "<script> alert('Cuenta o Password incorrecto');</script>";
+		$this->index();}
+	}
+
+	public function principal()
+	{
+		if($this->session->userdata('login')==1){
+			$this->load->view('templete/header');
+			$this->load->view('principal');
+			$dato['js']="<script src=''></script>";
+			$this->load->view('templete/footer',$dato);
+		}
+		else redirect('');		
+	}
+
+	public function salir(){
+		$this->session->sess_destroy();
+		redirect('');
+	}
+}

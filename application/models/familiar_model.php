@@ -1,0 +1,90 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class familiar_model extends CI_Model {
+
+    public function dato_familiar(){
+        $idh=$this->session->userdata('historial')[0];
+        $tipo=$this->session->userdata('historial')[1];
+        $idpac=$this->session->userdata('historial')[2];
+        $query1="SELECT
+          '0' as id_familiar,nombre, apellido_paterno, apellido_materno,
+          date(fecha_nacimiento) as fecha_nacimiento,
+          telefono,
+          direccion,
+          parentesco,
+          date_part('year',age( (fecha_nacimiento)))  as edad,
+          ocupacion from public.grupo_familiar where personal_id=$idpac";
+        
+        $query2=" SELECT '0' as id_familiar,nombre,apellido_paterno, apellido_materno,
+        date(fecha_nacimiento) as fecha_nacimiento,date_part('year',age(date(fecha_nacimiento)))  as edad,
+        telefono,direccion,'OFICIAL' as parentesco ,profesion as ocupacion
+        from public.personal p, domicilio d
+        where p.id=d.personal_id and
+        p.id=(select g1.personal_id from grupo_familiar g1 where g1.id=$idpac)
+        union
+        SELECT '0' as id_familiar,
+        nombre, apellido_paterno, apellido_materno,
+        date(fecha_nacimiento) as fecha_nacimiento,
+        telefono,date_part('year',age(date(fecha_nacimiento))) as edad,
+        direccion,
+        parentesco,
+        ocupacion from public.grupo_familiar where personal_id=
+        (select g1.personal_id from grupo_familiar g1 where g1.id=$idpac)";
+        if($tipo=='ASEGURADO')
+        {
+            $familiar=$this->db->query($query1);
+        }
+        elseif ($tipo=='BENEFICIARIO') {
+            $familiar=$this->db->query($query2);
+        }
+        else {
+            $q="SELECT id_familiar,nombre,apellido_paterno,apellido_materno , fecha_nacimiento, 
+            parentesco ,date_part('year',age(date(fecha_nacimiento))) as edad,
+            estado_civil,  ocupacion ,  telefono    ,direccion
+            from medic.familiar where fk_id_paciente=$idpac" ;
+        $familiar=$this->db->query($q);
+        }
+        return $familiar->result_array();
+    } 
+
+    public function update_fam(){
+        if($this->input->post('fechanac2')=='')
+            $fec= NULL;
+        else 
+            $fec=$this->input->post('fechanac2');
+        $fam=[
+            'nombre' => strtoupper($this->input->post('nombre2')),
+            'apellido_paterno' => strtoupper($this->input->post('paterno2')),
+            'apellido_materno' => strtoupper($this->input->post('materno2')),
+            'parentesco' => strtoupper($this->input->post('parentesco2')),
+            'fecha_nacimiento' => $fec,
+            'estado_civil' => strtoupper($this->input->post('civil2')),
+            'ocupacion' => strtoupper($this->input->post('ocupacion2')),
+            'telefono' => ($this->input->post('telefono2')),
+            'direccion' => strtoupper($this->input->post('direccion2'))
+            ];
+            $this->db->where('id_familiar',$this->input->post('idfam'));
+            return $this->db->update('medic.familiar',$fam);
+    }
+
+    public function store(){
+        if($this->input->post('fechanac')=='')
+            $fec= NULL;
+        else 
+            $fec=$this->input->post('fechanac');
+        $fam=[
+            'nombre' => strtoupper($this->input->post('nombre')),
+            'apellido_paterno' => strtoupper($this->input->post('paterno')),
+            'apellido_materno' => strtoupper($this->input->post('materno')),
+            'parentesco' => strtoupper($this->input->post('parentesco')),
+            'fecha_nacimiento' => $fec,
+            'estado_civil' => strtoupper($this->input->post('civil')),
+            'ocupacion' => strtoupper($this->input->post('ocupacion')),
+            'telefono' => ($this->input->post('telefono')),
+            'direccion' => strtoupper($this->input->post('direccion')),
+            'fk_id_paciente' => $this->session->userdata('historial')[2]
+            ];
+            return $this->db->insert('medic.familiar',$fam);
+    }
+}
