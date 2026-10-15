@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Iniciar sistema",
+      "type": "shell",
+      "command": "./scripts/dev.sh start",
+      "problemMatcher": []
+    },
+    {
+      "label": "Detener sistema",
+      "type": "shell",
+      "command": "./scripts/dev.sh stop",
+      "problemMatcher": []
+    },
+    {
+      "label": "Probar sistema",
+      "type": "shell",
+      "command": "./scripts/dev.sh test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Respaldar base local",
+      "type": "shell",
+      "command": "./scripts/dev.sh backup",
+      "problemMatcher": []
+    }
+  ]
+}

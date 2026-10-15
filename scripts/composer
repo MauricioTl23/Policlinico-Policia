@@ -1,0 +1,5 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export COMPOSER_CACHE_DIR="$PWD/.local/composer-cache"
+exec /opt/homebrew/opt/php@8.3/bin/php .local/bin/composer.phar "$@"

@@ -63,6 +63,8 @@
  * Different environments will require different levels of error reporting.
  * By default development will show errors but testing and live will hide them.
  */
+require_once __DIR__.'/scripts/environment.php';
+
 switch (ENVIRONMENT)
 {
 	case 'development':

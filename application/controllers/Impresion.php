@@ -663,7 +663,7 @@ public function bucal($pdf){
         $pdf->Ln();
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(35,4,'Codigo CIE10: '.$row['codigo'],'LR');
-        $pdf->Cell(0,4,'Descripcion: '.utf8_decode($row['descripcion']),'LR');
+        $pdf->Cell(0,4,'Descripcion: '.poli_pdf_latin1($row['descripcion']),'LR');
         $pdf->Ln();
         $pdf->SetFont('Arial','B',8);
         $pdf->Cell(0,4,'TRATAMIENTO: ','LTR',0,'L');
@@ -744,7 +744,7 @@ public function bucal($pdf){
         $pdf->Ln();
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(35,4,'Codigo CIE10: '.$row['codigo'],'LR');
-        $pdf->Cell(0,4,'Descripcion: '.utf8_decode($row['descripcion']),'LR');
+        $pdf->Cell(0,4,'Descripcion: '.poli_pdf_latin1($row['descripcion']),'LR');
         $pdf->Ln();
         $pdf->SetFont('Arial','B',8);
         $pdf->Cell(0,4,'TRATAMIENTO: ','LTR',0,'L');
@@ -844,7 +844,7 @@ public function odonto($pdf){
         $pdf->MultiCell(0,4,$row['diagnostico'],'LR');
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(50,4,'Codigo CIE10: '.$row['codigo'],'LR');
-        $pdf->Cell(0,4,'Descripcion: '.utf8_decode($row['descripcion']),'LR');
+        $pdf->Cell(0,4,'Descripcion: '.poli_pdf_latin1($row['descripcion']),'LR');
         $pdf->Ln();
         $pdf->SetFont('Arial','B',8);
         $pdf->Cell(0,4,'TRATAMIENTO: ','LTR',0,'L');

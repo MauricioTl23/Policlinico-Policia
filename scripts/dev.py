@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Local macOS development environment. No global PostgreSQL changes."""
+from pathlib import Path
+import sys, os, re, secrets, subprocess, time, socket, signal, json
+import urllib.request, urllib.parse, urllib.error, http.cookiejar
+
+ROOT=Path(__file__).resolve().parent.parent
+LOCAL=ROOT/'.local'
+PHP=Path('/opt/homebrew/opt/php@8.3/bin/php')
+PG=Path('/opt/homebrew/opt/postgresql@18/bin')
+PGDATA=LOCAL/'postgres'
+SOCKET=LOCAL/'socket'
+
+def run(args, **kw):
+    return subprocess.run([str(x) for x in args], cwd=ROOT, check=True, **kw)
+
+def settings():
+    return dict(re.findall(r'^([A-Z_]+)="([^"]*)"$', (ROOT/'.env').read_text(), re.M))
+
+def port_open(port):
+    with socket.socket() as sock:
+        sock.settimeout(.3)
+        return sock.connect_ex(('127.0.0.1',int(port)))==0
+
+def prepare():
+    if not PHP.exists() or not (PG/'initdb').exists():
+        raise RuntimeError('Faltan dependencias: brew install php@8.3 postgresql@18')
+    LOCAL.mkdir(exist_ok=True,mode=0o700); LOCAL.chmod(0o700)
+    for directory in [SOCKET,ROOT/'application/cache/sessions',ROOT/'application/logs',LOCAL/'backups']:
+        directory.mkdir(parents=True,exist_ok=True,mode=0o700)
+    if not (ROOT/'.env').exists():
+        cfg={'APP_BASE_URL':'http://127.0.0.1:8085/','APP_KEY':secrets.token_hex(32),'DB_HOST':'127.0.0.1','DB_PORT':'55433','DB_NAME':'pconsultorio_dev','DB_USER':'pconsultorio_app','DB_PASSWORD':secrets.token_hex(24),'DEV_PASSWORD':'Clinico-'+secrets.token_hex(6)}
+        (ROOT/'.env').write_text(''.join(f'{k}="{v}"\n' for k,v in cfg.items()))
+    (ROOT/'.env').chmod(0o600)
+    cfg=settings()
+    if cfg['DB_HOST']!='127.0.0.1' or cfg['DB_NAME']!='pconsultorio_dev' or cfg['DB_USER']!='pconsultorio_app':
+        raise RuntimeError('Estos scripts solo administran la base local pconsultorio_dev.')
+    if not re.fullmatch(r'\d+',cfg['DB_PORT']): raise RuntimeError('Puerto invalido')
+    if not (LOCAL/'admin-password').exists():
+        (LOCAL/'admin-password').write_text(secrets.token_hex(32))
+        (LOCAL/'admin-password').chmod(0o600)
+    return cfg
+
+def db_running():
+    return PGDATA.exists() and subprocess.run([str(PG/'pg_ctl'),'-D',str(PGDATA),'status'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
+
+def db_start(cfg):
+    if db_running(): return
+    if port_open(cfg['DB_PORT']): raise RuntimeError('El puerto PostgreSQL local esta ocupado.')
+    if not (PGDATA/'PG_VERSION').exists():
+        with (LOCAL/'initdb.log').open('w') as log:
+            run([PG/'initdb','-D',PGDATA,'-U','postgres','--encoding=UTF8','--locale=C','--auth-local=trust','--auth-host=scram-sha-256','--pwfile='+str(LOCAL/'admin-password')],stdout=log,stderr=subprocess.STDOUT)
+        with (PGDATA/'postgresql.conf').open('a') as f:
+            f.write(f"\nlisten_addresses = '127.0.0.1'\nport = {cfg['DB_PORT']}\nunix_socket_directories = '{str(SOCKET).replace(chr(39),chr(39)*2)}'\ntimezone = 'America/La_Paz'\n")
+    run([PG/'pg_ctl','-D',PGDATA,'-l',LOCAL/'postgres.log','-w','start'],stdout=subprocess.DEVNULL)
+
+def sql(cfg, query, admin=False):
+    env=os.environ.copy();env['PGPASSWORD']=cfg['DB_PASSWORD']
+    return run([PG/'psql','-X','-v','ON_ERROR_STOP=1','-h',SOCKET if admin else cfg['DB_HOST'],'-p',cfg['DB_PORT'],'-U','postgres' if admin else cfg['DB_USER'],'-d','postgres' if admin else cfg['DB_NAME'],'-At','-c',query],env=env,capture_output=True,text=True).stdout.strip()
+
+def normalize_dump(src,dest):
+    # Only rewrite SQL outside COPY blocks: preserve all original record bytes.
+    copying=False
+    with src.open() as inp,dest.open('w') as out:
+        for line in inp:
+            if not copying:
+                if line.startswith('SET default_with_oids ='): continue
+                if re.match(r'^ALTER .+ OWNER TO postgres;\s*$',line): continue
+                if re.match(r'^(GRANT|REVOKE) ',line): continue
+                if line.startswith('COMMENT ON EXTENSION plpgsql '): continue
+            out.write(line)
+            if copying and line.rstrip()=='\\.': copying=False
+            elif line.startswith('COPY ') and line.rstrip().endswith('FROM stdin;'): copying=True
+    dest.chmod(0o600)
+
+def setup():
+    cfg=prepare();db_start(cfg)
+    if not (LOCAL/'restored.json').exists():
+        if sql(cfg,"SELECT 1 FROM pg_database WHERE datname='pconsultorio_dev'",True):
+            raise RuntimeError('La base existe sin marca de restauracion. Revisar .local/restore.log; no se sobrescribira.')
+        dump=LOCAL/'originales/poli.backup'
+        if not dump.exists(): raise RuntimeError('Falta .local/originales/poli.backup descargado de Drive.')
+        if not sql(cfg,"SELECT 1 FROM pg_roles WHERE rolname='pconsultorio_app'",True):
+            escaped=cfg['DB_PASSWORD'].replace("'","''")
+            sql(cfg,f"CREATE ROLE pconsultorio_app LOGIN PASSWORD '{escaped}'",True)
+        sql(cfg,'CREATE DATABASE pconsultorio_dev OWNER pconsultorio_app ENCODING \'UTF8\' TEMPLATE template0',True)
+        normalized=LOCAL/'restore.sql';normalize_dump(dump,normalized)
+        env=os.environ.copy();env['PGPASSWORD']=cfg['DB_PASSWORD']
+        with (LOCAL/'restore.log').open('w') as log:
+            run([PG/'psql','-X','-v','ON_ERROR_STOP=1','--single-transaction','-h',cfg['DB_HOST'],'-p',cfg['DB_PORT'],'-U',cfg['DB_USER'],'-d',cfg['DB_NAME'],'-f',normalized],env=env,stdout=log,stderr=subprocess.STDOUT)
+        (LOCAL/'restored.json').write_text(json.dumps({'source':'poli.backup','database':cfg['DB_NAME'],'restored':time.strftime('%Y-%m-%d %H:%M:%S')}))
+    run([PHP,ROOT/'scripts/seed.php'])
+    roles={'admin':'Administrador Consultorio','medico':'Medico General','pediatra':'Pediatra','odontologo':'Odontologo','psicologo':'Psicologo','enfermera':'Enfermera'}
+    credentials='ACCESO LOCAL DE DESARROLLO\nURL: '+cfg['APP_BASE_URL']+'\nContrasena comun: '+cfg['DEV_PASSWORD']+'\n\n'+'\n'.join(k+'@pconsultorio.test — '+v for k,v in roles.items())+'\n\nSolo para esta base local. No son credenciales originales.\n'
+    (LOCAL/'ACCESOS-LOCALES.txt').write_text(credentials);(LOCAL/'ACCESOS-LOCALES.txt').chmod(0o600)
+    print('Base restaurada y entorno preparado. Accesos: .local/ACCESOS-LOCALES.txt')
+    return cfg
+
+def web_process():
+    f=LOCAL/'web.pid'
+    if not f.exists(): return None
+    pid=int(f.read_text())
+    proc=subprocess.run(['/bin/ps','-p',str(pid),'-o','command='],capture_output=True,text=True)
+    if proc.returncode==0 and str(ROOT/'dev-router.php') in proc.stdout: return pid
+    return None
+
+def start():
+    cfg=setup()
+    port=urllib.parse.urlsplit(cfg['APP_BASE_URL']).port or 80
+    if web_process():
+        print('Sistema ya iniciado: '+cfg['APP_BASE_URL']);return cfg
+    if port_open(port): raise RuntimeError('Puerto web ocupado. No se detendra otro proceso.')
+    with (LOCAL/'php-server.log').open('a') as log:
+        proc=subprocess.Popen([str(PHP),'-d','opcache.enable_cli=0','-d','display_errors=1','-d','log_errors=1','-d','error_reporting=32767','-S',f'127.0.0.1:{port}','-t',str(ROOT),str(ROOT/'dev-router.php')],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,close_fds=True)
+    (LOCAL/'web.pid').write_text(str(proc.pid))
+    for _ in range(50):
+        if port_open(port): break
+        if proc.poll() is not None: raise RuntimeError('PHP no inicio. Revisar .local/php-server.log')
+        time.sleep(.1)
+    else: raise RuntimeError('PHP no responde. Revisar .local/php-server.log')
+    print('Sistema iniciado: '+cfg['APP_BASE_URL'])
+    return cfg
+
+def stop():
+    pid=web_process()
+    if pid: os.kill(pid,signal.SIGTERM)
+    if db_running(): run([PG/'pg_ctl','-D',PGDATA,'-m','fast','-w','stop'],stdout=subprocess.DEVNULL)
+    print('Sistema y PostgreSQL local detenidos. Los datos se conservan.')
+
+def request(client,base,path,data=None):
+    payload=urllib.parse.urlencode(data).encode() if data is not None else None
+    try:
+        with client.open(base+path,data=payload,timeout=20) as r:
+            return r.status,r.read(),r.headers
+    except urllib.error.HTTPError as e: return e.code,e.read(),e.headers
+
+def tests():
+    cfg=start();base=cfg['APP_BASE_URL'];checks=[]
+    def check(name,condition):
+        checks.append((name,condition));print(('OK  ' if condition else 'FAIL ')+name)
+    client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    code,body,_=request(client,base,'');check('Pantalla de ingreso',code==200 and b'Ingreso al Sistema' in body)
+    errors=[b'A PHP Error',b'Fatal error',b'Deprecated',b'Warning:',b'Database Error',b'An uncaught Exception']
+    check('Ingreso sin errores PHP',not any(x in body for x in errors))
+    for path in ['assets/css/bootstrap.min.css','assets/js/jquery.min.js']:
+        code,body,_=request(client,base,path);check('Recurso '+path,code==200 and len(body)>100)
+    for path in ['.env','.local/originales/poli.backup','scripts/seed.php','application/config/database.php','.git/config','assets/no-existe.js']:
+        code,body,_=request(client,base,path);check('Archivo privado/inexistente bloqueado: '+path,code==404)
+    code,body,_=request(client,base,'Paciente/listaparticular');check('Sin sesion vuelve al ingreso',b'Ingreso al Sistema' in body)
+    for user in ['admin','medico','pediatra','odontologo','psicologo','enfermera']:
+        client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        code,body,_=request(client,base,'Login/consultar',{'user':user+'@pconsultorio.test','pass':cfg['DEV_PASSWORD']})
+        check('Ingreso rol '+user,code==200 and b'POLI - CONSULTORIO POLICIAL' in body and not any(x in body for x in errors))
+        if user=='admin':
+            for path in ['Paciente/listasegurado','Paciente/listabeneficiario','Paciente/listaparticular','Informe/informe_med','Informe/informe_est','Informe/informe_ped','Informe/informe_odn','Informe/informe_psi']:
+                code,body,_=request(client,base,path)
+                check(path,code==200 and b'POLI - CONSULTORIO POLICIAL' in body and not any(x in body for x in errors))
+            ci='DEVTEST-'+secrets.token_hex(6).upper()
+            form={'ci':ci,'nombre':'PRUEBA AUTOMATICA','paterno':'DESARROLLO','materno':'LOCAL','tipo':'PARTICULAR','lugar':'EXTERNO','fechanac':'2000-01-01','genero':'MASCULINO','civil':'SOLTERO','lugarnac':'ORURO','profesion':'PRUEBA','telefono':'0','celular':'0','direc':'ENTORNO LOCAL','sangre':'O+'}
+            code,body,_=request(client,base,'Paciente/crearParticular',form)
+            row=sql(cfg,"SELECT p.id_paciente,h.id_historial FROM medic.paciente p JOIN medic.historial h ON h.fk_id_paciente=p.id_paciente AND h.tipo='PARTICULAR' WHERE p.ci='"+ci+"'")
+            check('Registro de paciente desde la aplicacion',code==200 and bool(row) and not any(x in body for x in errors))
+            if row:
+                patient,history=map(int,row.split('|'))
+                try:
+                    code,body,_=request(client,base,'Menu/datosPaciente/'+str(history))
+                    check('Abrir historial nuevo',code==200 and not any(x in body for x in errors))
+                    code,body,_=request(client,base,'Paciente/infopaciente')
+                    check('Leer datos del paciente por AJAX',code==200 and ci.encode() in body and not any(x in body for x in errors))
+                    form.update({'idpac':str(patient),'nombre':'PRUEBA EDITADA'})
+                    code,body,_=request(client,base,'Paciente/updatePart',form)
+                    check('Editar paciente desde la aplicacion',code==200 and sql(cfg,'SELECT nombre FROM medic.paciente WHERE id_paciente='+str(patient))=='PRUEBA EDITADA' and not any(x in body for x in errors))
+                    code,body,headers=request(client,base,'Impresion/prueba',{'antecedente':'on','fisico':'on','bucal':'on','familiar':'on'})
+                    if not body.startswith(b'%PDF-'): (LOCAL/'pdf-error.html').write_bytes(body)
+                    check('Generar PDF del historial',code==200 and body.startswith(b'%PDF-') and headers.get('Content-Type','').split(';')[0] in ('application/pdf','application/x-download') and body.rstrip().endswith(b'%%EOF'))
+                finally:
+                    cleanup='BEGIN;'
+                    for table in ['responsable','odontograma','bucal','fisico','antecedente','historial_psi']:
+                        cleanup+='DELETE FROM medic.'+table+' WHERE fk_id_historial='+str(history)+';'
+                    cleanup+='DELETE FROM medic.historial WHERE id_historial='+str(history)+';DELETE FROM medic.paciente WHERE id_paciente='+str(patient)+';COMMIT;'
+                    sql(cfg,cleanup)
+        code,body,_=request(client,base,'Login/salir');check('Salida rol '+user,b'Ingreso al Sistema' in body)
+    for login in [{'user':'admin@pconsultorio.test','pass':'incorrecta'},{'user':"' OR 1=1 --",'pass':cfg['DEV_PASSWORD']}]:
+        code,body,_=request(client,base,'Login/consultar',login)
+        check('Credenciales invalidas rechazadas',code==200 and b'Cuenta o Password incorrecto' in body and not any(x in body for x in errors))
+    run([PHP,ROOT/'scripts/db-check.php'])
+    phpfiles=list((ROOT/'system').rglob('*.php'))+list((ROOT/'application').rglob('*.php'))+[ROOT/'index.php',ROOT/'dev-router.php']+list((ROOT/'scripts').glob('*.php'))
+    for file in phpfiles: run([PHP,'-l',file],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+    check('Sintaxis PHP: '+str(len(phpfiles))+' archivos',True)
+    result={'date':time.strftime('%Y-%m-%d %H:%M:%S'),'checks':[{'name':n,'passed':v} for n,v in checks]}
+    (LOCAL/'ultimo-test.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+    if not all(v for _,v in checks): raise RuntimeError('Hay pruebas fallidas. Revisar .local/php-server.log')
+    print(f'Pruebas completadas: {len(checks)} comprobaciones HTTP/sintaxis y CRUD PostgreSQL.')
+
+def backup():
+    cfg=prepare();db_start(cfg)
+    dest=LOCAL/'backups'/('pconsultorio-'+time.strftime('%Y%m%d-%H%M%S')+'.dump')
+    env=os.environ.copy();env['PGPASSWORD']=cfg['DB_PASSWORD']
+    run([PG/'pg_dump','-h',cfg['DB_HOST'],'-p',cfg['DB_PORT'],'-U',cfg['DB_USER'],'-d',cfg['DB_NAME'],'-Fc','-f',dest],env=env)
+    dest.chmod(0o600);print('Respaldo creado: '+str(dest))
+
+def status():
+    print('Web: '+('iniciada' if web_process() else 'detenida'))
+    print('PostgreSQL local: '+('iniciado' if db_running() else 'detenido'))
+    if (ROOT/'.env').exists(): print('URL: '+settings()['APP_BASE_URL'])
+
+if __name__=='__main__':
+    try:
+        action=sys.argv[1] if len(sys.argv)>1 else 'status'
+        actions={'setup':setup,'start':start,'stop':stop,'test':tests,'backup':backup,'status':status}
+        if action not in actions: raise RuntimeError('Usar: setup | start | stop | test | backup | status')
+        actions[action]()
+    except Exception as exc:
+        print('ERROR: '+str(exc),file=sys.stderr);sys.exit(1)

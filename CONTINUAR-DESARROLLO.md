@@ -1,0 +1,64 @@
+# Continuar el desarrollo
+
+## Rutina diaria
+
+```bash
+cd /Users/mauricioteranlimari/Developer/pconsultorio
+./scripts/dev.sh start
+code .
+```
+
+Edita el código, recarga el navegador y ejecuta `./scripts/dev.sh test` después de cambios relevantes. Antes de cambiar tablas, crea un respaldo con `./scripts/dev.sh backup`. Para finalizar usa `./scripts/dev.sh stop`.
+
+Para herramientas PHP en la terminal: `source scripts/entorno.sh`. Composer está disponible como `./scripts/composer`; actualmente no hay paquetes externos que instalar porque CodeIgniter y FPDF están incluidos en el código. Se retiraron del manifiesto las dependencias de prueba del framework original, PHPUnit 4/5 y vfsStream 1.1, incompatibles con este entorno. Las pruebas del proyecto se ejecutan con `./scripts/dev.sh test`.
+
+## Mapa del código
+
+| Carpeta/archivo | Uso |
+| --- | --- |
+| `application/controllers/` | Rutas y flujos PHP: Login, Paciente, ConsultaM, ConsultaP, ConsultaO, Hpsicologia, Impresion e Informe |
+| `application/models/` | Consultas PostgreSQL y escritura de registros |
+| `application/views/` | Formularios, tablas y plantillas HTML |
+| `assets/js/` | Interacciones jQuery y peticiones AJAX |
+| `assets/css/` | Estilos y Bootstrap |
+| `application/libraries/` | FPDF y reportes PDF |
+| `application/config/` | Configuración y rutas de CodeIgniter |
+| `system/` | Framework CodeIgniter 3.1.13 y ajustes de PHP 8.3 |
+| `scripts/` | Gestión del entorno, datos de acceso de prueba y comprobaciones |
+| `dev-router.php` | Enrutamiento del servidor de desarrollo y bloqueo de archivos privados |
+
+La ruta inicial es `Login`. La base tiene dos esquemas: `public` contiene personal policial, cuentas y destinos; `medic` contiene pacientes, historiales, antecedentes, consultas, odontogramas y el catálogo CIE-10.
+
+La sesión `historial` identifica el historial seleccionado. Muchos módulos requieren abrir primero un paciente desde las listas para establecer esa sesión.
+
+## Cambios realizados para esta Mac
+
+- CodeIgniter 3.1.11 → 3.1.13; atributos `AllowDynamicProperties` en las clases base que usan propiedades dinámicas.
+- Dirección local correcta, configuración mediante `.env`, zona horaria `America/La_Paz` y directorio privado de sesiones.
+- Consulta de acceso parametrizada y correlación de destino mediante el identificador del personal.
+- Conversión de texto para PDF mediante `mb_convert_encoding`, sin las funciones obsoletas `utf8_encode`/`utf8_decode`; tratamiento de texto nulo en FPDF.
+- Servidor web en 8085 y clúster PostgreSQL independiente en 55433.
+- Seis cuentas ficticias para verificar los roles sin cambiar las cuentas originales.
+- Git inicializado, configuración de VS Code, accesos `.command`, Composer local y pruebas de arranque y de paciente/PDF.
+
+Los ajustes de compatibilidad de CodeIgniter y FPDF son cambios locales rastreados en Git. Revísalos al actualizar esas bibliotecas. No se migró a CodeIgniter 4 ni se rediseñó la aplicación.
+
+## Próximos trabajos recomendados
+
+El entorno está preparado para desarrollo local. Antes de un despliegue con usuarios reales, quedan tareas del código heredado: parametrizar las consultas que todavía concatenan entradas, centralizar autorización en todos los controladores (incluidos los que escriben datos), habilitar y verificar CSRF, escapar salidas HTML, validar formularios y revisar permisos por rol. Añade pruebas de cada flujo clínico que modifiques y migraciones versionadas para cambios de base.
+
+No publiques el servidor de desarrollo en Internet. La preparación local y sus pruebas no constituyen una auditoría de seguridad ni una validación clínica.
+
+## Git
+
+```bash
+git status
+git log --oneline
+git diff
+git add application assets scripts README.md CONTINUAR-DESARROLLO.md
+git commit -m "Describir el cambio"
+```
+
+La rama preparada es `codex/preparacion-macos`. No se ha enviado código a GitHub ni se han modificado los archivos de Drive. Las contraseñas, respaldos, datos clínicos y sesiones se mantienen fuera del control de versiones.
+
+Documentación de referencia: [CodeIgniter 3](https://codeigniter.com/userguide3/), [PHP](https://www.php.net/docs.php), [PostgreSQL 18](https://www.postgresql.org/docs/18/).

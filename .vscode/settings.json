@@ -1,0 +1,14 @@
+{
+  "php.validate.executablePath": "/opt/homebrew/opt/php@8.3/bin/php",
+  "files.exclude": {
+    ".local": true
+  },
+  "search.exclude": {
+    ".local/**": true,
+    "system/**": true,
+    "user_guide/**": true
+  },
+  "terminal.integrated.env.osx": {
+    "PATH": "${workspaceFolder}/scripts:/opt/homebrew/opt/php@8.3/bin:/opt/homebrew/opt/postgresql@18/bin:${env:PATH}"
+  }
+}
