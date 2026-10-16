@@ -10,9 +10,9 @@ class fisico_model extends CI_Model {
 
         $this->db->where('fk_id_historial',$idh);
         $fisico=$this->db->get('medic.fisico');
-        
+
         return $fisico->result_array()[0];
-    } 
+    }
 
     public function update_fis(){
         $fis=[
@@ -27,9 +27,10 @@ class fisico_model extends CI_Model {
             'extremidad' =>$this->input->post('extrem'),
             'conciencia' =>$this->input->post('conciencia'),
             'otro' =>$this->input->post('otro')
-    
+
             ];
             $this->db->where('id_fisico',$this->input->post('idfis'));
+            $this->db->where('fk_id_historial',(int)$this->session->userdata('historial')[0]);
             return $this->db->update('medic.fisico',$fis);
     }
 

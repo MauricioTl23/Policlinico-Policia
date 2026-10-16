@@ -7,6 +7,7 @@
         <h3 style='text-align:center;'><p>Pacientes Esbapol Atendidos en Medicina General</p></h3>
         <br>
         <form action="<?php echo base_url();?>Informe/imp_med_est" method="post">
+<?=poli_csrf_field()?>
             <input type="date" id='fec' name='fec' max='<?=date('Y-m-d')?>' value='<?php echo date('Y-m-d');?>'>
             <select name="esbapol" id="esbapol">
                 <option value="">Seleccione</option>
@@ -35,7 +36,7 @@
             </tr>
         </thead>
         <tbody id='cuerpo'>
-    
+
         </tbody>
         </table>
 

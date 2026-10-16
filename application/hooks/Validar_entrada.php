@@ -6,10 +6,12 @@ class Validar_entrada
     public function comprobar() {
         $app =& get_instance();
         $route=strtolower($app->router->class.'/'.$app->router->method);
+        if (preg_match('~/(?:dato_\w+|dato|infopaciente)$~',$route)) { $app->output->set_content_type('application/json'); }
         $app->load->library('validacion_entrada');$profiles=$app->validacion_entrada->perfiles();
+        if (in_array($route,array('paciente/crearasegurado','paciente/crearbeneficiario','login/consultar','login/salir'),true) && $app->input->method()!=='post') { show_error('Usa el formulario para realizar esta acción.',405); }
         if (!isset($profiles[$route])) { return; }
         if ($app->input->method()!=='post') {
-            if (preg_match('~/(?:store\w*|update\w*|guardar|crearparticular)$~',$route)) { show_error('Usa el formulario para guardar los datos.',405); }
+            if (preg_match('~/(?:dato_\w+|dato|validaci|store\w*|update\w*|guardar|crearparticular)$~',$route)) { show_error('Usa el formulario para guardar los datos.',405); }
             return;
         }
         if ($route==='usuarios/guardar') {
@@ -37,7 +39,7 @@ class Validar_entrada
                 if (isset($row['fk_id_historial'])) { $valid=(int)$row['fk_id_historial']===(int)$history[0]; }
                 if ($table==='paciente') { $valid=in_array($history[1],array('PARTICULAR','ESTUDIANTE'),true)&&(int)$row[$pk]===(int)$history[2]; }
                 if ($table==='historial'&&strpos($route,'signo/')!==0) { $valid=(int)$row[$pk]===(int)$history[0]; }
-                if ($table==='familiar') { $valid=(int)$row['fk_id_paciente']===(int)$history[2]; }
+                if ($table==='familiar') { $valid=in_array($history[1],array('PARTICULAR','ESTUDIANTE'),true)&&(int)$row['fk_id_paciente']===(int)$history[2]; }
             }
             if ($valid&&$table==='consulta_m') {
                 $expected=in_array($route,array('consultam/updatem'),true)?'MEDICINA GENERAL':($route==='consultam/updateped'?'PEDIATRIA':null);

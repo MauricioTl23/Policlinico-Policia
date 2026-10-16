@@ -28,14 +28,14 @@
              and (tipo='PARTICULAR' OR tipo='ESTUDIANTE')");
             foreach ($query->result() as $row){
             echo "<tr>
-                <td>$row->codigo</td>
-                <td>$row->ci</td>
-                <td>$row->nombre</td>
-                <td>$row->apellido_paterno</td>
-                <td>$row->apellido_materno</td>
-                <td>$row->tipo</td>
+                <td>".html_escape($row->codigo)."</td>
+                <td>".html_escape($row->ci)."</td>
+                <td>".html_escape($row->nombre)."</td>
+                <td>".html_escape($row->apellido_paterno)."</td>
+                <td>".html_escape($row->apellido_materno)."</td>
+                <td>".html_escape($row->tipo)."</td>
                 <td>
-                <a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>Abrir historial</a>
+                <a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Abrir historial</a>
                 </td>
             </tr>";
             };
@@ -61,6 +61,7 @@
           </div>
           <div class="modal-body">
             <form method="POST" action="<?php echo base_url();?>Paciente/crearParticular">
+<?=poli_csrf_field()?>
               <div class="form-row">
                 <div class="form-group col-md-4">
                   <label for="ci">CI:</label>
@@ -195,16 +196,16 @@
              FROM medic.paciente p, medic.historial h where p.id_paciente=h.fk_id_paciente and (tipo='PARTICULAR' OR tipo='ESTUDIANTE')");
             foreach ($query->result() as $row){
             echo "<tr>
-                <td>$row->codigo</td>
-                <td>$row->ci</td>
-                <td>$row->nombre</td>
-                <td>$row->apellido_paterno</td>
-                <td>$row->apellido_materno</td>
-                <td>$row->tipo</td>
+                <td>".html_escape($row->codigo)."</td>
+                <td>".html_escape($row->ci)."</td>
+                <td>".html_escape($row->nombre)."</td>
+                <td>".html_escape($row->apellido_paterno)."</td>
+                <td>".html_escape($row->apellido_materno)."</td>
+                <td>".html_escape($row->tipo)."</td>
                 <td>";
                 if($rol!='Psicologo')
-                echo "<a class='btn reg btn-outline-warning' data-idhistorial='$row->id_historial' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
-                echo "<a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>Abrir historial</a>
+                echo "<a class='btn reg btn-outline-warning' data-idhistorial='".html_escape($row->id_historial)."' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
+                echo "<a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Abrir historial</a>
                 </td>
             </tr>";
             };
@@ -226,6 +227,7 @@
           </div>
           <div class="modal-body">
             <form method="POST" action="<?php echo base_url();?>Signo/storep">
+<?=poli_csrf_field()?>
               <div class="form-group ">
                 <input type="hidden" class="form-control" id="idhist" name="idhist" required>
                 <h4>Registro de Signos Vitales</h4>

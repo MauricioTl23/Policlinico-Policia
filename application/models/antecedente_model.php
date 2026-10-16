@@ -2,13 +2,13 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class antecedente_model extends CI_Model {
-    
+
     public function dato_antecedente(){
         $idh=$this->session->userdata('historial')[0];
         $this->db->where('fk_id_historial',$idh);
         $resultado=$this->db->get('medic.antecedente');
         return $resultado->result_array()[0];
-    } 
+    }
 
     public function update_ant(){
         $ant=[
@@ -35,6 +35,7 @@ class antecedente_model extends CI_Model {
         'fam_no_pat' =>$this->input->post('famnopat')
             ];
             $this->db->where('id_antecedente',$this->input->post('idant'));
+            $this->db->where('fk_id_historial',(int)$this->session->userdata('historial')[0]);
             return $this->db->update('medic.antecedente',$ant);
     }
 

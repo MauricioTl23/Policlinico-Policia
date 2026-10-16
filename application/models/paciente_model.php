@@ -14,9 +14,9 @@ class paciente_model extends CI_Model {
 			p.telefono,p.celular,p.direccion,p.profesion,p.grupo_sanguineo,p.lugar,'' as grado
 			,age(p.fecha_nacimiento) as edad
 			FROM medic.historial h,medic.paciente p
-			where h.fk_id_paciente = p.id_paciente and h.tipo='$htipo'
-			and p.id_paciente=$idpac";
-			$paciente=$this->db->query($query);
+			where h.fk_id_paciente = p.id_paciente and h.tipo=?
+			and p.id_paciente=?";
+			$paciente=$this->db->query($query,array($htipo,$idpac));
 			return $paciente->result_array()[0];
 
 		}
@@ -38,9 +38,9 @@ class paciente_model extends CI_Model {
 			   'INTERNO' as lugar,
 			   direccion,age(fecha_nacimiento) as edad
 			FROM medic.historial h JOIN public.personal p ON h.fk_id_paciente=p.id LEFT JOIN LATERAL (SELECT direccion FROM public.domicilio WHERE personal_id=p.id ORDER BY id DESC LIMIT 1) d ON true
-			where h.tipo='$htipo'
-			and p.id=$idpac";
-						$paciente=$this->db->query($query);
+			where h.tipo=?
+			and p.id=?";
+						$paciente=$this->db->query($query,array($htipo,$idpac));
 			return $paciente->result_array()[0];
 		}
 		elseif($htipo=='BENEFICIARIO')
@@ -62,9 +62,9 @@ class paciente_model extends CI_Model {
 			   'INTERNO' as lugar,
 			  direccion ,age(fecha_nacimiento) as edad
 			  FROM medic.historial h, public.grupo_familiar p
-			where h.fk_id_paciente = p.id and h.tipo='$htipo'
-			and p.id=$idpac";
-				$paciente=$this->db->query($query);
+			where h.fk_id_paciente = p.id and h.tipo=?
+			and p.id=?";
+				$paciente=$this->db->query($query,array($htipo,$idpac));
 			return $paciente->result_array()[0];
 		}
 		else

@@ -12,7 +12,7 @@
                                   //$("#resultado").html("Procesando, espere por favor...");
                           },
                           success:  function (response) {
-                            var datos=JSON.parse(response);
+                            var datos=(typeof response === 'string' ? JSON.parse(response) : response);
                             $('#idfam').prop('value',datos.id_familiar);
                             $('#nombre2').prop('value',datos.nombre);
                             $('#paterno2').prop('value',datos.apellido_paterno);

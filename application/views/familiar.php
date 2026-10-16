@@ -1,7 +1,7 @@
 <hr>
 <div class="card">
     <div class="card-header bg-success">
-        Datos de Familiares 
+        Datos de Familiares
     </div>
     <div class="card-body">
         <h3 style='text-align:center;'><p>Lista de Familiares</p></h3>
@@ -9,7 +9,7 @@
         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
         Agregar Familiar
       </button>
-      
+
       <!-- Modal -->
       <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
@@ -23,6 +23,7 @@
             <div class="modal-body">
 
             <form method="POST" action="<?php echo base_url();?>Familiar/store">
+<?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-4">
                 <label for="nombre">Nombre</label>
@@ -66,7 +67,7 @@
               <div class="form-group col-md-6">
                 <label for="telefono">Telefono</label>
                 <input type="number" class="form-control" id="telefono" name="telefono">
-      
+
               </div>
 
             </div>
@@ -104,15 +105,15 @@
             <?php
             foreach ($fam as $row) {
                 echo '<tr>';
-                echo '<td>'.$row['nombre'].'</td>';
-                echo '<td>'.$row['apellido_paterno'].'</td>';
-                echo '<td>'.$row['apellido_materno'].'</td>';
-                echo '<td>'.$row['parentesco'].'</td>';
-                echo '<td>'.$row['fecha_nacimiento'].'</td>';
-                echo '<td>'.$row['ocupacion'].'</td>';
-                echo '<td>'.$row['telefono'].'</td>';
-                echo '<td>'.$row['direccion'].'</td>';
-                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idfam="'.$row['id_familiar'].'" data-target="#exampleModal2">Guardar cambios</button></td>';
+                echo '<td>'.html_escape($row['nombre']).'</td>';
+                echo '<td>'.html_escape($row['apellido_paterno']).'</td>';
+                echo '<td>'.html_escape($row['apellido_materno']).'</td>';
+                echo '<td>'.html_escape($row['parentesco']).'</td>';
+                echo '<td>'.html_escape($row['fecha_nacimiento']).'</td>';
+                echo '<td>'.html_escape($row['ocupacion']).'</td>';
+                echo '<td>'.html_escape($row['telefono']).'</td>';
+                echo '<td>'.html_escape($row['direccion']).'</td>';
+                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idfam="'.html_escape($row['id_familiar']).'" data-target="#exampleModal2">Guardar cambios</button></td>';
                 echo '</tr>';
             }
             ?>
@@ -133,6 +134,7 @@
             <div class="modal-body">
 
             <form method="POST" action="<?php echo base_url();?>Familiar/update">
+<?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-4">
                 <label for="nombre2">Nombre</label>
@@ -177,7 +179,7 @@
               <div class="form-group col-md-6">
                 <label for="telefono2">Telefono</label>
                 <input type="number" class="form-control" id="telefono2" name="telefono2">
-      
+
               </div>
 
             </div>

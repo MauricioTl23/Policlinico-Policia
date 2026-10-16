@@ -13,8 +13,8 @@ $('#exampleModal').on('show.bs.modal', function (event) {
                               //$("#resultado").html("Procesando, espere por favor...");
                       },
                       success:  function (response) {
-                        console.log(response);
-                        var datos=JSON.parse(response);
+
+                        var datos=(typeof response === 'string' ? JSON.parse(response) : response);
                         var p=datos.peso;
                         var t=datos.talla/100;
                         var imc=p/(t*t);
@@ -42,7 +42,7 @@ $('#exampleModal').on('show.bs.modal', function (event) {
                                     //$("#resultado").html("Procesando, espere por favor...");
                             },
                             success:  function (response) {
-                              var datos=JSON.parse(response);
+                              var datos=(typeof response === 'string' ? JSON.parse(response) : response);
                               $('#cod').prop('value',datos.codigo);
       
             }
@@ -62,8 +62,8 @@ $('#exampleModal').on('show.bs.modal', function (event) {
                                     //$("#resultado").html("Procesando, espere por favor...");
                             },
                             success:  function (response) {
-                              var datos=JSON.parse(response);
-                             console.log(datos);                              
+                              var datos=(typeof response === 'string' ? JSON.parse(response) : response);
+
                               $('#cie10').prop('value',datos.id_cie10);
             }
           })  
@@ -90,8 +90,8 @@ $('#examplesigno3').on('show.bs.modal', function (event) {
                               //$("#resultado").html("Procesando, espere por favor...");
                       },
                       success:  function (response) {
-                        console.log(response);
-                        var datos=JSON.parse(response);
+
+                        var datos=(typeof response === 'string' ? JSON.parse(response) : response);
                  
                         $('#idsigno3').prop('value',datos.id_signo);
                         $('#talla3').prop('value',datos.talla);
@@ -120,8 +120,8 @@ $('#exampleModal2').on('show.bs.modal', function (event) {
                               //$("#resultado").html("Procesando, espere por favor...");
                       },
                       success:  function (response) {
-          console.log(response);
-                        var datos=JSON.parse(response);
+
+                        var datos=(typeof response === 'string' ? JSON.parse(response) : response);
                         var p=datos.peso;
                         var t=datos.talla/100;
                         var imc=p/(t*t);
@@ -161,7 +161,7 @@ $('#cie102').change(function(){
                                 //$("#resultado").html("Procesando, espere por favor...");
                         },
                         success:  function (response) {
-                          var datos=JSON.parse(response);
+                          var datos=(typeof response === 'string' ? JSON.parse(response) : response);
                           $('#cod2').prop('value',datos.codigo);
                           $('#idc').prop('value',datos.id_cie10);
   
@@ -181,9 +181,8 @@ $('#cod2').change(function(){
                                 //$("#resultado").html("Procesando, espere por favor...");
                         },
                         success:  function (response) {
-                          var datos=JSON.parse(response);
-                         console.log(datos);
-                          
+                          var datos=(typeof response === 'string' ? JSON.parse(response) : response);
+
                           $('#cie102').prop('value',datos.id_cie10);
   
         }

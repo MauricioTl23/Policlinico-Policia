@@ -2,17 +2,17 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 class responsable_model extends CI_Model {
-    
+
     public function resp_par($id){
         $this->db->where('fk_id_historial',$id);
         $resultado=$this->db->get('medic.responsable');
         return $resultado->row_array() ?: array('id_responsable'=>0,'nombre_completo'=>'','domicilio'=>'','telefono'=>'','celular'=>'');
-    } 
+    }
 
     public function resp_as($id){
         $query="SELECT id as id_responsable,nombre_completo,domicilio,telefono,celular from public.emergencia
-        where personal_id=$id";
-        $resultado=$this->db->query($query);
+        where personal_id=?";
+        $resultado=$this->db->query($query,array($id));
         if($resultado->num_rows()>0)
         return $resultado->result_array()[0];
         else return ['id_responsable'=>'0','nombre_completo'=>'No Existe Contacto','domicilio'=>'','telefono'=>'0','celular'=>'0'];
@@ -39,6 +39,7 @@ class responsable_model extends CI_Model {
             'celular'=>strtoupper($this->input->post('celular'))
         ];
             $this->db->where('id_responsable',$this->input->post('idres'));
+            $this->db->where('fk_id_historial',(int)$this->session->userdata('historial')[0]);
             return $this->db->update('medic.responsable',$resp);
     }
 

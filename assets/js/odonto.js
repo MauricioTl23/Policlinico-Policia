@@ -2,7 +2,7 @@
 $('#exampleModal').on('show.bs.modal', function (event) {
     var button = $(event.relatedTarget) // Button that triggered the modal
     var idodonto = button.data('idodonto') // Extract info from data-* attributes
-    var baseurl = $('#base').prop('value');  
+    var baseurl = $('#base').prop('value');
     var parametros = {
                       "idodonto" : idodonto
               };
@@ -14,11 +14,11 @@ $('#exampleModal').on('show.bs.modal', function (event) {
                               //$("#resultado").html("Procesando, espere por favor...");
                       },
                       success:  function (response) {
-                        console.log(response);
-                        var datos=JSON.parse(response);
+
+                        var datos=(typeof response === 'string' ? JSON.parse(response) : response);
                         $('#idodont').prop('value',datos.id_odonto)
-                        $('#numdiente').html(datos.diente);
-                        $('#detalle').html(datos.detalle);
+                        $('#numdiente').text(datos.diente);
+                        $('#detalle').text(datos.detalle);
                         $('#estado').prop('value',datos.estado);
                         $('#centro').prop('value',datos.superior);
                         $('#arriba').prop('value',datos.arriba);
@@ -40,7 +40,7 @@ $('#exampleModal').on('show.bs.modal', function (event) {
 })
 
 $('#estado').change(function(){
-    var baseurl = $('#base').prop('value');  
+    var baseurl = $('#base').prop('value');
     //console.log(est);
     if(est=='NORMAL')
         {$('#diente').css({'background-image':'url()'});}
@@ -77,7 +77,7 @@ $('#arriba1').click(function(){
         }
     }
     }
-    $('#arriba').prop('value',esta2);    
+    $('#arriba').prop('value',esta2);
 });
 
 $('#abajo1').click(function(){
@@ -108,7 +108,7 @@ $('#abajo1').click(function(){
         }
     }
     }
-    $('#abajo').prop('value',esta2);    
+    $('#abajo').prop('value',esta2);
 });
 
 
@@ -140,7 +140,7 @@ $('#derecha1').click(function(){
         }
     }
     }
-    $('#derecha').prop('value',esta2);    
+    $('#derecha').prop('value',esta2);
 });
 
 $('#izquierda1').click(function(){
@@ -171,7 +171,7 @@ $('#izquierda1').click(function(){
         }
     }
     }
-    $('#izquierda').prop('value',esta2);    
+    $('#izquierda').prop('value',esta2);
 });
 
 
@@ -204,16 +204,16 @@ $('#centro1').click(function(){
         }
     }
     }
-    $('#centro').prop('value',esta2);    
+    $('#centro').prop('value',esta2);
 });
 $('#impodonto').click(function(){
     $.ajax({
         url: 'Odontograma/imprimirodonto',
         beforeSend: function () {
-            console.log('imp');
+
         },
         success: function (resp) {
-            console.log('res');
+
             var myWindow = window.open("", "myWindow", "width=500,height=500");
             myWindow.document.write(resp);
             myWindow.document.close();

@@ -102,9 +102,9 @@ class Paciente extends MY_Controller {
 			p.telefono,p.celular,p.direccion,p.profesion,p.grupo_sanguineo,p.lugar,'SIN' as grado
 			,age(p.fecha_nacimiento) as edad
 			FROM medic.historial h,medic.paciente p
-			where h.fk_id_paciente = p.id_paciente and h.tipo='$htipo'
-			and p.id_paciente=$idpac";
-			$paciente=$this->db->query($query);
+			where h.fk_id_paciente = p.id_paciente and h.tipo=?
+			and p.id_paciente=?";
+			$paciente=$this->db->query($query,array($htipo,$idpac));
 			//$this->session->set_userdata(('historial')[3]=>'l');
 			$this->session->set_userdata(['edad'=>$paciente->result_array()[0]['edad']]);
 			echo json_encode($paciente->result());
@@ -128,9 +128,9 @@ class Paciente extends MY_Controller {
 			   'INTERNO' as lugar,
 			   direccion,age(fecha_nacimiento) as edad
 			FROM medic.historial h JOIN public.personal p ON h.fk_id_paciente=p.id LEFT JOIN LATERAL (SELECT direccion FROM public.domicilio WHERE personal_id=p.id ORDER BY id DESC LIMIT 1) d ON true
-			where h.tipo='$htipo'
-			and p.id=$idpac";
-						$paciente=$this->db->query($query);
+			where h.tipo=?
+			and p.id=?";
+						$paciente=$this->db->query($query,array($htipo,$idpac));
 			$this->session->set_userdata(array('edad'=>$paciente->row_array()['edad']));
 			echo json_encode($paciente->result());
 		}
@@ -153,9 +153,9 @@ class Paciente extends MY_Controller {
 			   'INTERNO' as lugar,
 			  direccion ,age(fecha_nacimiento) as edad
 			  FROM medic.historial h, public.grupo_familiar p
-			where h.fk_id_paciente = p.id and h.tipo='$htipo'
-			and p.id=$idpac";
-				$paciente=$this->db->query($query);
+			where h.fk_id_paciente = p.id and h.tipo=?
+			and p.id=?";
+				$paciente=$this->db->query($query,array($htipo,$idpac));
 			$this->session->set_userdata(['edad'=>$paciente->result_array()[0]['edad']]);
 			echo json_encode($paciente->result());
 		}

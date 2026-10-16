@@ -31,14 +31,14 @@
              and tipo='ASEGURADO'");
             foreach ($query->result() as $row){
             echo "<tr>
-                <td>$row->codigo</td>
-                <td>$row->ci</td>
-                <td>$row->nombre</td>
-                <td>$row->apellido_paterno</td>
-                <td>$row->apellido_materno</td>
-                <td>$row->tipo</td>
+                <td>".html_escape($row->codigo)."</td>
+                <td>".html_escape($row->ci)."</td>
+                <td>".html_escape($row->nombre)."</td>
+                <td>".html_escape($row->apellido_paterno)."</td>
+                <td>".html_escape($row->apellido_materno)."</td>
+                <td>".html_escape($row->tipo)."</td>
                 <td>
-                <a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>Abrir historial</a>
+                <a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Abrir historial</a>
                 </td>
             </tr>";
             };
@@ -80,12 +80,12 @@
              FROM public.personal p where p.id not in (select h1.fk_id_paciente from medic.historial h1)");
             foreach ($query->result() as $row){
             echo "<tr>
-                <td>$row->ci</td>
-                <td>$row->grado</td>
-                <td>$row->nombre</td>
-                <td>$row->apellido_paterno</td>
-                <td>$row->apellido_materno</td>
-                <td><a class='btn reg btn-outline-warning' href='".base_url()."Paciente/crearAsegurado/$row->id'>Registrar</a></td>
+                <td>".html_escape($row->ci)."</td>
+                <td>".html_escape($row->grado)."</td>
+                <td>".html_escape($row->nombre)."</td>
+                <td>".html_escape($row->apellido_paterno)."</td>
+                <td>".html_escape($row->apellido_materno)."</td>
+                <td><form method='post' action='".base_url()."Paciente/crearAsegurado/".html_escape($row->id)."'>".poli_csrf_field()."<button type='submit' class='btn reg btn-outline-warning'>Registrar</button></form></td>
             </tr>";
             };
               ?>
@@ -133,16 +133,16 @@
              FROM public.personal p, medic.historial h where p.id=h.fk_id_paciente and tipo='ASEGURADO'");
             foreach ($query->result() as $row){
             echo "<tr>
-                <td>$row->codigo</td>
-                <td>$row->ci</td>
-                <td>$row->grado</td>
-                <td>$row->nombre</td>
-                <td>$row->apellido_paterno</td>
-                <td>$row->apellido_materno</td>
+                <td>".html_escape($row->codigo)."</td>
+                <td>".html_escape($row->ci)."</td>
+                <td>".html_escape($row->grado)."</td>
+                <td>".html_escape($row->nombre)."</td>
+                <td>".html_escape($row->apellido_paterno)."</td>
+                <td>".html_escape($row->apellido_materno)."</td>
                 <td>";
                 if($rol!='Psicologo')
-                echo "<a class='btn btn-outline-warning' data-idhistorial='$row->id_historial' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
-                echo "<a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/$row->id_historial'>Abrir historial</a>
+                echo "<a class='btn btn-outline-warning' data-idhistorial='".html_escape($row->id_historial)."' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
+                echo "<a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Abrir historial</a>
                 </td>
             </tr>";
             };
@@ -162,6 +162,7 @@
           </div>
           <div class="modal-body">
             <form method="POST" action="<?php echo base_url();?>Signo/storea">
+<?=poli_csrf_field()?>
               <div class="form-group ">
                 <input type="hidden" class="form-control" id="idhist" name="idhist">
                 <h4>Registro de Signos Vitales</h4>

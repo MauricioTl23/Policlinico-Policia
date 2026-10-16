@@ -7,7 +7,7 @@ $('#generar').click(function(){
             "fec" : fecha,
             "esbapol" : lugar
         };
-        console.log(parametros);
+
         $.ajax({
             data:  parametros,
             url:   'datos_est',
@@ -16,8 +16,8 @@ $('#generar').click(function(){
                 //$("#resultado").html("Procesando, espere por favor...");
             },
             success:  function (response) {
-                console.log(response);
-                var datos=JSON.parse(response);
+
+                var datos=(typeof response === 'string' ? JSON.parse(response) : response);
                 var cadena='';
                 var sexo='';
                 var i=1;

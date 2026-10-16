@@ -6,7 +6,7 @@
     <div class="card-body">
         <h3 style='text-align:center;'><p>Lista Consultas Odontologia</p></h3>
         <br>
-        <a class='btn btn-outline-warning' data-idhistorial='<?php echo $this->session->userdata('historial')[0];?>' data-toggle='modal' data-target='#exampleconsulta'>Nueva Consulta</a>
+        <a class='btn btn-outline-warning' data-idhistorial='<?php echo html_escape($this->session->userdata('historial')[0]);?>' data-toggle='modal' data-target='#exampleconsulta'>Nueva Consulta</a>
         <br>
         <br>
         <table class="table">
@@ -23,33 +23,33 @@
             </tr>
         </thead>
         <tbody>
-        <?php 
+        <?php
         $rol=$this->session->userdata('rol');
         $query=$this->db->query("SELECT id_signo,sv.fecha,talla,peso,temperatura,fc,fr,pa
-        FROM medic.consulta_signo_vital sv 
+        FROM medic.consulta_signo_vital sv
         where date(sv.fecha) >= now() - '30 days'::interval and
           sv.fk_id_historial=".$this->session->userdata('historial')[0]." order by sv.fecha desc");
             foreach ($query->result() as $row){
             echo "<tr>
-                <td>$row->fecha</td>
-                <td>$row->talla</td>
-                <td>$row->peso</td>
-                <td>$row->temperatura</td>
-                <td>$row->fc</td>
-                <td>$row->pa</td>
-                <td>$row->fr</td>
+                <td>".html_escape($row->fecha)."</td>
+                <td>".html_escape($row->talla)."</td>
+                <td>".html_escape($row->peso)."</td>
+                <td>".html_escape($row->temperatura)."</td>
+                <td>".html_escape($row->fc)."</td>
+                <td>".html_escape($row->pa)."</td>
+                <td>".html_escape($row->fr)."</td>
                 <td>";
                 if($rol=='Odontologo'){
-                  echo "<button type='button' class='btn btn-primary' data-toggle='modal' data-target='#exampleModal' data-idsigno='".$row->id_signo."'>
+                  echo "<button type='button' class='btn btn-primary' data-toggle='modal' data-target='#exampleModal' data-idsigno='".html_escape($row->id_signo)."'>
                     Registrar Consulta
-                    </button> "; }               
+                    </button> "; }
                     echo  "</td>
             </tr>";
             };
         ?>
         </tbody>
         </table>
-      
+
       <!-- Modal -->
       <div class="modal fade " id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
@@ -63,6 +63,7 @@
             <div class="modal-body">
 
             <form method="POST" action="<?php echo base_url();?>ConsultaO/storeodn">
+<?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-3">
                 <label for="talla">Talla(cm)</label>
@@ -74,7 +75,7 @@
               </div>
               <div class="form-group col-md-3">
                 <label for="edad">Edad</label>
-                <input type="text" class="form-control" id="edad" name="edad" disabled value='<?php echo $this->session->userdata('edad');?>'>
+                <input type="text" class="form-control" id="edad" name="edad" disabled value='<?php echo html_escape($this->session->userdata('edad'));?>'>
               </div>
               <div class="form-group col-md-3">
                 <label for="imc">IMC</label>
@@ -107,16 +108,16 @@
                         <option selected value="">Seleccione</option>
                         <?php
                             $query=$this->db->query("SELECT * FROM medic.odontograma
-                            where fk_id_historial=".$this->session->userdata('historial')[0]);
+                            where fk_id_historial=?",array($this->session->userdata('historial')[0]));
                              foreach ($query->result() as $row){
-                         echo '<option value="'.$row->id_odonto.'">'.$row->diente.'</option>'; 
+                         echo '<option value="'.html_escape($row->id_odonto).'">'.html_escape($row->diente).'</option>';
                              }
                              ?>
-                        
+
                     </select>
                 <input type="hidden" id="idsigno" name="idsigno">
               </div>
-            </div>  
+            </div>
 
 
             <div class="form-row">
@@ -127,10 +128,10 @@
                         <?php
                             $query=$this->db->query("SELECT * FROM medic.cie10");
                              foreach ($query->result() as $row){
-                         echo '<option value="'.$row->id_cie10.'">'.$row->descripcion.'</option>'; 
+                         echo '<option value="'.html_escape($row->id_cie10).'">'.html_escape($row->descripcion).'</option>';
                              }
                              ?>
-                        
+
                     </select>
                 </div>
                 <div class="form-group col-md-4">
@@ -185,16 +186,16 @@
             <?php
             foreach ($odn as $row) {
                 echo '<tr>';
-                echo '<td>'.$row['fecha'].'</td>';
-                echo '<td>'.$row['diente'].'</td>';
-                echo '<td>'.$row['diagnostico'].'</td>';
-                echo '<td>'.$row['codigo'].'</td>';
-                echo '<td>'.$row['tratamiento'].'</td>';
-                echo '<td>'.$row['resumen_t'].'</td>';
+                echo '<td>'.html_escape($row['fecha']).'</td>';
+                echo '<td>'.html_escape($row['diente']).'</td>';
+                echo '<td>'.html_escape($row['diagnostico']).'</td>';
+                echo '<td>'.html_escape($row['codigo']).'</td>';
+                echo '<td>'.html_escape($row['tratamiento']).'</td>';
+                echo '<td>'.html_escape($row['resumen_t']).'</td>';
                 echo '<td>';
                 if($rol=='Odontologo')
-                {echo '<button class="btn btn-info" data-toggle="modal" data-idodn="'.$row['id_consulta_o'].'" data-target="#exampleModal2">Actualiza-Odn</button>';
-                echo '<button class="btn btn-warning" data-toggle="modal" data-idsigno="'.$row['fk_id_consulta_sv'].'" data-target="#examplesigno3">Actualiza-Signo</button>';
+                {echo '<button class="btn btn-info" data-toggle="modal" data-idodn="'.html_escape($row['id_consulta_o']).'" data-target="#exampleModal2">Actualiza-Odn</button>';
+                echo '<button class="btn btn-warning" data-toggle="modal" data-idsigno="'.html_escape($row['fk_id_consulta_sv']).'" data-target="#examplesigno3">Actualiza-Signo</button>';
                 }
                 echo '</td>';
                 echo '</tr>';
@@ -204,6 +205,7 @@
         </table>
         <div>
             <form action="<?php echo base_url();?>Impresion/consulta_odonto" method="post">
+<?=poli_csrf_field()?>
                 <label for="">Seleccione Desde:</label>
                 <input type="date" name="fecini" id="fecini" value='<?php echo date('Y-m-d');?>' max='<?php echo date('Y-m-d');?>'>
                 <button type="submit" class='btn btn-primary'>Imprimir</button>
@@ -224,6 +226,7 @@
             <div class="modal-body">
 
             <form method="POST" action="<?php echo base_url();?>ConsultaO/updateo">
+<?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-3">
                 <label for="talla2">Talla(cm)</label>
@@ -235,7 +238,7 @@
               </div>
               <div class="form-group col-md-3">
                 <label for="edad2">Edad</label>
-                <input type="text" class="form-control" id="edad2" name="edad2" disabled value='<?php echo $this->session->userdata('edad');?>'>
+                <input type="text" class="form-control" id="edad2" name="edad2" disabled value='<?php echo html_escape($this->session->userdata('edad'));?>'>
               </div>
               <div class="form-group col-md-3">
                 <label for="imc2">IMC</label>
@@ -268,18 +271,18 @@
                         <option selected value="">Seleccione</option>
                         <?php
                             $query=$this->db->query("SELECT * FROM medic.odontograma
-                            where fk_id_historial=".$this->session->userdata('historial')[0]);
+                            where fk_id_historial=?",array($this->session->userdata('historial')[0]));
                              foreach ($query->result() as $row){
-                         echo '<option value="'.$row->id_odonto.'">'.$row->diente.'</option>'; 
+                         echo '<option value="'.html_escape($row->id_odonto).'">'.html_escape($row->diente).'</option>';
                              }
                              ?>
-                        
+
                     </select>
                 <input type="hidden" id="idsigno2" name="idsigno2">
                 <input type="hidden" id="idodn2" name="idodn2">
 
               </div>
-            </div>  
+            </div>
 
             <div class="form-row">
                 <div class="form-group col-md-8">
@@ -289,10 +292,10 @@
                         <?php
                             $query=$this->db->query("SELECT * FROM medic.cie10");
                              foreach ($query->result() as $row){
-                         echo '<option value="'.$row->id_cie10.'">'.$row->descripcion.'</option>'; 
+                         echo '<option value="'.html_escape($row->id_cie10).'">'.html_escape($row->descripcion).'</option>';
                              }
                              ?>
-                        
+
                     </select>
                 </div>
                 <div class="form-group col-md-4">
@@ -340,6 +343,7 @@
           </div>
           <div class="modal-body">
             <form method="POST" action="<?php echo base_url();?>ConsultaO/updatesv">
+<?=poli_csrf_field()?>
               <div class="form-group ">
                 <input type="hidden" class="form-control" id="idsigno3" name="idsigno3">
                 <h4>Modificar de Signos Vitales</h4>
@@ -395,6 +399,7 @@
           </div>
           <div class="modal-body">
             <form method="POST" action="<?php echo base_url();?>ConsultaO/storesigno">
+<?=poli_csrf_field()?>
               <div class="form-group ">
                 <input type="hidden" class="form-control" id="idhist" name="idhist">
                 <h4>Registro de Signos Vitales</h4>

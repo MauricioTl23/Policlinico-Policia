@@ -9,6 +9,7 @@ $active=in_array($cuenta['alta']??true,array(true,'t','1',1),true);
 <section class="card"><div class="card-header"><h2 class="card-title"><?=$editing?'Gestionar cuenta':'2. Completa el acceso'?></h2></div><div class="card-body">
 <?php if($error): ?><div class="feedback-message feedback-error" role="alert"><?=html_escape($error)?></div><?php endif; ?>
 <form action="<?=base_url('Usuarios/guardar'.($editing?'/'.(int)$cuenta['id']:''))?>" method="post">
+<?=poli_csrf_field()?>
 <input type="hidden" name="token" value="<?=html_escape($token)?>">
 <?php if($editing): ?><div class="users-identity"><strong><?=$value('nombre')?> <?=$value('apellido_paterno')?> <?=$value('apellido_materno')?></strong><span>CI: <?=$value('ci')?></span></div>
 <?php elseif($coincidencias): ?><fieldset><legend>Funcionario encontrado</legend><input type="hidden" name="ci" value="<?=$value('ci')?>">

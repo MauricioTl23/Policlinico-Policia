@@ -9,7 +9,7 @@
         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
         Nueva Consulta
       </button>
-      
+
       <!-- Modal -->
       <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
@@ -23,6 +23,7 @@
             <div class="modal-body">
 
             <form method="POST" action="<?php echo base_url();?>ConsultaP/store">
+<?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-6">
                 <label for="fecha">Fecha</label>
@@ -42,10 +43,10 @@
                         <?php
                             $query=$this->db->query("SELECT * FROM medic.cie10");
                              foreach ($query->result() as $row){
-                         echo '<option value="'.$row->id_cie10.'">'.$row->descripcion.'</option>'; 
+                         echo '<option value="'.html_escape($row->id_cie10).'">'.html_escape($row->descripcion).'</option>';
                              }
                              ?>
-                        
+
                     </select>
                 </div>
                 <div class="form-group col-md-4">
@@ -106,13 +107,13 @@
             <?php
             foreach ($psi as $row) {
                 echo '<tr>';
-                echo '<td>'.$row['fecha'].'</td>';
-                echo '<td>'.$row['codigo'].'</td>';
-                echo '<td>'.$row['descripcion'].'</td>';
-                echo '<td>'.$row['nivel_int'].'</td>';
-                echo '<td>'.$row['actividad'].'</td>';
-                echo '<td>'.$row['observacion'].'</td>';
-                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idpsi="'.$row['id_cons_psi'].'" data-target="#exampleModal2">Guardar cambios</button></td>';
+                echo '<td>'.html_escape($row['fecha']).'</td>';
+                echo '<td>'.html_escape($row['codigo']).'</td>';
+                echo '<td>'.html_escape($row['descripcion']).'</td>';
+                echo '<td>'.html_escape($row['nivel_int']).'</td>';
+                echo '<td>'.html_escape($row['actividad']).'</td>';
+                echo '<td>'.html_escape($row['observacion']).'</td>';
+                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idpsi="'.html_escape($row['id_cons_psi']).'" data-target="#exampleModal2">Guardar cambios</button></td>';
                 echo '</tr>';
             }
             ?>
@@ -133,6 +134,7 @@
             <div class="modal-body">
 
             <form method="POST" action="<?php echo base_url();?>ConsultaP/update">
+<?=poli_csrf_field()?>
             <div class="form-row">
             <div class="form-group col-md-6">
                 <label for="fecha2">Fecha</label>
@@ -149,16 +151,16 @@
                         <?php
                             $query=$this->db->query("SELECT * FROM medic.cie10");
                              foreach ($query->result() as $row){
-                         echo '<option value="'.$row->id_cie10.'">'.$row->descripcion.'</option>'; 
+                         echo '<option value="'.html_escape($row->id_cie10).'">'.html_escape($row->descripcion).'</option>';
                              }
                              ?>
-                        
+
                     </select>
                 </div>
                 <div class="form-group col-md-6">
                     <label for="cod2">Codigo</label>
-                    <input type="text" class="form-control" id="cod2" name="cod2"  required>                    
-                </div>                
+                    <input type="text" class="form-control" id="cod2" name="cod2"  required>
+                </div>
             </div>
 
             <div class="form-row">

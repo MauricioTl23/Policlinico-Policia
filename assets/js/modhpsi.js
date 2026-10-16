@@ -12,7 +12,7 @@ $('#exampleModal2').on('show.bs.modal', function (event) {
                               //$("#resultado").html("Procesando, espere por favor...");
                       },
                       success:  function (response) {
-                        var datos=JSON.parse(response);
+                        var datos=(typeof response === 'string' ? JSON.parse(response) : response);
                         $('#idhpsi').prop('value',datos.id_psicologia);
                         $('#resumen2').prop('value',datos.resumen);
                         $('#valorado2').prop('value',datos.valorado);

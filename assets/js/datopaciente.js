@@ -6,10 +6,10 @@ $(document).ready(function (e) {
             //$("#resultado").html("Procesando, espere por favor...");
         },
         success:  function (response){
-            console.log(response);
-            var datos=JSON.parse(response)[0];
-            $('#codigo').html(datos.codigo);
-            $('#fecha').html(datos.fecha);
+
+            var datos=(typeof response === 'string' ? JSON.parse(response) : response)[0];
+            $('#codigo').text(datos.codigo);
+            $('#fecha').text(datos.fecha);
             $('#tipo').prop('value',datos.tipo);
             $('#grado').prop('value',datos.grado);
             $('#ci').prop('value',datos.ci);

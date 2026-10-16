@@ -136,6 +136,13 @@ def stop():
     print('Sistema y PostgreSQL local detenidos. Los datos se conservan.')
 
 def request(client,base,path,data=None):
+    if data is not None:
+        jar=next(h.cookiejar for h in client.handlers if isinstance(h,urllib.request.HTTPCookieProcessor))
+        csrf=next((c.value for c in jar if c.name=='poli_csrf_cookie'),None)
+        if csrf is None:
+            with client.open(base+'Login',timeout=20) as response: response.read()
+            csrf=next((c.value for c in jar if c.name=='poli_csrf_cookie'),None)
+        data=dict(data,poli_csrf=csrf)
     payload=urllib.parse.urlencode(data).encode() if data is not None else None
     try:
         with client.open(base+path,data=payload,timeout=20) as r:
@@ -202,7 +209,7 @@ def tests():
             check('Estadisticas ocultas para '+user,b'href="'+(base+'Estadisticas').encode()+b'"' not in body)
             for path in ['Estadisticas','Estadisticas/exportar']:
                 code,_,_=request(client,base,path);check('Acceso a estadisticas denegado: '+user+' '+path,code==403)
-        code,body,_=request(client,base,'Login/salir');check('Salida rol '+user,b'login-form' in body)
+        code,body,_=request(client,base,'Login/salir',{});check('Salida rol '+user,b'login-form' in body)
     for login in [{'user':'admin@pconsultorio.test','pass':'incorrecta'},{'user':"' OR 1=1 --",'pass':cfg['DEV_PASSWORD']}]:
         code,body,_=request(client,base,'Login/consultar',login)
         check('Credenciales invalidas rechazadas',code==200 and 'La cuenta o la contraseña no son correctas'.encode() in body and not any(x in body for x in errors))
@@ -215,6 +222,7 @@ def tests():
     run([PHP,ROOT/'scripts/test-integridad.php'])
     run([sys.executable,ROOT/'scripts/test-integridad.py'])
     run([sys.executable,ROOT/'scripts/test-integridad-concurrencia.py'])
+    run([sys.executable,ROOT/'scripts/test-seguridad.py'])
     run([PHP,ROOT/'scripts/audit-integridad.php'])
     phpfiles=list((ROOT/'system').rglob('*.php'))+list((ROOT/'application').rglob('*.php'))+[ROOT/'index.php',ROOT/'dev-router.php']+list((ROOT/'scripts').glob('*.php'))
     for file in phpfiles: run([PHP,'-l',file],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)

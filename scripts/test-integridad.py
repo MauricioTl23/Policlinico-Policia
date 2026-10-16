@@ -38,7 +38,7 @@ try:
  staff=sql(cfg,"INSERT INTO public.personal(formulario,numero_escalafon,nombre,apellido_paterno,ci,genero,lugar_nacimiento,serie,seccion,estado_civil) VALUES ('TEST','TEST','Prueba','Integridad','"+ci+"','SIN DEFINIR','ORURO','TEST','TEST','TEST') RETURNING id").splitlines()[0]
  benef=sql(cfg,"INSERT INTO public.grupo_familiar(nombre,genero,personal_id) VALUES ('Prueba','SIN DEFINIR',"+staff+") RETURNING id").splitlines()[0]
  for method,source,kind in [('crearAsegurado',staff,'ASEGURADO'),('crearBeneficiario',benef,'BENEFICIARIO')]:
-  req(admin,'Paciente/'+method+'/'+source);code,body,_=req(admin,'Paciente/'+method+'/'+source)
+  req(admin,'Paciente/'+method+'/'+source,{});code,body,_=req(admin,'Paciente/'+method+'/'+source,{})
   h=sql(cfg,"SELECT id_historial FROM medic.historial WHERE tipo='"+kind+"' AND fk_id_paciente="+source);histories.append(int(h))
   check('Registro repetido idempotente '+kind,good(code,body) and sql(cfg,"SELECT count(*) FROM medic.historial WHERE tipo='"+kind+"' AND fk_id_paciente="+source)=='1' and sql(cfg,'SELECT count(*) FROM medic.odontograma WHERE fk_id_historial='+h)=='52')
   if kind=='ASEGURADO':

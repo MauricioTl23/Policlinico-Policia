@@ -11,7 +11,7 @@ class signo_model extends CI_Model {
 			'temperatura'=>$this->input->post('tempt'),
 			'fc'=>$this->input->post('fc'),
 			'pa'=> $this->input->post('pa'),
-			'fr'=>$this->input->post('fr')		
+			'fr'=>$this->input->post('fr')
         ];
 		return $this->db->insert('medic.consulta_signo_vital',$signo);
 	}
@@ -25,11 +25,11 @@ class signo_model extends CI_Model {
 			'temperatura'=>$this->input->post('tempt'),
 			'fc'=>$this->input->post('fc'),
 			'pa'=> $this->input->post('pa'),
-			'fr'=>$this->input->post('fr')		
+			'fr'=>$this->input->post('fr')
         ];
 		return $this->db->insert('medic.consulta_signo_vital',$signo);
 	}
-	
+
 	public function update(){
 		$id=$this->input->post('idsigno');
         $signo= [
@@ -38,12 +38,13 @@ class signo_model extends CI_Model {
 			'temperatura'=>$this->input->post('tempt'),
 			'fc'=>$this->input->post('fc'),
 			'pa'=> $this->input->post('pa'),
-			'fr'=>$this->input->post('fr')		
+			'fr'=>$this->input->post('fr')
 		];
 		$this->db->where('id_signo',$id);
-		return $this->db->update('medic.consulta_signo_vital',$signo);
+		$this->db->where('fk_id_historial',(int)$this->session->userdata('historial')[0]);
+            return $this->db->update('medic.consulta_signo_vital',$signo);
 	}
-		
+
 	public function update_sig(){
 		$id=$this->input->post('idsigno3');
         $signo= [
@@ -52,12 +53,13 @@ class signo_model extends CI_Model {
 			'temperatura'=>$this->input->post('temp3'),
 			'fc'=>$this->input->post('fc3'),
 			'pa'=> $this->input->post('pa3'),
-			'fr'=>$this->input->post('fr3')		
+			'fr'=>$this->input->post('fr3')
 		];
 		$this->db->where('id_signo',$id);
-		return $this->db->update('medic.consulta_signo_vital',$signo);
+		$this->db->where('fk_id_historial',(int)$this->session->userdata('historial')[0]);
+            return $this->db->update('medic.consulta_signo_vital',$signo);
     }
 
 
-    
+
 }

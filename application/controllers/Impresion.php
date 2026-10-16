@@ -20,7 +20,7 @@ class Impresion extends MY_Controller {
 
     public function index(){
         if($this->session->userdata('login')==1){
-            
+
             //$fisico['fisico']=$this->fisico_model->dato_fisico();
             $this->load->view('templete/menu');
             $this->load->view('impresion');
@@ -31,7 +31,7 @@ class Impresion extends MY_Controller {
         header('Location: '.base_url());
     }
 
-    
+
 
     public function prueba()
     {
@@ -45,12 +45,12 @@ class Impresion extends MY_Controller {
         $pdf->SetRightMargin(20);
 
         $this->datos($pdf);
-        
+
         if($this->input->post('antecedente'))
             $this->antece($pdf);
 
         if($this->input->post('familiar'))
-       
+
             $this->familiares($pdf);
         if($this->input->post('fisico'))
             $this->fisico($pdf);
@@ -62,7 +62,7 @@ class Impresion extends MY_Controller {
         $pdf->Output('D','Historial.pdf');
    }
 
-public function antece($pdf){
+private function antece($pdf){
 
     $pdf->SetFont('Arial','B',15);
     $ante=$this->antecedente_model->dato_antecedente();
@@ -185,7 +185,7 @@ public function antece($pdf){
     return $pdf;
 }
 
-public function fisico($pdf){
+private function fisico($pdf){
     $pdf->AddPage('P','Letter',0);
     $pdf->SetLeftMargin(20);
     $pdf->SetRightMargin(20);
@@ -263,7 +263,7 @@ public function fisico($pdf){
     return $pdf;
 }
 
-public function bucal($pdf){
+private function bucal($pdf){
     $pdf->AddPage('P','Letter',0);
     $pdf->SetLeftMargin(20);
     $pdf->SetRightMargin(20);
@@ -372,7 +372,9 @@ public function bucal($pdf){
 }
 
    public function hojapsi($id){
-       $psi=$this->hpsicologia_model->dato_hp($id);
+       if (!ctype_digit((string)$id)||(int)$id<1||(int)$id>2147483647) { show_404(); }
+       $psi=$this->db->where('id_psicologia',(int)$id)->where('fk_id_historial',(int)$this->session->userdata('historial')[0])->get('medic.historial_psi')->row_array();
+       if (!$psi) { show_404(); }
        $this->load->library('Pdf');
        $pdf = new PDF();
        $pdf->AddPage('P','Letter',0);
@@ -463,9 +465,9 @@ public function bucal($pdf){
        $pdf->Cell(0,5,'FIRMA Y SELLO',0,0,'C');
        $pdf->Ln();
        $pdf->Output('I','HojaPsi.pdf');
-       
+
    }
-   public function familiares($pdf){
+   private function familiares($pdf){
     $pdf->SetFont('Arial','B',12);
     $pdf->Cell(0,5,'GRUPO FAMILIAR',0,0,'C');
     $fam=$this->familiar_model->dato_familiar();
@@ -474,7 +476,7 @@ public function bucal($pdf){
     $pdf->Cell(45,7,'NOMBRE-APELLIDO',1);
     $pdf->Cell(20,7,'PARENTESCO',1);
     $pdf->Cell(10,7,'EDAD',1);
-   
+
     $pdf->Cell(30,7,'OCUPACION',1);
     $pdf->Cell(25,7,'TELEFONO',1);
     $pdf->Cell(45,7,'DIRECCION',1);
@@ -484,7 +486,7 @@ public function bucal($pdf){
         $pdf->Cell(45,7,$row['nombre'].' '.$row['apellido_paterno'].' '.$row['apellido_materno'],'LTRB',0,'L');
         $pdf->Cell(20,7,$row['parentesco'],'TRB',0,'L');
         $pdf->Cell(10,7,$row['edad'],'TRB',0,'L');
-    
+
         $pdf->Cell(30,7,$row['ocupacion'],'TRB',0,'L');
         $pdf->Cell(25,7,$row['telefono'],'TRB',0,'L');
         $pdf->Cell(45,7,$row['direccion'],'TRB',0,'L');
@@ -493,7 +495,7 @@ public function bucal($pdf){
        return $pdf;
    }
 
-   public function datos($pdf)
+   private function datos($pdf)
    {
     $pdf->SetFont('Arial','B',15);
     $pdf->Cell(0,10,'HISTORIA CLINICA',0,0,'C');
@@ -634,7 +636,7 @@ public function bucal($pdf){
         $pdf->Cell(12,4,'TEMP.: ','LTR',0,'L');
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(10,4,$row['temperatura'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);   
+        $pdf->SetFont('Arial','B',8);
         $pdf->Cell(10,4,'FC: ','LTR',0,'L');
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(10,4,$row['fc'],'LTR',0,'C');
@@ -651,7 +653,7 @@ public function bucal($pdf){
         $pdf->SetFont('Arial','B',8);
         $pdf->Cell(0,4,'MOTIVO: ','LTR',0,'L');
         $pdf->SetFont('Arial','',8);
-        $pdf->Ln();        
+        $pdf->Ln();
         $pdf->MultiCell(0,4,$row['subjetivo'],'LR');
         $pdf->SetFont('Arial','B',8);
         $pdf->Cell(0,4,'DESCRIPCION: ','LTR',0,'L');
@@ -684,7 +686,7 @@ public function bucal($pdf){
         }
     $pdf->Output('D','ConsultaMed.pdf');
    }
- 
+
    public function consulta_Pediat(){
     $fec=$_POST['fecini'];
     $this->load->library('Pdf');
@@ -715,7 +717,7 @@ public function bucal($pdf){
         $pdf->Cell(12,4,'TEMP.: ','LTR',0,'L');
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(10,4,$row['temperatura'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);   
+        $pdf->SetFont('Arial','B',8);
         $pdf->Cell(10,4,'FC: ','LTR',0,'L');
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(10,4,$row['fc'],'LTR',0,'C');
@@ -732,7 +734,7 @@ public function bucal($pdf){
         $pdf->SetFont('Arial','B',8);
         $pdf->Cell(0,4,'MOTIVO: ','LTR',0,'L');
         $pdf->SetFont('Arial','',8);
-        $pdf->Ln();        
+        $pdf->Ln();
         $pdf->MultiCell(0,4,$row['subjetivo'],'LR');
         $pdf->SetFont('Arial','B',8);
         $pdf->Cell(0,4,'DESCRIPCION: ','LTR',0,'L');
@@ -765,15 +767,15 @@ public function bucal($pdf){
         }
     $pdf->Output('D','ConsultaPed.pdf');
    }
-   
-   
-public function odonto($pdf){
+
+
+private function odonto($pdf){
     //$odonto['odonto']=$this->odontograma_model->datos_od();
         $im=imagecreatefromjpeg($pag);
         header('Content-type:image/png');
         $pag=base_url().'Ondontograma/imagen';
 
-  
+
         $pdf->Ln();
         $pdf->SetFont('Arial','B',15);
         $pdf->Cell(0,10,'ODONTOGRAMA',0,0,'C');
@@ -813,7 +815,7 @@ public function odonto($pdf){
         $pdf->Cell(12,4,'TEMP.: ','LTR',0,'L');
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(10,4,$row['temperatura'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);   
+        $pdf->SetFont('Arial','B',8);
         $pdf->Cell(10,4,'FC: ','LTR',0,'L');
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(10,4,$row['fc'],'LTR',0,'C');
@@ -835,7 +837,7 @@ public function odonto($pdf){
         $pdf->Cell(25,4,'Descripcion: ','LTR',0,'L');
         $pdf->SetFont('Arial','',8);
         $pdf->Cell(0,4,$row['descripcion'],'LTR');
- 
+
         $pdf->Ln();
         $pdf->SetFont('Arial','B',8);
         $pdf->Cell(0,4,'DIAGNOSTICO: ','LTR',0,'L');

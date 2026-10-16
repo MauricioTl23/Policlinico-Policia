@@ -19,8 +19,8 @@ $('#ci').keyup(function(){
                                 //$("#resultado").html("Procesando, espere por favor...");
                         },
                         success:  function (response) {
-                          console.log(response);
-                          console.log(dato);
+
+
                           if(response>0)
                             {
                                 $('#crear').attr('disabled','disabled');

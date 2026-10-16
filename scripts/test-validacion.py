@@ -73,7 +73,7 @@ try:
  staff=sql(cfg,"INSERT INTO public.personal (formulario,numero_escalafon,nombre,apellido_paterno,genero,lugar_nacimiento,ci,serie,seccion,estado_civil) VALUES ('TEST','TEST','Juan','O''Connor','SIN DEFINIR','ORURO','"+ci+"','TEST','TEST','SIN REGISTRO') RETURNING id").splitlines()[0]
  dependent=sql(cfg,"INSERT INTO public.grupo_familiar (nombre,apellido_paterno,genero,personal_id) VALUES ('María','O''Connor','SIN DEFINIR',"+staff+") RETURNING id").splitlines()[0]
  for route,source,kind in [('crearAsegurado',staff,'ASEGURADO'),('crearBeneficiario',dependent,'BENEFICIARIO')]:
-  code,body,_=req(admin,'Paciente/'+route+'/'+source)
+  code,body,_=req(admin,'Paciente/'+route+'/'+source,{})
   hid=sql(cfg,"SELECT id_historial FROM medic.historial WHERE tipo='"+kind+"' AND fk_id_paciente="+source)
   if hid:linked.append(int(hid))
   check('Apóstrofe válido al registrar '+kind,code==200 and bool(hid) and not any(x in body for x in errors))

@@ -40,6 +40,7 @@ class MY_Controller extends CI_Controller
             show_error('Tu rol no tiene permiso para acceder a esta sección o realizar esta acción.',403,'Acceso restringido');
         }
         $needsHistory=in_array($controller,array('antecedente','bucal','consultam','consultao','consultap','familiar','fisico','hpsicologia','impresion','odontograma','responsable'),true)
+            || ($controller==='signo' && $method==='update')
             || ($controller==='paciente' && in_array($method,array('infopaciente','updatepart'),true));
         if ($needsHistory) {
             $history=$this->session->userdata('historial');
@@ -49,7 +50,8 @@ class MY_Controller extends CI_Controller
                 $this->session->set_flashdata('ui_error','Selecciona primero un paciente y abre su historial para continuar.');redirect('Paciente/listaparticular');
             }
             $history=array($record['id_historial'],$record['tipo'],$record['fk_id_paciente']);$this->session->set_userdata('historial',$history);
-            if (($controller==='familiar'&&in_array($method,array('store','update'),true)) || ($controller==='paciente'&&$method==='updatepart')) {
+            if (($controller==='familiar'&&in_array($method,array('store','update'),true)) || ($controller==='signo' && $method==='update')
+            || ($controller==='paciente'&&$method==='updatepart')) {
                 if (!in_array($history[1],array('PARTICULAR','ESTUDIANTE'),true)) { show_error('Este registro proviene del personal asegurado y no se edita desde este formulario.',403); }
             }
             if ($controller==='responsable'&&$method==='update'&&$history[1]==='ASEGURADO') { show_error('El contacto del asegurado proviene de su registro de personal.',403); }

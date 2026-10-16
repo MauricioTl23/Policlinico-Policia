@@ -8,13 +8,13 @@ class consultap_model extends CI_Model {
         $tipo=$this->session->userdata('historial')[1];
         $idpac=$this->session->userdata('historial')[2];
 
-        $query='SELECT * FROM medic.consulta_psi c, medic.cie10 i 
+        $query='SELECT * FROM medic.consulta_psi c, medic.cie10 i
         where c.fk_id_cie10=i.id_cie10
-        and c.fk_id_historial='.$idh;
+        and c.fk_id_historial=?';
         //$row=$query->row();
-        $res=$this->db->query($query);
+        $res=$this->db->query($query,array($idh));
         return $res->result_array();
-    } 
+    }
 
     public function update_psi(){
         $psi=[
@@ -24,6 +24,7 @@ class consultap_model extends CI_Model {
             'fk_id_cie10' => $this->input->post('cie102')
            ];
             $this->db->where('id_cons_psi',$this->input->post('idpsi'));
+            $this->db->where('fk_id_historial',(int)$this->session->userdata('historial')[0]);
             return $this->db->update('medic.consulta_psi',$psi);
     }
 

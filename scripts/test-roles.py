@@ -87,7 +87,7 @@ try:
             request(browser,base,'Menu/datosPaciente/'+str(history))
             code,pdf,_=request(browser,base,'Impresion/prueba',{'antecedente':'on','fisico':'on','bucal':'on','familiar':'on'})
             check(role,'Descargar historial PDF',code==200 and pdf.startswith(b'%PDF-') and pdf.rstrip().endswith(b'%%EOF'))
-        code,body,_=request(browser,base,'Login/salir');check(role,'Cerrar sesion',code==200 and b'login-form' in body)
+        code,body,_=request(browser,base,'Login/salir',{});check(role,'Cerrar sesion',code==200 and b'login-form' in body)
         code,body,_=request(browser,base,'Menu/datosPaciente/'+str(history));check(role,'Historial inaccesible tras salir',code==200 and b'login-form' in body)
 finally:
     if history:

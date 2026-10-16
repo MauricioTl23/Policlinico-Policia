@@ -6,6 +6,7 @@
     <div class="card-body">
         <h3 style='text-align:center;'><p>Impresion</p></h3>
         <form action="<?=base_url()?>Impresion/prueba" method="post">
+<?=poli_csrf_field()?>
         <div class="form-group row">
             <label for="datos" class="col-sm-4 col-form-label">DATOS DEL PACIENTE</label>
         </div>
@@ -39,12 +40,12 @@
 
         <div class="form-group row">
             <div class="col-sm-10">
-            
+
             </div>
         </div>
         <button class='btn btn-info' target="_blank" type="submit">Imprimir</button>
         </form>
-        
-     
+
+
     </div>
 </div>

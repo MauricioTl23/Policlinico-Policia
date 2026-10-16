@@ -1,7 +1,7 @@
 <hr>
 <div class="card">
     <div class="card-header bg-success">
-         Historial Psicologia 
+         Historial Psicologia
     </div>
     <div class="card-body">
         <h3 style='text-align:center;'><p>Lista de Historial Psicologia</p></h3>
@@ -9,7 +9,7 @@
         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
         Nuevo Hoja Psicologia
       </button>
-      
+
       <!-- Modal -->
       <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
@@ -23,6 +23,7 @@
             <div class="modal-body">
 
             <form method="POST" action="<?php echo base_url();?>Hpsicologia/store">
+<?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-12">
                 <label for="resumen">Resumen Clinico Psicologico</label>
@@ -50,14 +51,14 @@
                 <input type="text" class="form-control" id="depre" name="depre">
               </div>
             </div>
-            
+
             <div class="form-row">
               <div class="form-group col-md-12">
                 <label for="ansie">Ansiedad</label>
                 <input type="text" class="form-control" id="ansie" name="ansie">
               </div>
             </div>
-            
+
             <div class="form-row">
               <div class="form-group col-md-12">
                 <label for="person">Personalidad</label>
@@ -115,11 +116,11 @@
             <?php
             foreach ($hpsi as $row) {
                 echo '<tr>';
-                echo '<td>'.$row['fecha'].'</td>';
-                echo '<td>'.$row['resumen'].'</td>';
+                echo '<td>'.html_escape($row['fecha']).'</td>';
+                echo '<td>'.html_escape($row['resumen']).'</td>';
                 echo '<td>';
-                echo '<button class="btn btn-warning" data-toggle="modal" data-idhpsi="'.$row['id_psicologia'].'" data-target="#exampleModal2">Guardar cambios</button>';
-                echo "<a class='btn btn-info' href='".base_url()."Impresion/hojapsi/".$row['id_psicologia']."'>Imprimir</a>";
+                echo '<button class="btn btn-warning" data-toggle="modal" data-idhpsi="'.html_escape($row['id_psicologia']).'" data-target="#exampleModal2">Guardar cambios</button>';
+                echo "<a class='btn btn-info' href='".base_url()."Impresion/hojapsi/".html_escape($row['id_psicologia'])."'>Imprimir</a>";
                 echo '</td>';
                 echo '</tr>';
             }
@@ -141,6 +142,7 @@
             <div class="modal-body">
 
             <form method="POST" action="<?php echo base_url();?>Hpsicologia/update">
+<?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-12">
                 <label for="resumen2">Resumen Clinico Psicologico</label>
@@ -169,14 +171,14 @@
                 <input type="text" class="form-control" id="depre2" name="depre2">
               </div>
             </div>
-            
+
             <div class="form-row">
               <div class="form-group col-md-12">
                 <label for="ansie2">Ansiedad</label>
                 <input type="text" class="form-control" id="ansie2" name="ansie2">
               </div>
             </div>
-            
+
             <div class="form-row">
               <div class="form-group col-md-12">
                 <label for="person2">Personalidad</label>

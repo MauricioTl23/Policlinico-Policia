@@ -6,6 +6,7 @@
     <div class="card-body">
         <h3 style='text-align:center;'><p>Identificación y contacto</p></h3>
         <form action="<?php echo base_url();?>Paciente/updatePart" method="post">
+<?=poli_csrf_field()?>
             <div class="form-row">
                 <div class="form-group col-md-6">
                     <label>N.º de historial: </label>
@@ -52,7 +53,7 @@
   <div class="form-group col-md-3">
       <label for="grado">Grado:</label>
       <input type="text" class="form-control" id="grado" name="grado" readonly >
-    </div>    
+    </div>
     <div class="form-group col-md-3">
       <label for="paterno">Apellido paterno:</label>
       <input type="text" class="form-control" id="paterno" name="paterno" required placeholder="apellido paterno">

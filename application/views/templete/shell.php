@@ -32,6 +32,8 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 <html lang="es">
 <head>
     <meta charset="utf-8">
+    <meta name="poli-csrf-name" content="<?=html_escape($this->security->get_csrf_token_name())?>">
+    <meta name="poli-csrf-token" content="<?=html_escape($this->security->get_csrf_hash())?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#173b3a">
     <title><?=html_escape($title)?> · POLI Salud</title>
@@ -103,7 +105,7 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 <div class="app-body">
     <header class="app-topbar">
         <div class="topbar-location"><button class="icon-button nav-toggle" type="button" aria-label="Abrir menú" aria-controls="app-navigation" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button><span>Atención clínica <i class="fas fa-chevron-right" aria-hidden="true"></i> <strong><?=html_escape($clinical_context?'Historial clínico':($controller==='informe'?'Informes':'Espacio de trabajo'))?></strong></span></div>
-        <div class="topbar-user"><span class="avatar" aria-hidden="true"><?=html_escape(mb_strtoupper(mb_substr($firstName ?: $name,0,1)))?></span><span class="user-details"><strong><?=html_escape(trim($this->session->userdata('nombre').' '.$this->session->userdata('paterno')))?></strong><small><?=html_escape($role)?></small></span><a class="icon-button sign-out" href="<?=base_url('Login/salir')?>" aria-label="Cerrar sesión" title="Cerrar sesión"><i class="fas fa-sign-out-alt" aria-hidden="true"></i></a></div>
+        <div class="topbar-user"><span class="avatar" aria-hidden="true"><?=html_escape(mb_strtoupper(mb_substr($firstName ?: $name,0,1)))?></span><span class="user-details"><strong><?=html_escape(trim($this->session->userdata('nombre').' '.$this->session->userdata('paterno')))?></strong><small><?=html_escape($role)?></small></span><form method="post" action="<?=base_url('Login/salir')?>" style="display:inline;margin:0"><?=poli_csrf_field()?><button type="submit" class="icon-button sign-out" aria-label="Cerrar sesión" title="Cerrar sesión"><i class="fas fa-sign-out-alt" aria-hidden="true"></i></button></form></div>
     </header>
     <main id="main-content" class="app-main" tabindex="-1">
         <div class="page-heading"><div><p class="eyebrow"><?=$clinical_context?'ATENCIÓN DEL PACIENTE':'POLICONSULTORIO POLICIAL'?></p><h1><?=html_escape($title)?></h1><p class="page-description"><?=html_escape($description)?></p></div><div class="today-label"><i class="far fa-calendar-alt" aria-hidden="true"></i><?=date('j').' de '.$months[(int)date('n')-1].', '.date('Y')?></div></div>

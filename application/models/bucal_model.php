@@ -10,9 +10,9 @@ class bucal_model extends CI_Model {
 
         $this->db->where('fk_id_historial',$idh);
         $bucal=$this->db->get('medic.bucal');
-        
+
         return $bucal->result_array()[0];
-    } 
+    }
 
     public function update_buc(){
         $buc=[
@@ -31,9 +31,10 @@ class bucal_model extends CI_Model {
             'observacion'=>$this->input->post('obser'),
             'tartaro' =>$this->input->post('tartaro'),
             'movilidad' =>$this->input->post('mov'),
-            'periodontal' =>$this->input->post('period')    
+            'periodontal' =>$this->input->post('period')
             ];
             $this->db->where('id_bucal',$this->input->post('idbucal'));
+            $this->db->where('fk_id_historial',(int)$this->session->userdata('historial')[0]);
             return $this->db->update('medic.bucal',$buc);
     }
 

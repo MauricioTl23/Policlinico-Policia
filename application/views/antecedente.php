@@ -6,114 +6,115 @@
     <div class="card-body">
         <h3 style='text-align:center;'><p>Antecedentes Personales y Familiar</p></h3>
         <form method="POST" action="<?php echo base_url();?>Antecedente/update">
-            <input type="hidden" id="idant" name="idant" required value='<?php echo $ante['id_antecedente']?>'>
+<?=poli_csrf_field()?>
+            <input type="hidden" id="idant" name="idant" required value='<?php echo html_escape($ante['id_antecedente'])?>'>
             <div class="form-row">
                 <div class="form-group col-md-4">
                     <label for="alergia">Alergia:</label>
-                    <input type="text" class="form-control" id="alergia" name="alergia" value='<?php echo $ante['alergia']?>'>
+                    <input type="text" class="form-control" id="alergia" name="alergia" value='<?php echo html_escape($ante['alergia'])?>'>
                 </div>
                 <div class="form-group col-md-4">
                     <label for="asma">Asma:</label>
-                    <input type="text" class="form-control" id="asma" name="asma" value='<?php echo $ante['asma']?>' >
+                    <input type="text" class="form-control" id="asma" name="asma" value='<?php echo html_escape($ante['asma'])?>' >
                 </div>
                 <div class="form-group col-md-4">
                     <label for="diabete">Diabetes:</label>
-                    <input type="text" class="form-control" id="diabete" name="diabete" value='<?php echo $ante['diabete']?>'>
+                    <input type="text" class="form-control" id="diabete" name="diabete" value='<?php echo html_escape($ante['diabete'])?>'>
                 </div>
             </div>
 
-            <div class="form-row">    
+            <div class="form-row">
                 <div class="form-group col-md-4">
                     <label for="tuber">Tuberculosis:</label>
-                    <input type="text" class="form-control" id="tuber" name="tuber" value='<?php echo $ante['tuberc']?>'>
+                    <input type="text" class="form-control" id="tuber" name="tuber" value='<?php echo html_escape($ante['tuberc'])?>'>
                 </div>
                 <div class="form-group col-md-4">
                     <label for="hipert">Hipertension:</label>
-                    <input type="text" class="form-control" id="hipert" name="hipert" value='<?php echo $ante['hiperten']?>'>
+                    <input type="text" class="form-control" id="hipert" name="hipert" value='<?php echo html_escape($ante['hiperten'])?>'>
                 </div>
                 <div class="form-group col-md-4">
                     <label for="hepat">Hepatitis:</label>
-                    <input type="text" class="form-control" id="hepat" name="hepat" value='<?php echo $ante['hepatitis']?>'>
+                    <input type="text" class="form-control" id="hepat" name="hepat" value='<?php echo html_escape($ante['hepatitis'])?>'>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-4">
                     <label for="enfgast">Enf Gastrica:</label>
-                    <input type="text" class="form-control" id="enfgast" name="enfgast" value='<?php echo $ante['enf_gastrica']?>'>
+                    <input type="text" class="form-control" id="enfgast" name="enfgast" value='<?php echo html_escape($ante['enf_gastrica'])?>'>
                 </div>
                 <div class="form-group col-md-4">
                     <label for="chagas">Chagas:</label>
-                    <input type="text" class="form-control" id="chagas" name="chagas" value='<?php echo $ante['chagas']?>'>
+                    <input type="text" class="form-control" id="chagas" name="chagas" value='<?php echo html_escape($ante['chagas'])?>'>
                 </div>
                 <div class="form-group col-md-4">
                     <label for="enfrenal">Enf Renal:</label>
-                    <input type="text" class="form-control" id="enfrenal" name="enfrenal" value='<?php echo $ante['enf_renal']?>'>
+                    <input type="text" class="form-control" id="enfrenal" name="enfrenal" value='<?php echo html_escape($ante['enf_renal'])?>'>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-4">
                     <label for="hemorra">Hemorragias:</label>
-                    <input type="text" class="form-control" id="hemorra" name="hemorra" value='<?php echo $ante['hemorragia']?>'>
+                    <input type="text" class="form-control" id="hemorra" name="hemorra" value='<?php echo html_escape($ante['hemorragia'])?>'>
                 </div>
                 <div class="form-group col-md-4">
                     <label for="epilep">Epilepsia:</label>
-                    <input type="text" class="form-control" id="epilep" name="epilep" value='<?php echo $ante['epilepsia']?>'>
+                    <input type="text" class="form-control" id="epilep" name="epilep" value='<?php echo html_escape($ante['epilepsia'])?>'>
                 </div>
                 <div class="form-group col-md-4">
                     <label for="cardio">Cardiopatia:</label>
-                    <input type="text" class="form-control" id="cardio" name="cardio" value='<?php echo $ante['cardiopatia']?>'>
+                    <input type="text" class="form-control" id="cardio" name="cardio" value='<?php echo html_escape($ante['cardiopatia'])?>'>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-4">
                     <label for="cancer">Cancer:</label>
-                    <input type="text" class="form-control" id="cancer" name="cancer" value='<?php echo $ante['cancer']?>'>
+                    <input type="text" class="form-control" id="cancer" name="cancer" value='<?php echo html_escape($ante['cancer'])?>'>
                 </div>
                 <div class="form-group col-md-4">
                     <label for="its">ITS:</label>
-                    <input type="text" class="form-control" id="its" name="its"  value='<?php echo $ante['its']?>'>
+                    <input type="text" class="form-control" id="its" name="its"  value='<?php echo html_escape($ante['its'])?>'>
                 </div>
                 <div class="form-group col-md-4">
                     <label for="vih">VIH:</label>
-                    <input type="text" class="form-control" id="vih" name="vih"  value='<?php echo $ante['vih']?>'>
+                    <input type="text" class="form-control" id="vih" name="vih"  value='<?php echo html_escape($ante['vih'])?>'>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
                     <label for="transpsi">Transtono Psicologico:</label>
-                    <input type="text" class="form-control" id="transpsi" name="transpsi"  value='<?php echo $ante['transt_psi']?>'>
+                    <input type="text" class="form-control" id="transpsi" name="transpsi"  value='<?php echo html_escape($ante['transt_psi'])?>'>
                 </div>
                 <div class="form-group col-md-6">
                     <label for="itu">ITU:</label>
-                    <input type="text" class="form-control" id="itu" name="itu"  value='<?php echo $ante['itu']?>'>
+                    <input type="text" class="form-control" id="itu" name="itu"  value='<?php echo html_escape($ante['itu'])?>'>
                 </div>
 
             </div>
             <div class="form-row">
                 <div class="form-group col-md-12">
                     <label for="otro">OTRO:</label>
-                    <textarea class="form-control" id="otro" name="otro"  ><?php echo $ante['otro']?></textarea>
+                    <textarea class="form-control" id="otro" name="otro"  ><?php echo html_escape($ante['otro'])?></textarea>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-12">
                     <label for="nopat">No Patologicas:</label>
-                    <textarea class="form-control" id="nopat" name="nopat" value=''><?php echo $ante['no_pat']?></textarea>
+                    <textarea class="form-control" id="nopat" name="nopat" value=''><?php echo html_escape($ante['no_pat'])?></textarea>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-12">
                     <label for="fampat">Familiar Patologicas:</label>
-                    <textarea class="form-control" id="fampat" name="fampat" value=''><?php echo $ante['fam_pat']?></textarea>
+                    <textarea class="form-control" id="fampat" name="fampat" value=''><?php echo html_escape($ante['fam_pat'])?></textarea>
                 </div>
             </div>
             <div class="form-row">
                 <div class="form-group col-md-12">
                     <label for="famnopat">Familiar No Patologicas:</label>
-                    <textarea class="form-control" id="famnopat" name="famnopat" value=''><?php echo $ante['fam_no_pat']?></textarea>
+                    <textarea class="form-control" id="famnopat" name="famnopat" value=''><?php echo html_escape($ante['fam_no_pat'])?></textarea>
                 </div>
             </div>
-            <?php 
+            <?php
             $rol=$this->session->userdata('rol');
             if($rol!='Psicologo')
             echo "<button type='submit' class='btn btn-primary'>Guardar cambios</button>";

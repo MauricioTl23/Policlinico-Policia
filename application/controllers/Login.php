@@ -10,7 +10,6 @@ class Login extends CI_Controller {
 
 	public function index($error = null)
 	{
-		$this->session->sess_destroy();
 		$this->load->view('login', array('login_error' => $error));
 	}
 
@@ -20,7 +19,7 @@ class Login extends CI_Controller {
 		$con=$this->input->post('pass');
 		$this->load->model('usuario_model');
 		$respuesta=is_string($usr)&&is_string($con)?$this->usuario_model->verificalogin($usr,$con):false;
-		if ($respuesta) 
+		if ($respuesta)
 		{
 			$this->session->sess_regenerate(TRUE);
 			$datosusr = array(
@@ -54,7 +53,7 @@ class Login extends CI_Controller {
 			$dato['js']="<script src=''></script>";
 			$this->load->view('templete/footer',$dato);
 		}
-		else redirect('');		
+		else redirect('');
 	}
 
 	public function salir(){

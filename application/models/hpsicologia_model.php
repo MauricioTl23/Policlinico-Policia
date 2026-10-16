@@ -7,21 +7,21 @@ class hpsicologia_model extends CI_Model {
         $idh=$this->session->userdata('historial')[0];
         $tipo=$this->session->userdata('historial')[1];
         $idpac=$this->session->userdata('historial')[2];
-        
+
 
         $this->db->where('fk_id_historial',$idh);
         $familiar=$this->db->get('medic.historial_psi');
-        
+
         return $familiar->result_array();
-    } 
+    }
 
     public function dato_hp($id){
 
         $this->db->where('id_psicologia',$id);
         $familiar=$this->db->get('medic.historial_psi');
-        
+
         return $familiar->result_array()[0];
-    } 
+    }
 
     public function update_hpsi(){
 
@@ -38,6 +38,7 @@ class hpsicologia_model extends CI_Model {
             'recomendacion' =>$this->input->post('recomen2')
             ];
             $this->db->where('id_psicologia',$this->input->post('idhpsi'));
+            $this->db->where('fk_id_historial',(int)$this->session->userdata('historial')[0]);
             return $this->db->update('medic.historial_psi',$psi);
     }
 

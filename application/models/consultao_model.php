@@ -8,14 +8,14 @@ class consultao_model extends CI_Model {
         $tipo=$this->session->userdata('historial')[1];
         $idpac=$this->session->userdata('historial')[2];
 
-        $query='SELECT * FROM medic.consulta_o c, medic.cie10 i, medic.odontograma o 
+        $query='SELECT * FROM medic.consulta_o c, medic.cie10 i, medic.odontograma o
         where c.fk_id_cie10=i.id_cie10
         and c.fk_id_odontograma=o.id_odonto
-        and c.fk_id_historial='.$idh;
+        and c.fk_id_historial=?';
         //$row=$query->row();
-        $res=$this->db->query($query);
+        $res=$this->db->query($query,array($idh));
         return $res->result_array();
-    } 
+    }
 
     public function update_odn(){
         $odn=[
@@ -26,6 +26,7 @@ class consultao_model extends CI_Model {
             'fk_id_cie10' =>$this->input->post('cie102')
            ];
             $this->db->where('id_consulta_o',$this->input->post('idodn2'));
+            $this->db->where('fk_id_historial',(int)$this->session->userdata('historial')[0]);
             return $this->db->update('medic.consulta_o',$odn);
     }
 
@@ -52,7 +53,7 @@ class consultao_model extends CI_Model {
     public function imp_odn($fec){
         $idh=$this->session->userdata('historial')[0];
 
-        $query="SELECT 
+        $query="SELECT
         diagnostico ,  tratamiento ,  resumen_t ,  to_char(c.fecha,'YYYY-MM-DD HH24:MI') as fecha,  lugar,
         codigo,  descripcion,
         diente ,  detalle,
@@ -64,10 +65,10 @@ class consultao_model extends CI_Model {
         and c.fk_id_odontograma=o.id_odonto
         and c.fk_id_consulta_sv=s.id_signo
         and c.fk_id_medico=p.id
-        and date(c.fecha)>='$fec'
-        and c.fk_id_historial='$idh'";
+        and date(c.fecha)>=?
+        and c.fk_id_historial=?";
         //$row=$query->row();
-        $res=$this->db->query($query);
+        $res=$this->db->query($query,array($fec,$idh));
         return $res->result_array();
-    } 
+    }
 }

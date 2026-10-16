@@ -11,7 +11,7 @@ class ConsultaO extends MY_Controller {
         if($rol=='Odontologo' || $rol=='Administrador Consultorio')
             $permiso=true;
         else
-            $permiso=false;   
+            $permiso=false;
     }
 
     public function index(){
@@ -24,12 +24,12 @@ class ConsultaO extends MY_Controller {
             if($permiso){
             $odn['odn']=$this->consultao_model->dato_odn();
             $this->load->view('templete/menu');
-            $this->load->view('consultaodn',$odn);             
+            $this->load->view('consultaodn',$odn);
             //$dato['js']="<script src=''></script>";
             $dato['js']="<script src='".base_url()."assets/js/consodn.js'></script>";
             $this->load->view('templete/footer',$dato);}
             else
-            header('Location: '.base_url().'Login/principal');            
+            header('Location: '.base_url().'Login/principal');
         }
         else
         header('Location: '.base_url());
@@ -40,7 +40,7 @@ class ConsultaO extends MY_Controller {
         if($rol=='Odontologo'){
                 $this->consultao_model->update_odn();}
         header('Location: '.base_url().'ConsultaO');
-        
+
     }
 
     public function updatesv(){
@@ -48,7 +48,7 @@ class ConsultaO extends MY_Controller {
         if($rol=='Odontologo'){
                 $this->signo_model->update_sig();}
         header('Location: '.base_url().'ConsultaO');
-        
+
     }
 
     public function storeodn(){
@@ -56,7 +56,7 @@ class ConsultaO extends MY_Controller {
         if($rol=='Odontologo'){
                 $this->consultao_model->storeodn();}
         header('Location: '.base_url().'ConsultaO');
-        
+
     }
 
     public function dato_odn(){
@@ -64,49 +64,54 @@ class ConsultaO extends MY_Controller {
         $query=$this->db->query("SELECT *
         FROM medic.consulta_o o,medic.consulta_signo_vital sv, medic.cie10 c, medic.odontograma d
          WHERE o.fk_id_consulta_sv=sv.id_signo and d.id_odonto=o.fk_id_odontograma
-         and o.fk_id_cie10=c.id_cie10 and o.id_consulta_o='$idodn'");
-        $row=$query->row();        
-        $myObj=($query->result_array())[0];
+         and o.fk_id_cie10=c.id_cie10 and o.id_consulta_o=? AND o.fk_id_historial=?",array($idodn, $this->session->userdata('historial')[0]));
+        $row=$query->row();
+        $myObj=$query->row_array();
+        if (!$myObj) { show_404(); }
 
         echo json_encode($myObj);
     }
 
     public function dato_signo(){
         $idsig=$_POST['idsigno'];
-        $query=$this->db->query("SELECT * FROM medic.consulta_signo_vital WHERE id_signo='$idsig'");
-        $row=$query->row();        
-        $myObj=($query->result_array())[0];
+        $query=$this->db->query("SELECT * FROM medic.consulta_signo_vital WHERE id_signo=? AND fk_id_historial=?",array($idsig, $this->session->userdata('historial')[0]));
+        $row=$query->row();
+        $myObj=$query->row_array();
+        if (!$myObj) { show_404(); }
 
         echo json_encode($myObj);
     }
 
     public function dato_cie(){
         $idcie=$_POST['idcie'];
-        $query=$this->db->query("SELECT * FROM medic.cie10 WHERE id_cie10='$idcie'");
-        $row=$query->row();        
-        $myObj=($query->result_array())[0];
+        $query=$this->db->query("SELECT * FROM medic.cie10 WHERE id_cie10=?",array($idcie));
+        $row=$query->row();
+        $myObj=$query->row_array();
+        if (!$myObj) { show_404(); }
         echo json_encode($myObj);
     }
 
     public function dato_codigo(){
         $cod=$_POST['codigo'];
-        $query=$this->db->query("SELECT * FROM medic.cie10 WHERE codigo='$cod'");
+        $query=$this->db->query("SELECT * FROM medic.cie10 WHERE codigo=?",array($cod));
         $row=$query->row();
-        
-        $myObj=($query->result_array())[0];
+
+        $myObj=$query->row_array();
+        if (!$myObj) { show_404(); }
 
         echo json_encode($myObj);
     }
 
     public function dato_odonto(){
         $idodonto=$_POST['idodonto'];
-        $query=$this->db->query("SELECT * FROM medic.odontograma WHERE id_odonto='$idodonto'
-        and fk_id_historial=".$this->session->userdata('historial')[0]);
-        $row=$query->row();        
-        $myObj=($query->result_array())[0];
+        $query=$this->db->query("SELECT * FROM medic.odontograma WHERE id_odonto=?
+        and fk_id_historial=?",array($idodonto,$this->session->userdata('historial')[0]));
+        $row=$query->row();
+        $myObj=$query->row_array();
+        if (!$myObj) { show_404(); }
         echo json_encode($myObj);
     }
-    
+
     public function storesigno()
 	{
         $this->signo_model->storesigno();

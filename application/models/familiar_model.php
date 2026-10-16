@@ -14,14 +14,14 @@ class familiar_model extends CI_Model {
           direccion,
           parentesco,
           date_part('year',age( (fecha_nacimiento)))  as edad,
-          ocupacion from public.grupo_familiar where personal_id=$idpac";
-        
+          ocupacion from public.grupo_familiar where personal_id=?";
+
         $query2=" SELECT '0' as id_familiar,nombre,apellido_paterno, apellido_materno,
         date(fecha_nacimiento) as fecha_nacimiento,date_part('year',age(date(fecha_nacimiento)))  as edad,
         telefono,direccion,'OFICIAL' as parentesco ,profesion as ocupacion
         from public.personal p, domicilio d
         where p.id=d.personal_id and
-        p.id=(select g1.personal_id from grupo_familiar g1 where g1.id=$idpac)
+        p.id=(select g1.personal_id from grupo_familiar g1 where g1.id=?)
         union
         SELECT '0' as id_familiar,
         nombre, apellido_paterno, apellido_materno,
@@ -30,28 +30,28 @@ class familiar_model extends CI_Model {
         direccion,
         parentesco,
         ocupacion from public.grupo_familiar where personal_id=
-        (select g1.personal_id from grupo_familiar g1 where g1.id=$idpac)";
+        (select g1.personal_id from grupo_familiar g1 where g1.id=?)";
         if($tipo=='ASEGURADO')
         {
-            $familiar=$this->db->query($query1);
+            $familiar=$this->db->query($query1,array($idpac));
         }
         elseif ($tipo=='BENEFICIARIO') {
-            $familiar=$this->db->query($query2);
+            $familiar=$this->db->query($query2,array($idpac,$idpac));
         }
         else {
-            $q="SELECT id_familiar,nombre,apellido_paterno,apellido_materno , fecha_nacimiento, 
+            $q="SELECT id_familiar,nombre,apellido_paterno,apellido_materno , fecha_nacimiento,
             parentesco ,date_part('year',age(date(fecha_nacimiento))) as edad,
             estado_civil,  ocupacion ,  telefono    ,direccion
-            from medic.familiar where fk_id_paciente=$idpac" ;
-        $familiar=$this->db->query($q);
+            from medic.familiar where fk_id_paciente=?";
+        $familiar=$this->db->query($q,array($idpac));
         }
         return $familiar->result_array();
-    } 
+    }
 
     public function update_fam(){
         if($this->input->post('fechanac2')=='')
             $fec= NULL;
-        else 
+        else
             $fec=$this->input->post('fechanac2');
         $fam=[
             'nombre' => $this->input->post('nombre2'),
@@ -65,13 +65,14 @@ class familiar_model extends CI_Model {
             'direccion' => strtoupper($this->input->post('direccion2'))
             ];
             $this->db->where('id_familiar',$this->input->post('idfam'));
+            $this->db->where('fk_id_paciente',(int)$this->session->userdata('historial')[2]);
             return $this->db->update('medic.familiar',$fam);
     }
 
     public function store(){
         if($this->input->post('fechanac')=='')
             $fec= NULL;
-        else 
+        else
             $fec=$this->input->post('fechanac');
         $fam=[
             'nombre' => $this->input->post('nombre'),

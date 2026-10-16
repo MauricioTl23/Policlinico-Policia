@@ -24,7 +24,7 @@ class Odontograma extends MY_Controller {
             $dato['js']="<script src='".base_url()."assets/js/odonto.js'></script>";
             $this->load->view('templete/footer',$dato);}
             else
-            header('Location: '.base_url().'Login/principal');             
+            header('Location: '.base_url().'Login/principal');
         }
         else
         header('Location: '.base_url());
@@ -44,7 +44,7 @@ class Odontograma extends MY_Controller {
             //$dato['js']="<script src=''></script>";
         }
             else
-            header('Location: '.base_url().'Login/principal');             
+            header('Location: '.base_url().'Login/principal');
         }
         else
         header('Location: '.base_url());
@@ -53,40 +53,42 @@ class Odontograma extends MY_Controller {
     public function update(){
         $this->odontograma_model->update_odonto();
         header('Location: '.base_url().'Odontograma');
-        
+
     }
 
     public function dato(){
         $diente=$_POST['idodonto'];
         $idh=$this->session->userdata('historial')[0];
-        $query="SELECT 
+        $query="SELECT
         id_odonto,diente,detalle,estado,
          superior,arriba,abajo,izquierda,derecha,
-         case when estado='NORMAL' THEN '' else concat(estado,'.jpg') end as estado0,
+         case when estado IN ('CORONA NECESARIA','CORONA REALIZADA','EXTRACCION NECESARIA','EXTRACCION REALIZADA','ENDODONCIA NECESARIA','ENDODONCIA REALIZADA','SELLANTE REALIZADO','SELLANTE NECESARIO','PROTESIS TOTAL NECESARIA','PROTESIS TOTAL REALIZADA','PROTESIS FIJA REALIZADA I','PROTESIS FIJA REALIZADA F','PROTESIS REALIZADA','PROTESIS REMOVIBLE REALIZADA I','PROTESIS REMOVIBLE REALIZADA F','PROTESIS FIJA NECESARIA I','PROTESIS FIJA NECESARIA F','PROTESIS REMOVIBLE NECESARIA I','PROTESIS REMOVIBLE NECESARIA F','PROTESIS NECESARIA') THEN concat(estado,'.jpg') else '' end as estado0,
         case when superior='NORMAL' THEN 'white' when superior='REQUIERE' then 'red' when superior='REALIZADO' THEN 'blue' else 'white' end as superior0,
         case when arriba='NORMAL' THEN 'white' when arriba='REQUIERE' then 'red' when arriba='REALIZADO' THEN 'blue' else 'white' end as arriba0,
         case when abajo='NORMAL' THEN 'white' when abajo='REQUIERE' then 'red' when abajo='REALIZADO' THEN 'blue' else 'white' end as abajo0,
         case when izquierda='NORMAL' THEN 'white' when izquierda='REQUIERE' then 'red' when izquierda='REALIZADO' THEN 'blue' else 'white' end as izquierda0,
         case when derecha='NORMAL' THEN 'white' when derecha='REQUIERE' then 'red' when derecha='REALIZADO' THEN 'blue' else 'white' end as derecha0
- 
-        from medic.odontograma where id_odonto='$diente'";
-        $resultado=$this->db->query($query);
-                
-        $myObj=($resultado->result_array())[0];
+
+        from medic.odontograma where id_odonto=? AND fk_id_historial=?";
+        $resultado=$this->db->query($query,array($diente,$idh));
+
+        $myObj=$resultado->row_array();
+        if (!$myObj) { show_404(); }
 
         echo json_encode($myObj);
     }
 
-    public function pieza($num){
+    private function pieza($num){
         $idh=$this->session->userdata('historial')[0];
-        $query="SELECT 
+        $query="SELECT
         id_odonto,diente,detalle,estado,
          superior,arriba,abajo,izquierda,derecha
-        from medic.odontograma where diente='$num' and fk_id_historial='$idh'";
-        $resultado=$this->db->query($query);
-        if($resultado->num_rows()>=1)        
-            $myObj=($resultado->result_array())[0];
-        else 
+        from medic.odontograma where diente=? and fk_id_historial=?";
+        $resultado=$this->db->query($query,array($num,$idh));
+        if($resultado->num_rows()>=1)
+            $myObj=$resultado->row_array();
+        if (!$myObj) { show_404(); }
+        else
             $myObj=false;
         return $myObj;
     }
@@ -96,7 +98,7 @@ class Odontograma extends MY_Controller {
         $odonto['js']="<script src='".base_url()."assets/js/odonto.js'></script>";
         $this->load->view('odontograma1',$odonto);
         echo '';
-        
+
     }
 
 }
