@@ -1,0 +1,55 @@
+<?php
+if (PHP_SAPI!=='cli') { exit(1); }
+require __DIR__.'/environment.php';
+$db=new PDO('pgsql:host='.getenv('DB_HOST').';port='.getenv('DB_PORT').';dbname='.getenv('DB_NAME'),getenv('DB_USER'),getenv('DB_PASSWORD'),[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+$db->beginTransaction();$db->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+$report=['generated_at'=>date(DATE_ATOM),'checks'=>[]];
+$queries=[
+'consultas_medicas_sin_historial'=>'SELECT id_con_m id FROM medic.consulta_m c WHERE NOT EXISTS(SELECT 1 FROM medic.historial h WHERE h.id_historial=c.fk_id_historial)',
+'consultas_odontologicas_sin_historial'=>'SELECT id_consulta_o id FROM medic.consulta_o c WHERE NOT EXISTS(SELECT 1 FROM medic.historial h WHERE h.id_historial=c.fk_id_historial)',
+'medicos_inexistentes'=>"SELECT 'medicina' tabla,id_con_m id FROM medic.consulta_m c WHERE NOT EXISTS(SELECT 1 FROM public.personal p WHERE p.id=c.fk_id_medico) UNION ALL SELECT 'odontologia',id_consulta_o FROM medic.consulta_o c WHERE NOT EXISTS(SELECT 1 FROM public.personal p WHERE p.id=c.fk_id_medico) UNION ALL SELECT 'psicologia',id_cons_psi FROM medic.consulta_psi c WHERE NOT EXISTS(SELECT 1 FROM public.personal p WHERE p.id=c.fk_id_medico)",
+'consulta_signos_otro_historial'=>"SELECT 'medicina' tabla,c.id_con_m id FROM medic.consulta_m c JOIN medic.consulta_signo_vital s ON s.id_signo=c.fk_id_consulta_sv WHERE s.fk_id_historial<>c.fk_id_historial UNION ALL SELECT 'odontologia',c.id_consulta_o FROM medic.consulta_o c JOIN medic.consulta_signo_vital s ON s.id_signo=c.fk_id_consulta_sv WHERE s.fk_id_historial<>c.fk_id_historial",
+'consulta_odontograma_otro_historial'=>'SELECT c.id_consulta_o id FROM medic.consulta_o c JOIN medic.odontograma o ON o.id_odonto=c.fk_id_odontograma WHERE o.fk_id_historial<>c.fk_id_historial',
+'historial_sin_persona'=>"SELECT h.id_historial id,h.tipo FROM medic.historial h WHERE (h.tipo IN ('PARTICULAR','ESTUDIANTE') AND NOT EXISTS(SELECT 1 FROM medic.paciente p WHERE p.id_paciente=h.fk_id_paciente)) OR (h.tipo='ASEGURADO' AND NOT EXISTS(SELECT 1 FROM public.personal p WHERE p.id=h.fk_id_paciente)) OR (h.tipo='BENEFICIARIO' AND NOT EXISTS(SELECT 1 FROM public.grupo_familiar p WHERE p.id=h.fk_id_paciente)) OR h.tipo NOT IN ('PARTICULAR','ESTUDIANTE','ASEGURADO','BENEFICIARIO') OR h.tipo IS NULL",
+'historiales_duplicados'=>'SELECT tipo,fk_id_paciente,count(*) total FROM medic.historial GROUP BY tipo,fk_id_paciente HAVING count(*)>1',
+'persona_particular_historiales_duplicados'=>"SELECT fk_id_paciente,count(*) total FROM medic.historial WHERE tipo IN ('PARTICULAR','ESTUDIANTE') GROUP BY fk_id_paciente HAVING count(*)>1",
+'usuarios_correo_duplicado'=>'SELECT min(id) id,count(*) total FROM public.users GROUP BY lower(trim(email)) HAVING count(*)>1',
+'usuarios_por_personal_duplicado'=>'SELECT personal_id,count(*) total FROM public.users WHERE personal_id IS NOT NULL GROUP BY personal_id HAVING count(*)>1',
+'usuarios_clinicos_sin_personal'=>"SELECT u.id FROM public.users u WHERE u.rol IN ('Administrador Consultorio','Medico General','Pediatra','Odontologo','Psicologo','Enfermera') AND NOT EXISTS(SELECT 1 FROM public.personal p WHERE p.id=u.personal_id)",
+'usuarios_clinicos_sin_destino'=>"SELECT u.id FROM public.users u WHERE u.rol IN ('Administrador Consultorio','Medico General','Pediatra','Odontologo','Psicologo','Enfermera') AND NOT EXISTS(SELECT 1 FROM public.destino d WHERE d.personal_id=u.personal_id)",
+'pacientes_ci_duplicado'=>'SELECT min(id_paciente) id,count(*) total FROM medic.paciente GROUP BY upper(trim(ci)) HAVING count(*)>1',
+'personal_ci_duplicado'=>'SELECT min(id) id,count(*) total FROM public.personal WHERE trim(ci)<>\'\' GROUP BY upper(trim(ci)) HAVING count(*)>1',
+'historial_sin_antecedente'=>'SELECT h.id_historial id FROM medic.historial h WHERE NOT EXISTS(SELECT 1 FROM medic.antecedente a WHERE a.fk_id_historial=h.id_historial)',
+'historial_sin_fisico'=>'SELECT h.id_historial id FROM medic.historial h WHERE NOT EXISTS(SELECT 1 FROM medic.fisico a WHERE a.fk_id_historial=h.id_historial)',
+'historial_sin_bucal'=>'SELECT h.id_historial id FROM medic.historial h WHERE NOT EXISTS(SELECT 1 FROM medic.bucal a WHERE a.fk_id_historial=h.id_historial)',
+'historial_sin_responsable'=>"SELECT h.id_historial id FROM medic.historial h WHERE h.tipo<>'ASEGURADO' AND NOT EXISTS(SELECT 1 FROM medic.responsable a WHERE a.fk_id_historial=h.id_historial)",
+'odontograma_piezas_duplicadas'=>'SELECT fk_id_historial,diente,count(*) total FROM medic.odontograma GROUP BY fk_id_historial,diente HAVING count(*)>1',
+'odontograma_cantidad'=>"SELECT h.id_historial id,count(o.id_odonto) total FROM medic.historial h LEFT JOIN medic.odontograma o ON o.fk_id_historial=h.id_historial GROUP BY h.id_historial HAVING count(o.id_odonto)<>52"
+];
+foreach(array('destino','formacion','jubilacion') as $table) { $queries[$table.'_memorandum_huerfano']='SELECT id FROM public.'.$table.' r WHERE memorandum_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.memorandum m WHERE m.id=r.memorandum_id)'; }
+foreach(['antecedente','bucal','responsable','fisico'] as $table)$queries[$table.'_duplicados']='SELECT fk_id_historial,count(*) total FROM medic.'.$table.' GROUP BY fk_id_historial HAVING count(*)>1';
+foreach($queries as $name=>$query){$rows=$db->query($query)->fetchAll(PDO::FETCH_ASSOC);$report['checks'][$name]=['count'=>count($rows),'sample'=>array_slice($rows,0,12)];echo $name.': '.count($rows)."\n";}
+$report['constraints']=$db->query("SELECT n.nspname schema,t.relname tabla,c.conname,c.contype,c.convalidated,pg_get_constraintdef(c.oid) definition FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname IN ('public','medic') ORDER BY n.nspname,t.relname,c.conname")->fetchAll(PDO::FETCH_ASSOC);
+$report['indexes']=$db->query("SELECT schemaname,tablename,indexname,indexdef FROM pg_indexes WHERE schemaname IN ('medic','public') ORDER BY schemaname,tablename,indexname")->fetchAll(PDO::FETCH_ASSOC);
+$report['fks']=$db->query("SELECT n.nspname schema,t.relname tabla,c.conname, pn.nspname parent_schema,pt.relname parent_table, array_to_json(array_agg(a.attname ORDER BY k.ord)) children,array_to_json(array_agg(pa.attname ORDER BY k.ord)) parents FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace JOIN pg_class pt ON pt.oid=c.confrelid JOIN pg_namespace pn ON pn.oid=pt.relnamespace JOIN LATERAL unnest(c.conkey,c.confkey) WITH ORDINALITY k(child,parent,ord) ON true JOIN pg_attribute a ON a.attrelid=t.oid AND a.attnum=k.child JOIN pg_attribute pa ON pa.attrelid=pt.oid AND pa.attnum=k.parent WHERE c.contype='f' AND n.nspname IN ('public','medic') GROUP BY n.nspname,t.relname,c.conname,pn.nspname,pt.relname ORDER BY n.nspname,t.relname")->fetchAll(PDO::FETCH_ASSOC);
+$qid=function($s){return '"'.str_replace('"','""',$s).'"';};
+foreach($report['fks'] as &$fk){$children=json_decode($fk['children'],true);$parents=json_decode($fk['parents'],true);$nonnull=[];$join=[];foreach($children as $i=>$col){$nonnull[]='c.'.$qid($col).' IS NOT NULL';$join[]='p.'.$qid($parents[$i]).'=c.'.$qid($col);}$query='SELECT count(*) FROM '.$qid($fk['schema']).'.'.$qid($fk['tabla']).' c WHERE '.implode(' AND ',$nonnull).' AND NOT EXISTS(SELECT 1 FROM '.$qid($fk['parent_schema']).'.'.$qid($fk['parent_table']).' p WHERE '.implode(' AND ',$join).')';$fk['orphans']=(int)$db->query($query)->fetchColumn();}
+unset($fk);
+$covered=array();foreach($report['fks'] as $fk){foreach(json_decode($fk['children'],true) as $column){$covered[$fk['schema'].'.'.$fk['tabla'].'.'.$column]=true;}}
+$missing=array();$columns=$db->query("SELECT table_schema,table_name,column_name FROM information_schema.columns WHERE table_schema IN ('public','medic') ORDER BY table_schema,table_name,ordinal_position")->fetchAll(PDO::FETCH_ASSOC);
+foreach($columns as $column){$key=$column['table_schema'].'.'.$column['table_name'].'.'.$column['column_name'];if(preg_match('/(?:_id$|^fk_id_)/',$column['column_name'])&&!isset($covered[$key])&&$key!=='medic.historial.fk_id_paciente'){$missing[]=$key;}}
+$report['checks']['columnas_referencia_sin_fk']=array('count'=>count($missing),'sample'=>$missing);
+$sequences=array();$serials=$db->query("SELECT table_schema,table_name,column_name,pg_get_serial_sequence(format('%I.%I',table_schema,table_name),column_name) sequence FROM information_schema.columns WHERE table_schema IN ('public','medic') AND column_default LIKE 'nextval(%'")->fetchAll(PDO::FETCH_ASSOC);
+foreach($serials as $column){if(!$column['sequence']){continue;}$state=$db->query('SELECT last_value,is_called FROM '.$column['sequence'])->fetch(PDO::FETCH_ASSOC);$max=$db->query('SELECT max('.$qid($column['column_name']).') FROM '.$qid($column['table_schema']).'.'.$qid($column['table_name']))->fetchColumn();if($max!==null&&((int)$max>(int)$state['last_value']||((int)$max===(int)$state['last_value']&&!$state['is_called']))){$sequences[]=$column['sequence'];}}
+$report['checks']['secuencias_desfasadas']=array('count'=>count($sequences),'sample'=>$sequences);
+$invalid=array_values(array_filter($report['constraints'],function($c){return !$c['convalidated'];}));$report['checks']['restricciones_sin_validar']=array('count'=>count($invalid),'sample'=>$invalid);
+$critical=array_filter($report['checks'],function($check,$name){return $name!=='personal_ci_duplicado'&&$check['count']>0;},ARRAY_FILTER_USE_BOTH);
+$report['status']=$critical||array_sum(array_column($report['fks'],'orphans'))?'requiere_correccion':($report['checks']['personal_ci_duplicado']['count']?'requiere_revision_de_identidades':'correcta');
+$csv=fopen(dirname(__DIR__).'/.local/revision-ci-personal.csv','w');fwrite($csv,"\xEF\xBB\xBF");fputcsv($csv,array('ID personal','CI','Nombre','Apellido paterno','Apellido materno','Grado','Historias','Cuentas'),';','"','');
+$duplicates=$db->query("SELECT p.id,p.ci,p.nombre,p.apellido_paterno,p.apellido_materno,p.grado,(SELECT count(*) FROM medic.historial h WHERE h.tipo='ASEGURADO' AND h.fk_id_paciente=p.id) historias,(SELECT count(*) FROM public.users u WHERE u.personal_id=p.id) cuentas FROM public.personal p WHERE trim(p.ci)<>'' AND (SELECT count(*) FROM public.personal p2 WHERE upper(trim(p2.ci))=upper(trim(p.ci)))>1 ORDER BY upper(trim(p.ci)),p.id");
+foreach($duplicates as $row){$cells=array_values(array_intersect_key($row,array_flip(array('id','ci','nombre','apellido_paterno','apellido_materno','grado','historias','cuentas'))));$cells=array_map(function($v){return is_string($v)&&preg_match('/^[=+@\-]/',ltrim($v))?"'".$v:$v;},$cells);fputcsv($csv,$cells,';','"','');}fclose($csv);chmod(dirname(__DIR__).'/.local/revision-ci-personal.csv',0600);
+$db->rollBack();
+$target=$argv[1]??dirname(__DIR__).'/.local/auditoria-integridad.json';file_put_contents($target,json_encode($report,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));
+echo 'FK existentes: '.count($report['fks']).'; huérfanos: '.array_sum(array_column($report['fks'],'orphans'))."\n";
+
+echo 'Estado: '.$report['status']."\n";if($report['status']==='requiere_correccion'){exit(1);}

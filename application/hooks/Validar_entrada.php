@@ -35,8 +35,17 @@ class Validar_entrada
             $valid=(bool)$row;
             if ($valid&&is_array($history)&&isset($history[0],$history[2])) {
                 if (isset($row['fk_id_historial'])) { $valid=(int)$row['fk_id_historial']===(int)$history[0]; }
-                if ($table==='paciente') { $valid=(int)$row[$pk]===(int)$history[2]; }
+                if ($table==='paciente') { $valid=in_array($history[1],array('PARTICULAR','ESTUDIANTE'),true)&&(int)$row[$pk]===(int)$history[2]; }
+                if ($table==='historial'&&strpos($route,'signo/')!==0) { $valid=(int)$row[$pk]===(int)$history[0]; }
                 if ($table==='familiar') { $valid=(int)$row['fk_id_paciente']===(int)$history[2]; }
+            }
+            if ($valid&&$table==='consulta_m') {
+                $expected=in_array($route,array('consultam/updatem'),true)?'MEDICINA GENERAL':($route==='consultam/updateped'?'PEDIATRIA':null);
+                if ($expected!==null) { $valid=$row['tipo']===$expected; }
+                elseif ($app->session->userdata('rol')!=='Administrador Consultorio') { $valid=$row['tipo']===($app->session->userdata('rol')==='Pediatra'?'PEDIATRIA':'MEDICINA GENERAL'); }
+            }
+            if ($valid&&$table==='historial'&&strpos($route,'signo/')===0) {
+                $types=$route==='signo/storea'?array('ASEGURADO'):($route==='signo/storeb'?array('BENEFICIARIO'):array('PARTICULAR','ESTUDIANTE'));$valid=in_array($row['tipo'],$types,true);
             }
             if (!$valid) { $errors[$key]=($rule['label']??'Registro').': el registro seleccionado no está disponible para este paciente.'; }
         }

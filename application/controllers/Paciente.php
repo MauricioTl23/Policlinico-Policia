@@ -51,7 +51,7 @@ class Paciente extends MY_Controller {
 
     public function crearAsegurado($id){
         if (!ctype_digit((string)$id)||(int)$id<1||(int)$id>2147483647||!$this->db->where('id',(int)$id)->get('public.personal')->num_rows()) { show_404(); }
-		$this->paciente_model->storeAsegurado((int)$id);
+        if (!$this->paciente_model->storeAsegurado((int)$id)) { $this->session->set_flashdata('ui_error','No se pudo completar el historial. No se guardaron cambios.'); }
         header('Location: '.base_url().'Paciente/listasegurado');
 	}
     public function crearParticular(){
@@ -66,7 +66,7 @@ class Paciente extends MY_Controller {
 
 	public function crearBeneficiario($id){
         if (!ctype_digit((string)$id)||(int)$id<1||(int)$id>2147483647||!$this->db->where('id',(int)$id)->get('public.grupo_familiar')->num_rows()) { show_404(); }
-        $this->paciente_model->storeBeneficiario((int)$id);
+        if (!$this->paciente_model->storeBeneficiario((int)$id)) { $this->session->set_flashdata('ui_error','No se pudo completar el historial. No se guardaron cambios.'); }
         header('Location: '.base_url().'Paciente/listabeneficiario');
 	}
 
@@ -127,11 +127,11 @@ class Paciente extends MY_Controller {
   			 grupo_sanguineo,
 			   'INTERNO' as lugar,
 			   direccion,age(fecha_nacimiento) as edad
-			FROM medic.historial h, public.personal p, domicilio d
-			where h.fk_id_paciente = p.id and p.id=d.personal_id and h.tipo='$htipo'
+			FROM medic.historial h JOIN public.personal p ON h.fk_id_paciente=p.id LEFT JOIN LATERAL (SELECT direccion FROM public.domicilio WHERE personal_id=p.id ORDER BY id DESC LIMIT 1) d ON true
+			where h.tipo='$htipo'
 			and p.id=$idpac";
 						$paciente=$this->db->query($query);
-			$this->session->set_userdata('historial'[3],$paciente->result_array()[0]['edad']);
+			$this->session->set_userdata(array('edad'=>$paciente->row_array()['edad']));
 			echo json_encode($paciente->result());
 		}
 		elseif($htipo=='BENEFICIARIO')

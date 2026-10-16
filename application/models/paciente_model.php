@@ -37,8 +37,8 @@ class paciente_model extends CI_Model {
   			 grupo_sanguineo,
 			   'INTERNO' as lugar,
 			   direccion,age(fecha_nacimiento) as edad
-			FROM medic.historial h, public.personal p, domicilio d
-			where h.fk_id_paciente = p.id and p.id=d.personal_id and h.tipo='$htipo'
+			FROM medic.historial h JOIN public.personal p ON h.fk_id_paciente=p.id LEFT JOIN LATERAL (SELECT direccion FROM public.domicilio WHERE personal_id=p.id ORDER BY id DESC LIMIT 1) d ON true
+			where h.tipo='$htipo'
 			and p.id=$idpac";
 						$paciente=$this->db->query($query);
 			return $paciente->result_array()[0];
@@ -70,67 +70,44 @@ class paciente_model extends CI_Model {
 		else
 			return '';
 	}
-	public function storeAsegurado($id)
-	{
-		$this->db->where('id',$id);
-		$asegurado = $this->db->get('personal');
-		$persona=$asegurado->row_array();
-        $apaterno=mb_strtoupper($persona['apellido_paterno'] ?: $persona['nombre'],'UTF-8');
-
-		$historial=['tipo'=>'ASEGURADO',
-					'fk_id_paciente'=>$id];
-					$query="INSERT INTO medic.historial (codigo,fecha,tipo,fk_id_paciente)
-					values ((SELECT case count(*) when 0 then concat(substr(?,1,1),'1')
-					else (SELECT concat(substr(codigo,1,1),max((substr(codigo,2,18))::integer +1))
-						  from medic.historial
-						  where substr(codigo,1,1)=substr(?,1,1) and codigo=(
-							  select max(h1.codigo) from medic.historial h1
-							   where substr(h1.codigo,1,1)=substr(?,1,1)) group by codigo)
-					end
-					 from medic.historial h
-		where substr(h.codigo,1,1)=substr(?,1,1)),current_timestamp,'ASEGURADO',?)";
-        $this->db->query($query,array($apaterno,$apaterno,$apaterno,$apaterno,$id));
-		$idh=$this->db->insert_id();
-		$this->creardatos($idh);
-		return true;
-
-	}
-
-	public function storeBeneficiario($id)
-	{
-		$this->db->where('id',$id);
-		$benef = $this->db->get('grupo_familiar');
-		$persona=$benef->row_array();
-        $apaterno=mb_strtoupper($persona['apellido_paterno'] ?: $persona['nombre'],'UTF-8');
-
-		$historial=['tipo'=>'BENEFICIARIO',
-					'fk_id_paciente'=>$id];
-		$query="INSERT INTO medic.historial (codigo,fecha,tipo,fk_id_paciente)
-		values ((SELECT case count(*)
-		when 0 then concat(substr(?,1,1),'1')
-		else (SELECT concat(substr(codigo,1,1),max((substr(codigo,2,18))::integer +1))
-	          from medic.historial
-			  where substr(codigo,1,1)=substr(?,1,1) and codigo=(
-				  select max(h1.codigo) from medic.historial h1
-				   where substr(h1.codigo,1,1)=substr(?,1,1)) group by codigo)
-        end
-		from medic.historial h where substr(h.codigo,1,1)=substr(?,1,1)),current_timestamp,'BENEFICIARIO',?)";
-        $this->db->query($query,array($apaterno,$apaterno,$apaterno,$apaterno,$id));
-		$idh=$this->db->insert_id();
-		$this->creardatos($idh);
-		$res=['fk_id_historial'=>$idh];
-		$this->db->insert("medic.responsable",$res);
-		return true;
-	}
-
-	public function storeParticular()
-	{
-		$apaterno=mb_strtoupper($this->input->post('paterno') ?: $this->input->post('nombre'),'UTF-8');
-		$tipo=strtoupper($this->input->post('tipo'));
+    private function transaccion($operation)
+    {
+        $debug=$this->db->db_debug;$this->db->db_debug=false;
         $this->db->trans_begin();
-        $this->db->query('LOCK TABLE medic.paciente,medic.historial IN SHARE ROW EXCLUSIVE MODE');
-        if ($this->db->query('SELECT 1 FROM medic.paciente WHERE upper(trim(ci))=?',array($this->input->post('ci')))->num_rows()) { $this->db->trans_rollback();return false; }
-
+        try {
+            $this->db->query('LOCK TABLE medic.historial,medic.paciente IN SHARE ROW EXCLUSIVE MODE');
+            $ok=$operation();
+            if (!$ok || !$this->db->trans_status()) { $this->db->trans_rollback();return false; }
+            $this->db->trans_commit();return true;
+        } catch (Throwable $error) {
+            $this->db->trans_rollback();log_message('error','Registro clínico revertido.');return false;
+        } finally { $this->db->db_debug=$debug; }
+    }
+    private function crear_historial($id,$tipo,$nombre,$apellido)
+    {
+        $category=in_array($tipo,array('PARTICULAR','ESTUDIANTE'),true)?'PACIENTE':$tipo;
+        $existing=$this->db->query("SELECT id_historial FROM medic.historial WHERE fk_id_paciente=? AND (CASE WHEN tipo IN ('PARTICULAR','ESTUDIANTE') THEN 'PACIENTE' ELSE tipo END)=?",array($id,$category))->row_array();
+        if ($existing) { return true; }
+        $prefix=mb_substr(mb_strtoupper(trim($apellido?:$nombre)?:'P','UTF-8'),0,1,'UTF-8');
+        $next=$this->db->query("SELECT COALESCE(MAX(CASE WHEN substring(codigo from 2) ~ '^[0-9]+$' THEN substring(codigo from 2)::numeric END),0)+1 numero FROM medic.historial WHERE left(codigo,1)=?",array($prefix))->row_array();
+        $result=$this->db->query('INSERT INTO medic.historial(codigo,tipo,fk_id_paciente) VALUES (?,?,?) RETURNING id_historial',array($prefix.$next['numero'],$tipo,$id));
+        if (!$result) { return false; }$history=$result->row_array()['id_historial'];
+        if (!$this->creardatos($history)) { return false; }
+        if ($tipo!=='ASEGURADO') { $this->db->insert('medic.responsable',array('fk_id_historial'=>$history)); }
+        return $this->db->trans_status();
+    }
+    private function registrar_existente($id,$tipo,$table)
+    {
+        return $this->transaccion(function()use($id,$tipo,$table){
+            $result=$this->db->query('SELECT nombre,apellido_paterno FROM '.$table.' WHERE id=? FOR KEY SHARE',array($id));
+            if (!$result||!$result->num_rows()) { return false; }$person=$result->row_array();
+            return $this->crear_historial($id,$tipo,$person['nombre'],$person['apellido_paterno']);
+        });
+    }
+    public function storeAsegurado($id) { return $this->registrar_existente($id,'ASEGURADO','public.personal'); }
+    public function storeBeneficiario($id) { return $this->registrar_existente($id,'BENEFICIARIO','public.grupo_familiar'); }
+    public function storeParticular()
+    {
 		$particular= [
 			'ci'=> strtoupper($this->input->post('ci')),
 			'nombre'=>$this->input->post('nombre'),
@@ -147,29 +124,13 @@ class paciente_model extends CI_Model {
 			'lugar'=>strtoupper($this->input->post('lugar')),
 			'grupo_sanguineo'=>strtoupper($this->input->post('sangre'))
         ];
-		if($this->db->insert("medic.paciente",$particular))
-		{$id=$this->db->insert_id();
-
-		$query="INSERT INTO medic.historial (codigo,fecha,tipo,fk_id_paciente)
-		values ((SELECT case count(*) when 0 then concat(substr(?,1,1),'1')
-		else (SELECT concat(substr(codigo,1,1),max((substr(codigo,2,18))::integer +1))
-	          from medic.historial
-			  where substr(codigo,1,1)=substr(?,1,1) and codigo=(
-				  select max(h1.codigo) from medic.historial h1
-				   where substr(h1.codigo,1,1)=substr(?,1,1)) group by codigo)
-        end
- 		from medic.historial h
-		where substr(h.codigo,1,1)=substr(?,1,1)),current_timestamp,?,?)";
-        $this->db->query($query,array($apaterno,$apaterno,$apaterno,$apaterno,$tipo,$id));
-		$idh=$this->db->insert_id();
-		$this->creardatos($idh);
-		$res=['fk_id_historial'=>$idh];
-		$this->db->insert("medic.responsable",$res);
-        if (!$this->db->trans_status()) { $this->db->trans_rollback();return false; }
-        $this->db->trans_commit();return true;
-		} else
-        { $this->db->trans_rollback();return false; }
-	}
+        return $this->transaccion(function()use($particular){
+            if ($this->db->query('SELECT 1 FROM medic.paciente WHERE upper(trim(ci))=?',array($particular['ci']))->num_rows()) { return false; }
+            if (!$this->db->insert('medic.paciente',$particular)) { return false; }
+            $id=$this->db->insert_id();
+            return $this->crear_historial($id,strtoupper($this->input->post('tipo')),$particular['nombre'],$particular['apellido_paterno']);
+        });
+    }
 
 	public function updateParticular()
 	{
@@ -191,24 +152,23 @@ class paciente_model extends CI_Model {
 			'grupo_sanguineo'=>strtoupper($this->input->post('sangre'))
 		];
 
-		$hist=['tipo'=>strtoupper($this->input->post('tipo'))];
-		$this->db->where('id_historial',$idh);
-		$this->db->update("medic.historial",$hist);
-
-		$this->db->where('id_paciente',$id);
-		return $this->db->update("medic.paciente",$particular);
+        return $this->transaccion(function()use($id,$idh,$particular){
+            if (!$this->db->query('SELECT 1 FROM medic.historial WHERE id_historial=? AND paciente_id=?',array($idh,$id))->num_rows()) { return false; }
+            $this->db->where('id_historial',$idh)->update('medic.historial',array('tipo'=>strtoupper($this->input->post('tipo'))));
+            return $this->db->where('id_paciente',$id)->update('medic.paciente',$particular);
+        });
 	}
 
 
 public function creardatos($idh){
 	$antecen=['fk_id_historial'=>"$idh"];
-	$this->db->insert("medic.antecedente",$antecen);
+	if (!$this->db->insert("medic.antecedente",$antecen)) { return false; }
 
 	$bucal=['fk_id_historial'=>$idh];
-	$this->db->insert("medic.bucal",$bucal);
+	if (!$this->db->insert("medic.bucal",$bucal)) { return false; }
 
 	$fisico=['fk_id_historial'=>$idh];
-	$this->db->insert("medic.fisico",$fisico);
+	if (!$this->db->insert("medic.fisico",$fisico)) { return false; }
 	$od18=[ 'diente'=>'18',
 			'detalle'=>'TERCER MOLAR SUPERIOR DERECHO ',
 			'fk_id_historial'=>$idh];
@@ -373,65 +333,65 @@ public function creardatos($idh){
 			'detalle'=>'SEGUNDO PREMOLAR INFERIOR IZQUIERDO ',
 			'fk_id_historial'=>$idh];
 
-	$this->db->insert("medic.odontograma",$od18);
-	$this->db->insert("medic.odontograma",$od17);
-	$this->db->insert("medic.odontograma",$od16);
-	$this->db->insert("medic.odontograma",$od15);
-	$this->db->insert("medic.odontograma",$od14);
-	$this->db->insert("medic.odontograma",$od13);
-	$this->db->insert("medic.odontograma",$od12);
-	$this->db->insert("medic.odontograma",$od11);
+	if (!$this->db->insert("medic.odontograma",$od18)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od17)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od16)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od15)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od14)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od13)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od12)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od11)) { return false; }
 
-	$this->db->insert("medic.odontograma",$od21);
-	$this->db->insert("medic.odontograma",$od22);
-	$this->db->insert("medic.odontograma",$od23);
-	$this->db->insert("medic.odontograma",$od24);
-	$this->db->insert("medic.odontograma",$od25);
-	$this->db->insert("medic.odontograma",$od26);
-	$this->db->insert("medic.odontograma",$od27);
-	$this->db->insert("medic.odontograma",$od28);
+	if (!$this->db->insert("medic.odontograma",$od21)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od22)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od23)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od24)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od25)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od26)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od27)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od28)) { return false; }
 
-	$this->db->insert("medic.odontograma",$od48);
-	$this->db->insert("medic.odontograma",$od47);
-	$this->db->insert("medic.odontograma",$od46);
-	$this->db->insert("medic.odontograma",$od45);
-	$this->db->insert("medic.odontograma",$od44);
-	$this->db->insert("medic.odontograma",$od43);
-	$this->db->insert("medic.odontograma",$od42);
-	$this->db->insert("medic.odontograma",$od41);
+	if (!$this->db->insert("medic.odontograma",$od48)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od47)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od46)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od45)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od44)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od43)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od42)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od41)) { return false; }
 
-	$this->db->insert("medic.odontograma",$od31);
-	$this->db->insert("medic.odontograma",$od32);
-	$this->db->insert("medic.odontograma",$od33);
-	$this->db->insert("medic.odontograma",$od34);
-	$this->db->insert("medic.odontograma",$od35);
-	$this->db->insert("medic.odontograma",$od36);
-	$this->db->insert("medic.odontograma",$od37);
-	$this->db->insert("medic.odontograma",$od38);
+	if (!$this->db->insert("medic.odontograma",$od31)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od32)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od33)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od34)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od35)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od36)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od37)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od38)) { return false; }
 
-	$this->db->insert("medic.odontograma",$od55);
-	$this->db->insert("medic.odontograma",$od54);
-	$this->db->insert("medic.odontograma",$od53);
-	$this->db->insert("medic.odontograma",$od52);
-	$this->db->insert("medic.odontograma",$od51);
+	if (!$this->db->insert("medic.odontograma",$od55)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od54)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od53)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od52)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od51)) { return false; }
 
-	$this->db->insert("medic.odontograma",$od61);
-	$this->db->insert("medic.odontograma",$od62);
-	$this->db->insert("medic.odontograma",$od63);
-	$this->db->insert("medic.odontograma",$od64);
-	$this->db->insert("medic.odontograma",$od65);
+	if (!$this->db->insert("medic.odontograma",$od61)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od62)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od63)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od64)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od65)) { return false; }
 
-	$this->db->insert("medic.odontograma",$od85);
-	$this->db->insert("medic.odontograma",$od84);
-	$this->db->insert("medic.odontograma",$od83);
-	$this->db->insert("medic.odontograma",$od82);
-	$this->db->insert("medic.odontograma",$od81);
+	if (!$this->db->insert("medic.odontograma",$od85)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od84)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od83)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od82)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od81)) { return false; }
 
-	$this->db->insert("medic.odontograma",$od71);
-	$this->db->insert("medic.odontograma",$od72);
-	$this->db->insert("medic.odontograma",$od73);
-	$this->db->insert("medic.odontograma",$od74);
-	$this->db->insert("medic.odontograma",$od75);
+	if (!$this->db->insert("medic.odontograma",$od71)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od72)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od73)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od74)) { return false; }
+	if (!$this->db->insert("medic.odontograma",$od75)) { return false; }
 
 	return true;
 }

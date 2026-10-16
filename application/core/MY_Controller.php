@@ -43,12 +43,17 @@ class MY_Controller extends CI_Controller
             || ($controller==='paciente' && in_array($method,array('infopaciente','updatepart'),true));
         if ($needsHistory) {
             $history=$this->session->userdata('historial');
-            if (!is_array($history)||!isset($history[0],$history[1],$history[2])
-                || !$this->db->where('id_historial',(int)$history[0])->get('medic.historial')->num_rows()) {
+            $record=is_array($history)&&isset($history[0])?$this->db->where('id_historial',(int)$history[0])->get('medic.historial')->row_array():null;
+            if (!$record) {
                 $this->session->unset_userdata('historial');
-                $this->session->set_flashdata('ui_error','Selecciona primero un paciente y abre su historial para continuar.');
-                redirect('Paciente/listaparticular');
+                $this->session->set_flashdata('ui_error','Selecciona primero un paciente y abre su historial para continuar.');redirect('Paciente/listaparticular');
             }
+            $history=array($record['id_historial'],$record['tipo'],$record['fk_id_paciente']);$this->session->set_userdata('historial',$history);
+            if (($controller==='familiar'&&in_array($method,array('store','update'),true)) || ($controller==='paciente'&&$method==='updatepart')) {
+                if (!in_array($history[1],array('PARTICULAR','ESTUDIANTE'),true)) { show_error('Este registro proviene del personal asegurado y no se edita desde este formulario.',403); }
+            }
+            if ($controller==='responsable'&&$method==='update'&&$history[1]==='ASEGURADO') { show_error('El contacto del asegurado proviene de su registro de personal.',403); }
+
         }
     }
 }

@@ -109,3 +109,7 @@ El administrador dispone de **Usuarios → Nuevo usuario** para crear accesos, v
 ## Validación de entradas
 
 Los formularios de pacientes, familiares, responsables, usuarios y atención clínica validan el tipo, tamaño y formato de cada campo al capturar y al guardar. Los nombres se normalizan como **Juan Manuel** y rechazan números. Consulta [VALIDACION-DATOS.md](VALIDACION-DATOS.md) para las reglas y las 148 comprobaciones nuevas integradas en `./scripts/dev.sh test` (514 en total).
+
+## Integridad de la base
+
+El entorno aplica migraciones versionadas al iniciar y protege las relaciones entre pacientes, historiales, consultas, signos, odontogramas y profesionales. `./scripts/dev.sh test` incluye 55 pruebas adicionales de integridad y concurrencia (569 en total), además de una auditoría de la base. Consulta [INTEGRIDAD-BD.md](INTEGRIDAD-BD.md): incluye los cambios y el pendiente de revisar 164 grupos de CI repetidos del personal importado.

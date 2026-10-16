@@ -8,9 +8,11 @@ class Menu extends MY_Controller {
 
     }
 
-    public function menuh($id){
-		$this->db->where('id_historial',$id);
+    private function menuh($id){
+        if (!ctype_digit((string)$id)||(int)$id<1||(int)$id>2147483647) { show_404(); }
+		$this->db->where('id_historial',(int)$id);
 		$historial=$this->db->get('medic.historial');
+        if (!$historial->num_rows()) { $this->session->unset_userdata('historial');show_404(); }
         $tipo=$historial->result_array()[0]['tipo'];
 		$paciente=$historial->result_array()[0]['fk_id_paciente'];
         $this->session->unset_userdata('historial');

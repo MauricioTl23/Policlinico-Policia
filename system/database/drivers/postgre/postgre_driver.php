@@ -231,7 +231,8 @@ class CI_DB_postgre_driver extends CI_DB {
 	 */
 	protected function _execute($sql)
 	{
-		return pg_query($this->conn_id, $sql);
+		// Respect callers that explicitly handle constraint failures and roll back.
+		return $this->db_debug ? pg_query($this->conn_id, $sql) : @pg_query($this->conn_id, $sql);
 	}
 
 	// --------------------------------------------------------------------

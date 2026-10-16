@@ -97,6 +97,7 @@ def setup():
             run([PG/'psql','-X','-v','ON_ERROR_STOP=1','--single-transaction','-h',cfg['DB_HOST'],'-p',cfg['DB_PORT'],'-U',cfg['DB_USER'],'-d',cfg['DB_NAME'],'-f',normalized],env=env,stdout=log,stderr=subprocess.STDOUT)
         (LOCAL/'restored.json').write_text(json.dumps({'source':'poli.backup','database':cfg['DB_NAME'],'restored':time.strftime('%Y-%m-%d %H:%M:%S')}))
     run([PHP,ROOT/'scripts/seed.php'])
+    run([PHP,ROOT/'scripts/migrate.php','--apply'])
     roles={'admin':'Administrador Consultorio','medico':'Medico General','pediatra':'Pediatra','odontologo':'Odontologo','psicologo':'Psicologo','enfermera':'Enfermera'}
     credentials='ACCESO LOCAL DE DESARROLLO\nURL: '+cfg['APP_BASE_URL']+'\nContrasena comun: '+cfg['DEV_PASSWORD']+'\n\n'+'\n'.join(k+'@pconsultorio.test — '+v for k,v in roles.items())+'\n\nSolo para esta base local. No son credenciales originales.\n'
     (LOCAL/'ACCESOS-LOCALES.txt').write_text(credentials);(LOCAL/'ACCESOS-LOCALES.txt').chmod(0o600)
@@ -211,6 +212,10 @@ def tests():
     run([sys.executable,ROOT/'scripts/test-cuentas.py'])
     run([PHP,ROOT/'scripts/test-validacion.php'])
     run([sys.executable,ROOT/'scripts/test-validacion.py'])
+    run([PHP,ROOT/'scripts/test-integridad.php'])
+    run([sys.executable,ROOT/'scripts/test-integridad.py'])
+    run([sys.executable,ROOT/'scripts/test-integridad-concurrencia.py'])
+    run([PHP,ROOT/'scripts/audit-integridad.php'])
     phpfiles=list((ROOT/'system').rglob('*.php'))+list((ROOT/'application').rglob('*.php'))+[ROOT/'index.php',ROOT/'dev-router.php']+list((ROOT/'scripts').glob('*.php'))
     for file in phpfiles: run([PHP,'-l',file],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
     check('Sintaxis PHP: '+str(len(phpfiles))+' archivos',True)

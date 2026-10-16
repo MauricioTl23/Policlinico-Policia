@@ -6,7 +6,7 @@ class responsable_model extends CI_Model {
     public function resp_par($id){
         $this->db->where('fk_id_historial',$id);
         $resultado=$this->db->get('medic.responsable');
-        return $resultado->result_array()[0];
+        return $resultado->row_array() ?: array('id_responsable'=>0,'nombre_completo'=>'','domicilio'=>'','telefono'=>'','celular'=>'');
     } 
 
     public function resp_as($id){
