@@ -1,5 +1,7 @@
 # Gestión de usuarios
 
+**Actualización del 17/10/2026:** se confirmó que la base importada era de demostración y se inicializó vacía con un solo administrador. Ya no existen CI duplicados ni cuentas de prueba. Las pruebas generales se ejecutan en una base temporal separada. Consulta [DATOS-INICIALES.md](DATOS-INICIALES.md). Los resultados de fechas anteriores que siguen debajo son históricos.
+
 Disponible únicamente para **Administrador Consultorio** en el menú **Usuarios**. Cada integrante usa su propia cuenta; registrar un paciente sigue siendo un flujo independiente.
 
 ## Crear una cuenta

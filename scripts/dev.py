@@ -15,6 +15,12 @@ def run(args, **kw):
     return subprocess.run([str(x) for x in args], cwd=ROOT, check=True, **kw)
 
 def settings():
+    test_config=os.environ.get('POLI_TEST_CONFIG')
+    if test_config:
+        cfg=json.loads(Path(test_config).read_text())
+        if os.environ.get('POLI_TEST_MODE')!='1' or not re.fullmatch(r'pconsultorio_pruebas_[a-f0-9]{8}',cfg.get('DB_NAME','')) or cfg.get('DB_HOST')!='127.0.0.1':
+            raise RuntimeError('Configuración de pruebas aisladas no válida.')
+        return cfg
     return dict(re.findall(r'^([A-Z_]+)="([^"]*)"$', (ROOT/'.env').read_text(), re.M))
 
 def port_open(port):
@@ -100,7 +106,8 @@ def setup():
     run([PHP,ROOT/'scripts/migrate.php','--apply'])
     roles={'admin':'Administrador Consultorio','medico':'Medico General','pediatra':'Pediatra','odontologo':'Odontologo','psicologo':'Psicologo','enfermera':'Enfermera'}
     credentials='ACCESO LOCAL DE DESARROLLO\nURL: '+cfg['APP_BASE_URL']+'\nContrasena comun: '+cfg['DEV_PASSWORD']+'\n\n'+'\n'.join(k+'@pconsultorio.test — '+v for k,v in roles.items())+'\n\nSolo para esta base local. No son credenciales originales.\n'
-    (LOCAL/'ACCESOS-LOCALES.txt').write_text(credentials);(LOCAL/'ACCESOS-LOCALES.txt').chmod(0o600)
+    if not (LOCAL/'inicializacion.json').exists():
+        (LOCAL/'ACCESOS-LOCALES.txt').write_text(credentials);(LOCAL/'ACCESOS-LOCALES.txt').chmod(0o600)
     print('Base restaurada y entorno preparado. Accesos: .local/ACCESOS-LOCALES.txt')
     return cfg
 
@@ -113,6 +120,7 @@ def web_process():
     return None
 
 def start():
+    if os.environ.get('POLI_TEST_MODE')=='1': return settings()
     cfg=setup()
     port=urllib.parse.urlsplit(cfg['APP_BASE_URL']).port or 80
     if web_process():
@@ -150,6 +158,8 @@ def request(client,base,path,data=None):
     except urllib.error.HTTPError as e: return e.code,e.read(),e.headers
 
 def tests():
+    if os.environ.get('POLI_TEST_MODE')!='1':
+        run([sys.executable,ROOT/'scripts/test-isolated.py']);return
     cfg=start();base=cfg['APP_BASE_URL'];checks=[]
     def check(name,condition):
         checks.append((name,condition));print(('OK  ' if condition else 'FAIL ')+name)

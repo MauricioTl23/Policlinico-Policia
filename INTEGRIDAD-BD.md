@@ -1,5 +1,7 @@
 # Revisión de integridad de la base y del sistema
 
+**Actualización del 17/10/2026:** se confirmó que la base importada era de demostración y se inicializó vacía con un solo administrador. Ya no existen CI duplicados ni cuentas de prueba. Las pruebas generales se ejecutan en una base temporal separada. Consulta [DATOS-INICIALES.md](DATOS-INICIALES.md). Los resultados de fechas anteriores que siguen debajo son históricos.
+
 Verificada el 15 de octubre de 2026 en la base local `pconsultorio_dev`. Se respaldó antes de aplicar cambios: `.local/backups/pconsultorio-20261015-194821.dump`.
 
 La auditoría inicial encontró 29 claves foráneas existentes sin huérfanos, pero faltaban relaciones importantes. También detectó dos historiales de beneficiarios sin su ficha de responsable y 164 grupos de CI repetidos en el personal original. Esos grupos abarcan 330 registros, todos con ID de la importación original (hasta 2108).
