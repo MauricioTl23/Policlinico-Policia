@@ -1,5 +1,7 @@
+<?php $recepcion=$this->session->userdata('rol')==='Recepcion'; ?>
 <div class="list-jump"><a href="#patient-directory"><i class="fas fa-search" aria-hidden="true"></i> Ir al directorio de pacientes <i class="fas fa-arrow-down" aria-hidden="true"></i></a></div>
 
+<?php if(!$recepcion): ?>
 <div class="card">
   <div class="card-header text-white bg-success">
     Beneficiarios
@@ -47,6 +49,7 @@
 </table>
   </div>
 </div>
+<?php endif; ?>
 <hr>
 <div class="card directory-card" id="patient-directory">
   <div class="card-header  ">
@@ -76,7 +79,7 @@
         <tbody>
         <?php
             $query=$this->db->query("SELECT p.id as id,ci,nombre,apellido_paterno,apellido_materno
-             FROM public.grupo_familiar p where p.id not in (select h1.fk_id_paciente from medic.historial h1)");
+             FROM public.grupo_familiar p where p.id not in (select h1.fk_id_paciente from medic.historial h1 where h1.tipo='BENEFICIARIO')");
             foreach ($query->result() as $row){
             echo "<tr>
                 <td>".html_escape($row->ci)."</td>
@@ -136,7 +139,7 @@
                 <td>".html_escape($row->apellido_paterno)."</td>
                 <td>".html_escape($row->apellido_materno)."</td>
                 <td>";
-                if($rol!='Psicologo')
+                if(!in_array($rol,array('Psicologo','Recepcion'),true))
                 echo "<a class='btn btn-outline-warning' data-idhistorial='".html_escape($row->id_historial)."' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
                 echo "<a class='btn btn-outline-warning' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Ver</a></td>
 
@@ -148,6 +151,7 @@
   </div>
 </div>
 
+<?php if(!$recepcion): ?>
 <div class="modal fade" id="exampleconsulta" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -204,3 +208,5 @@
         </div>
       </div>
     </div>
+
+<?php endif; ?>

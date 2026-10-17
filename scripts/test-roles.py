@@ -8,7 +8,7 @@ dev=runpy.run_path(str(ROOT/'scripts/dev.py'),run_name='dev_module')
 cfg=dev['settings']();base=cfg['APP_BASE_URL'];sql=dev['sql'];request=dev['request']
 checks=[];patient=None;history=None
 errors=[b'A PHP Error',b'Fatal error',b'Deprecated',b'Warning:',b'Database Error',b'An uncaught Exception']
-roles=['admin','medico','pediatra','odontologo','psicologo','enfermera']
+roles=['admin','medico','pediatra','odontologo','psicologo','enfermera','recepcion']
 def client():return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def check(role,name,passed):
     checks.append({'role':role,'name':name,'passed':bool(passed)})
@@ -19,7 +19,7 @@ clinical={
     'ConsultaM/pediatria':{'admin','pediatra'},'Bucal':{'admin','odontologo'},
     'Odontograma':{'admin','odontologo'},'ConsultaO':{'admin','odontologo'},
     'Hpsicologia':{'psicologo'},'ConsultaP':{'psicologo'},
-    'Impresion':set(roles)-{'psicologo'}
+    'Impresion':set(roles)-{'psicologo','recepcion'}
 }
 reports={'informe_med':{'admin','medico'},'informe_est':{'admin','medico'},'informe_ped':{'admin','pediatra'},'informe_odn':{'admin','odontologo'},'informe_psi':{'admin','psicologo'}}
 writes={'ConsultaM/store':{'admin','medico'},'ConsultaM/storeped':{'admin','pediatra'},'ConsultaO/storeodn':{'admin','odontologo'},'ConsultaP/store':{'psicologo'},'Fisico/update':{'admin','medico','pediatra'},'Bucal/update':{'admin','odontologo'},'Odontograma/update':{'admin','odontologo'},'Hpsicologia/store':{'psicologo'}}
@@ -51,7 +51,7 @@ try:
         code,body,_=request(browser,base,'Menu/datosPaciente/'+str(history))
         check(role,'Historial ficticio y contexto de paciente',clean_page(code,body) and ci.encode() in body)
         for path in ['Responsable','Antecedente','Familiar']:
-            code,body,_=request(browser,base,path);check(role,'Seccion compartida '+path,clean_page(code,body))
+            code,body,_=request(browser,base,path);check(role,'Seccion compartida '+path,(code==403 if role=='recepcion' and path=='Antecedente' else clean_page(code,body)))
         for path,allowed in clinical.items():
             code,body,_=request(browser,base,path)
             check(role,('Permite ' if role in allowed else 'Bloquea ')+path,clean_page(code,body) if role in allowed else code==403)
@@ -88,7 +88,7 @@ try:
         elif role=='enfermera':
             code,body,_=request(browser,base,'Signo/storep',vital)
             check(role,'Registrar signos vitales',clean_page(code,body) and sql(cfg,'SELECT count(*) FROM medic.consulta_signo_vital WHERE fk_id_historial='+str(history))=='2')
-        if role!='psicologo':
+        if role not in ['psicologo','recepcion']:
             request(browser,base,'Menu/datosPaciente/'+str(history))
             code,pdf,_=request(browser,base,'Impresion/prueba',{'antecedente':'on','fisico':'on','bucal':'on','familiar':'on'})
             check(role,'Descargar historial PDF',code==200 and pdf.startswith(b'%PDF-') and pdf.rstrip().endswith(b'%%EOF'))

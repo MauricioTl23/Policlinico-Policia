@@ -102,9 +102,9 @@ def setup():
         with (LOCAL/'restore.log').open('w') as log:
             run([PG/'psql','-X','-v','ON_ERROR_STOP=1','--single-transaction','-h',cfg['DB_HOST'],'-p',cfg['DB_PORT'],'-U',cfg['DB_USER'],'-d',cfg['DB_NAME'],'-f',normalized],env=env,stdout=log,stderr=subprocess.STDOUT)
         (LOCAL/'restored.json').write_text(json.dumps({'source':'poli.backup','database':cfg['DB_NAME'],'restored':time.strftime('%Y-%m-%d %H:%M:%S')}))
-    run([PHP,ROOT/'scripts/seed.php'])
     run([PHP,ROOT/'scripts/migrate.php','--apply'])
-    roles={'admin':'Administrador Consultorio','medico':'Medico General','pediatra':'Pediatra','odontologo':'Odontologo','psicologo':'Psicologo','enfermera':'Enfermera'}
+    run([PHP,ROOT/'scripts/seed.php'])
+    roles={'admin':'Administrador Consultorio','medico':'Medico General','pediatra':'Pediatra','odontologo':'Odontologo','psicologo':'Psicologo','enfermera':'Enfermera','recepcion':'Recepcion'}
     credentials='ACCESO LOCAL DE DESARROLLO\nURL: '+cfg['APP_BASE_URL']+'\nContrasena comun: '+cfg['DEV_PASSWORD']+'\n\n'+'\n'.join(k+'@pconsultorio.test — '+v for k,v in roles.items())+'\n\nSolo para esta base local. No son credenciales originales.\n'
     if not (LOCAL/'inicializacion.json').exists():
         (LOCAL/'ACCESOS-LOCALES.txt').write_text(credentials);(LOCAL/'ACCESOS-LOCALES.txt').chmod(0o600)
@@ -187,7 +187,7 @@ def tests():
     code,body,_=request(client,base,'Paciente/listaparticular');check('Sin sesion vuelve al ingreso',b'login-form' in body)
     for path in ['Estadisticas','Estadisticas/exportar']:
         code,body,_=request(client,base,path);check('Estadisticas requieren sesion: '+path,b'login-form' in body)
-    for user in ['admin','medico','pediatra','odontologo','psicologo','enfermera']:
+    for user in ['admin','medico','pediatra','odontologo','psicologo','enfermera','recepcion']:
         client=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
         code,body,_=request(client,base,'Login/consultar',{'user':user+'@pconsultorio.test','pass':cfg['DEV_PASSWORD']})
         check('Ingreso rol '+user,code==200 and b'data-app-shell' in body and not any(x in body for x in errors))
@@ -240,6 +240,7 @@ def tests():
     run([PHP,ROOT/'scripts/test-estadisticas.php'])
     run([sys.executable,ROOT/'scripts/test-roles.py'])
     run([sys.executable,ROOT/'scripts/test-cuentas.py'])
+    run([sys.executable,ROOT/'scripts/test-recepcion.py'])
     run([PHP,ROOT/'scripts/test-validacion.php'])
     run([sys.executable,ROOT/'scripts/test-validacion.py'])
     run([PHP,ROOT/'scripts/test-integridad.php'])

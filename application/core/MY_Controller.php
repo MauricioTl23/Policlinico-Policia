@@ -9,7 +9,7 @@ class MY_Controller extends CI_Controller
         parent::__construct();
         if ($this->session->userdata('login')!=1) { redirect('Login'); }
         $role=$this->session->userdata('rol');
-        $all=array('Administrador Consultorio','Medico General','Pediatra','Odontologo','Psicologo','Enfermera');
+        $all=array('Administrador Consultorio','Medico General','Pediatra','Odontologo','Psicologo','Enfermera','Recepcion');
         $controller=strtolower($this->router->class);
         $method=strtolower($this->router->method);
         $admin='Administrador Consultorio';

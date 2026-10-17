@@ -25,7 +25,7 @@ La aplicación impide desactivar o degradar la propia cuenta administrativa desd
 
 ## Evitar que reaparezcan datos de prueba
 
-`.local/inicializacion.json` registra la inicialización y hace que el arranque y `seed.php` no creen las seis cuentas de demostración. No elimines este archivo para intentar resolver problemas del servidor. Un segundo intento de inicialización se bloquea, evitando borrar los usuarios/pacientes que registres después.
+`.local/inicializacion.json` registra la inicialización y hace que el arranque y `seed.php` no creen las cuentas de demostración. No elimines este archivo para intentar resolver problemas del servidor. Un segundo intento de inicialización se bloquea, evitando borrar los usuarios/pacientes que registres después.
 
 `./scripts/dev.sh test` ejecuta ahora la batería en una base temporal con un nombre exclusivo `pconsultorio_pruebas_*` y un puerto web independiente. Copia únicamente esquema y catálogos, crea allí las cuentas sintéticas y elimina esa base al terminar. No copies manualmente datos o cuentas de prueba a la base inicial. Los scripts individuales de la suite son herramientas internas; utiliza el comando completo para mantener el aislamiento.
 

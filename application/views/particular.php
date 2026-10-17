@@ -1,5 +1,7 @@
+<?php $recepcion=$this->session->userdata('rol')==='Recepcion'; ?>
 <div class="list-jump"><a href="#patient-directory"><i class="fas fa-search" aria-hidden="true"></i> Ir al directorio de pacientes <i class="fas fa-arrow-down" aria-hidden="true"></i></a></div>
 
+<?php if(!$recepcion): ?>
 <div class="card">
   <div class="card-header text-white bg-success">
     Particulares y estudiantes
@@ -44,6 +46,7 @@
     </table>
   </div>
 </div>
+<?php endif; ?>
 <hr>
 <div class="card directory-card" id="patient-directory">
   <div class="card-header ">
@@ -203,7 +206,7 @@
                 <td>".html_escape($row->apellido_materno)."</td>
                 <td>".html_escape($row->tipo)."</td>
                 <td>";
-                if($rol!='Psicologo')
+                if(!in_array($rol,array('Psicologo','Recepcion'),true))
                 echo "<a class='btn reg btn-outline-warning' data-idhistorial='".html_escape($row->id_historial)."' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
                 echo "<a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Abrir historial</a>
                 </td>
@@ -216,6 +219,7 @@
 
   </div>
 </div>
+<?php if(!$recepcion): ?>
 <div class="modal fade" id="exampleconsulta" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -272,3 +276,5 @@
         </div>
       </div>
     </div>
+
+<?php endif; ?>

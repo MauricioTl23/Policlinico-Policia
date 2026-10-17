@@ -1,5 +1,7 @@
 # Pruebas por usuario — 15 de octubre de 2026
 
+**Recepción incorporada el 17/10/2026:** el administrador ya puede asignar este rol. La regresión actual verifica siete roles, con 827 comprobaciones correctas. Permisos y resultados: [RECEPCION.md](RECEPCION.md). Las cifras de la implementación inicial conservadas debajo son históricas.
+
 El pie institucional ahora muestra **Gestión clínica · Salud y bienestar policial**. Se retiró del pie visible la atribución personal.
 
 ## Resultado

@@ -49,7 +49,7 @@ class Login extends CI_Controller {
 	{
 		if($this->session->userdata('login')==1){
 			$this->load->view('templete/header');
-			$this->load->view('principal');
+			$this->load->view($this->session->userdata('rol')==='Recepcion'?'principal_recepcion':'principal');
 			$dato['js']="<script src=''></script>";
 			$this->load->view('templete/footer',$dato);
 		}

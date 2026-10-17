@@ -16,21 +16,18 @@ class familiar_model extends CI_Model {
           date_part('year',age( (fecha_nacimiento)))  as edad,
           ocupacion from public.grupo_familiar where personal_id=?";
 
-        $query2=" SELECT '0' as id_familiar,nombre,apellido_paterno, apellido_materno,
-        date(fecha_nacimiento) as fecha_nacimiento,date_part('year',age(date(fecha_nacimiento)))  as edad,
-        telefono,direccion,'OFICIAL' as parentesco ,profesion as ocupacion
-        from public.personal p, domicilio d
-        where p.id=d.personal_id and
-        p.id=(select g1.personal_id from grupo_familiar g1 where g1.id=?)
-        union
-        SELECT '0' as id_familiar,
-        nombre, apellido_paterno, apellido_materno,
-        date(fecha_nacimiento) as fecha_nacimiento,
-        telefono,date_part('year',age(date(fecha_nacimiento))) as edad,
-        direccion,
-        parentesco,
-        ocupacion from public.grupo_familiar where personal_id=
-        (select g1.personal_id from grupo_familiar g1 where g1.id=?)";
+        $query2="SELECT '0' as id_familiar,p.nombre,p.apellido_paterno,p.apellido_materno,
+        date(p.fecha_nacimiento) as fecha_nacimiento,p.telefono,d.direccion,
+        'OFICIAL' as parentesco,date_part('year',age(p.fecha_nacimiento)) as edad,p.profesion as ocupacion
+        FROM public.personal p LEFT JOIN LATERAL
+          (SELECT direccion FROM public.domicilio WHERE personal_id=p.id ORDER BY id DESC LIMIT 1) d ON true
+        WHERE p.id=(SELECT personal_id FROM public.grupo_familiar WHERE id=?)
+        UNION
+        SELECT '0' as id_familiar,nombre,apellido_paterno,apellido_materno,
+        date(fecha_nacimiento) as fecha_nacimiento,telefono,direccion,parentesco,
+        date_part('year',age(fecha_nacimiento)) as edad,ocupacion
+        FROM public.grupo_familiar WHERE personal_id=
+          (SELECT personal_id FROM public.grupo_familiar WHERE id=?)";
         if($tipo=='ASEGURADO')
         {
             $familiar=$this->db->query($query1,array($idpac));

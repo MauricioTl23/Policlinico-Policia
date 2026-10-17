@@ -3,7 +3,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__.'/environment.php';
 if (is_file(dirname(__DIR__).'/.local/inicializacion.json') && getenv('DB_NAME')==='pconsultorio_dev') { echo "Base inicializada: no se crean cuentas de demostración.\n"; return; }
 $db = new PDO('pgsql:host='.getenv('DB_HOST').';port='.getenv('DB_PORT').';dbname='.getenv('DB_NAME'), getenv('DB_USER'), getenv('DB_PASSWORD'), [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
-$roles = ['admin'=>'Administrador Consultorio', 'medico'=>'Medico General', 'pediatra'=>'Pediatra', 'odontologo'=>'Odontologo', 'psicologo'=>'Psicologo', 'enfermera'=>'Enfermera'];
+$roles = ['admin'=>'Administrador Consultorio', 'medico'=>'Medico General', 'pediatra'=>'Pediatra', 'odontologo'=>'Odontologo', 'psicologo'=>'Psicologo', 'enfermera'=>'Enfermera', 'recepcion'=>'Recepcion'];
 $db->beginTransaction();
 foreach ($roles as $user=>$role) {
     $email=$user.'@pconsultorio.test';
@@ -17,4 +17,4 @@ foreach ($roles as $user=>$role) {
     $q->execute([$role,$id]);
 }
 $db->commit();
-echo "Usuarios locales de desarrollo preparados (6 roles).\n";
+echo "Usuarios locales de desarrollo preparados (7 roles).\n";

@@ -46,8 +46,10 @@ $db->beginTransaction();try{
  $benef=$insert('medic.historial',array('codigo'=>'REF-'.bin2hex(random_bytes(5)),'tipo'=>'BENEFICIARIO','fk_id_paciente'=>$family),'id_historial');
  $check('Historial de beneficiario usa la referencia familiar',(int)$db->query('SELECT beneficiario_id FROM medic.historial WHERE id_historial='.$benef)->fetchColumn()===$family);
  $reject('Beneficiario con historial no puede eliminarse','DELETE FROM public.grupo_familiar WHERE id=?',array($family));
- $reject('Usuario no puede referir personal inexistente','INSERT INTO public.users(email,password,rol,alta,personal_id) VALUES (?,?,?,true,?)',array('ref@pconsultorio.test','TEST','Medico General',2147483647));
- $email='ref-'.bin2hex(random_bytes(5)).'@pconsultorio.test';$user=$insert('public.users',array('email'=>$email,'password'=>'TEST','rol'=>'Medico General','alta'=>true,'personal_id'=>$person),'id');
+ $reject('Usuario no puede referir personal inexistente','INSERT INTO public.users(email,password,rol,alta,personal_id) VALUES (?,?,?,true,?)',array('ref@pconsultorio.test','TEST','Recepcion',2147483647));
+ $email='ref-'.bin2hex(random_bytes(5)).'@pconsultorio.test';$user=$insert('public.users',array('email'=>$email,'password'=>'TEST','rol'=>'Recepcion','alta'=>true,'personal_id'=>$person),'id');
+ $check('Base acepta Recepción con personal válido',$db->query('SELECT rol FROM public.users WHERE id='.$user)->fetchColumn()==='Recepcion');
+ $reject('Base rechaza rol desconocido','UPDATE public.users SET rol=? WHERE id=?',array('Superusuario',$user),'23514');
  $reject('Correo duplicado sin distinción de mayúsculas','INSERT INTO public.users(email,password,rol,alta) VALUES (?,?,?,true)',array(strtoupper($email),'TEST','Medico General'),'23505');
  $reject('Un funcionario no recibe dos cuentas','INSERT INTO public.users(email,password,rol,alta,personal_id) VALUES (?,?,?,true,?)',array('other-'.$email,'TEST','Medico General',$person),'23505');
  $reject('CI del personal no puede duplicarse','INSERT INTO public.personal(formulario,numero_escalafon,nombre,genero,lugar_nacimiento,ci,serie,seccion,estado_civil) SELECT formulario,numero_escalafon,nombre,genero,lugar_nacimiento,ci,serie,seccion,estado_civil FROM public.personal WHERE id=?',array($person),'23505');

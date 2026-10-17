@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Cuentas_model extends CI_Model
 {
-    public function roles() { return array('Administrador Consultorio','Medico General','Pediatra','Odontologo','Psicologo','Enfermera'); }
+    public function roles() { return array('Administrador Consultorio','Medico General','Pediatra','Odontologo','Psicologo','Enfermera','Recepcion'); }
     public function lista() {
         return $this->db->query("SELECT u.id,u.email,u.rol,u.alta,p.nombre,p.apellido_paterno,p.apellido_materno,p.ci,
             COALESCE((SELECT unidad FROM public.destino WHERE personal_id=p.id ORDER BY fecha DESC NULLS LAST,id DESC LIMIT 1),'') unidad

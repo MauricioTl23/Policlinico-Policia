@@ -17,16 +17,17 @@ def token(c,path):
 def login(c,email=email,pw=password):return req(c,'Login/consultar',{'user':email,'pass':pw})
 def logged(body):return b'data-app-shell' in body and not any(e in body for e in errors)
 admin=client();login(admin,'admin@pconsultorio.test',cfg['DEV_PASSWORD'])
-form={'token':token(admin,'Usuarios/nuevo'),'ci':ci,'nombre':'PRUEBA CUENTA','apellido_paterno':'AUTOMATICA','apellido_materno':'LOCAL','grado':'DRA.','unidad':'CONSULTORIO PRUEBA','email':email,'rol':'Medico General','alta':'1','password':password,'password_confirm':password}
+form={'token':token(admin,'Usuarios/nuevo'),'ci':ci,'nombre':'PRUEBA CUENTA','apellido_paterno':'AUTOMATICA','apellido_materno':'LOCAL','grado':'DRA.','unidad':'CONSULTORIO PRUEBA','email':email,'rol':'Recepcion','alta':'1','password':password,'password_confirm':password}
 try:
  for path in ['Usuarios','Usuarios/nuevo','Usuarios/editar/1','Usuarios/guardar','Cuenta']:
   code,body,_=req(client(),path,{} if 'guardar' in path else None);check('Sin sesión: '+path,code==200 and b'login-form' in body)
- for role in ['medico','pediatra','odontologo','psicologo','enfermera']:
+ for role in ['medico','pediatra','odontologo','psicologo','enfermera','recepcion']:
   c=client();login(c,role+'@pconsultorio.test',cfg['DEV_PASSWORD'])
   for path in ['Usuarios','Usuarios/nuevo','Usuarios/editar/1','Usuarios/guardar']:
    code,body,_=req(c,path,form if 'guardar' in path else None);check('Bloqueo '+role+' '+path,code==403)
   code,body,_=req(c,'Cuenta');check('Cambio propio disponible '+role,code==200 and logged(body))
  code,body,_=req(admin,'Usuarios');check('Listado administrativo',code==200 and logged(body))
+ code,body,_=req(admin,'Usuarios/nuevo');check('Formulario ofrece rol Recepción',b'value="Recepcion"' in body)
  code,_,_=req(admin,'Usuarios/guardar');check('GET no modifica cuentas',code==405)
  code,_,_=req(admin,'Usuarios/guardar',dict(form,token='incorrecto'));check('CSRF rechazado',code==403)
  for key,value,label in [('ci','SXSWI11232','CI con letras al inicio'),('email','no-correo','Correo inválido'),('rol','Administrador','Rol ajeno al módulo'),('password','corta','Contraseña corta'),('password_confirm','distinta','Confirmación diferente'),('unidad','','Unidad obligatoria')]:
@@ -34,6 +35,7 @@ try:
  code,body,_=req(admin,'Usuarios/guardar',form);check('Crear personal y cuenta desde formulario',code==200 and logged(body) and email.encode() in body)
  uid=sql(cfg,"SELECT id FROM public.users WHERE email='"+email+"'");pid=sql(cfg,"SELECT personal_id FROM public.users WHERE email='"+email+"'")
  if not uid:raise RuntimeError('No se creó la cuenta')
+ check('Cuenta nueva guarda rol de Recepción',sql(cfg,'SELECT rol FROM public.users WHERE id='+uid)=='Recepcion')
  check('Contraseña almacenada como bcrypt',sql(cfg,"SELECT password LIKE '$2%' FROM public.users WHERE id="+uid)=='t')
  c=client();code,body,_=login(c,email.upper());check('Ingreso con cuenta recién creada y correo sin distinción de mayúsculas',code==200 and logged(body))
  code,body,_=req(admin,'Usuarios/guardar',dict(form,ci=ci+'1'));check('Correo duplicado rechazado',code==422)
@@ -46,6 +48,9 @@ try:
  req(admin,'Usuarios/guardar/'+uid,edit);code,body,_=login(c);check('Reactivar conserva contraseña',logged(body))
  req(admin,'Usuarios/guardar/'+uid,dict(edit,rol='Pediatra'));code,body,_=req(c,'Paciente/listaparticular');check('Cambio de rol revoca sesión anterior',b'login-form' in body)
  code,body,_=login(c);check('Nuevo rol aplicado al ingresar',logged(body) and b'Pediatra' in body)
+ req(admin,'Usuarios/guardar/'+uid,dict(edit,rol='Recepcion'));code,body,_=req(c,'Login/principal');check('Volver a Recepción revoca sesión clínica',b'login-form' in body)
+ code,body,_=login(c);check('Recepción ingresa después del cambio de rol',logged(body))
+ code,body,_=req(c,'ConsultaM');check('Rol cambiado ya no accede al área clínica',code==403)
  req(admin,'Usuarios/guardar/'+uid,dict(edit,password=newpassword,password_confirm=newpassword));code,body,_=req(c,'Login/principal');check('Restablecer contraseña revoca sesión',b'login-form' in body)
  code,body,_=login(client());check('Contraseña anterior deja de funcionar',b'login-form' in body)
  c=client();code,body,_=login(c,pw=newpassword);check('Contraseña restablecida funciona',logged(body))

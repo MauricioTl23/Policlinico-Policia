@@ -36,7 +36,7 @@ Después de reiniciar la Mac, vuelve a ejecutar `Iniciar.command`. No se necesit
 7. Revisa las listas de asegurados y beneficiarios, y las pantallas de informe.
 8. Sal de la sesión y prueba otro rol.
 
-Las pruebas automáticas verifican seis roles, cierre de sesión, rechazo de credenciales inválidas, pantallas principales, recursos estáticos, bloqueo de archivos privados, registro/lectura/edición de un paciente ficticio, impresión PDF y sintaxis PHP. El paciente de la prueba automática se elimina al terminar. También se verifica CRUD PostgreSQL dentro de una transacción revertida; las secuencias de identificadores pueden avanzar.
+Las pruebas automáticas verifican siete roles, cierre de sesión, rechazo de credenciales inválidas, pantallas principales, recursos estáticos, bloqueo de archivos privados, registro/lectura/edición de un paciente ficticio, impresión PDF y sintaxis PHP. El paciente de la prueba automática se elimina al terminar. También se verifica CRUD PostgreSQL dentro de una transacción revertida; las secuencias de identificadores pueden avanzar.
 
 El resultado más reciente está en `.local/ultimo-test.json`. Estas pruebas cubren el arranque y los flujos indicados; no certifican todas las consultas médicas ni las reglas clínicas del sistema.
 
@@ -98,9 +98,9 @@ El sistema usa la interfaz POLI Salud, con navegación lateral, directorios con 
 
 El Administrador Consultorio dispone del apartado **Estadísticas** en el menú lateral: consultas, pacientes atendidos, nuevos historiales, signos vitales, especialidades, diagnósticos, actividad por profesional y demografía. Incluye filtros, CSV e impresión. Consulta [ESTADISTICAS.md](ESTADISTICAS.md) para los criterios y pruebas.
 
-## Pruebas de los seis roles
+## Pruebas de los siete roles
 
-El comando de pruebas también ejecuta `scripts/test-roles.py`: 217 comprobaciones de usuarios, permisos y guardado sobre un paciente ficticio que se elimina al terminar. Consulta [PRUEBAS-USUARIOS.md](PRUEBAS-USUARIOS.md) para los resultados y las correcciones realizadas.
+El comando de pruebas también ejecuta `scripts/test-roles.py`: 272 comprobaciones de usuarios, permisos y guardado sobre un paciente ficticio que se elimina al terminar. Consulta [PRUEBAS-USUARIOS.md](PRUEBAS-USUARIOS.md) para los resultados y las correcciones realizadas.
 
 ## Gestión de cuentas
 
@@ -117,3 +117,7 @@ El entorno aplica migraciones versionadas al iniciar y protege las relaciones en
 ## Respaldos automáticos
 
 El administrador puede revisar **Respaldos** para ver el resultado y las advertencias. En esta Mac, el arranque inicia también el proceso de respaldo cada cuatro horas mientras funciona el servidor. La descarga manual al USB, la clave de recuperación y la tarea de copia local preparada para Windows se explican en [RESPALDOS.md](RESPALDOS.md). Los respaldos nuevos usan `.pbackup`; las instrucciones anteriores sobre `.dump` corresponden a los archivos históricos.
+
+## Recepción
+
+El administrador puede crear una cuenta con rol **Recepción** desde Usuarios → Nuevo usuario. Este rol registra particulares y estudiantes, abre historiales de asegurados y beneficiarios existentes y gestiona datos generales, familiares y responsables según las reglas de cada tipo de paciente. Los datos del padrón policial conservan sus restricciones de edición. No accede a antecedentes clínicos, signos vitales, consultas, diagnósticos, PDF clínicos, informes, estadísticas, usuarios ni respaldos. Puede cambiar su propia contraseña. Las pruebas usan siete roles en una base temporal y no crean cuentas en la base de trabajo. Consulta [RECEPCION.md](RECEPCION.md) para permisos y resultados actuales.

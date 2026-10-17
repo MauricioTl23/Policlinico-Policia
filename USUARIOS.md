@@ -1,5 +1,7 @@
 # Gestión de usuarios
 
+**Recepción incorporada el 17/10/2026:** el administrador ya puede asignar este rol. La regresión actual verifica siete roles, con 827 comprobaciones correctas. Permisos y resultados: [RECEPCION.md](RECEPCION.md). Las cifras de la implementación inicial conservadas debajo son históricas.
+
 **Actualización del 17/10/2026:** se confirmó que la base importada era de demostración y se inicializó vacía con un solo administrador. Ya no existen CI duplicados ni cuentas de prueba. Las pruebas generales se ejecutan en una base temporal separada. Consulta [DATOS-INICIALES.md](DATOS-INICIALES.md). Los resultados de fechas anteriores que siguen debajo son históricos.
 
 Disponible únicamente para **Administrador Consultorio** en el menú **Usuarios**. Cada integrante usa su propia cuenta; registrar un paciente sigue siendo un flujo independiente.
@@ -14,7 +16,7 @@ Disponible únicamente para **Administrador Consultorio** en el menú **Usuarios
 6. Pulsa **Crear usuario**. Comparte el correo y contraseña de forma privada. El sistema no envía correos.
 7. El nuevo usuario ingresa y puede cambiarla desde **Mi contraseña**. El cambio inicial es recomendado, no obligatorio automáticamente.
 
-Roles: Administrador Consultorio, Medico General, Pediatra, Odontologo, Psicologo y Enfermera. Se mantienen los permisos clínicos existentes. Las cuentas de módulos históricos ajenos al consultorio (Administrador, Comandante, Registro, Revista) no se gestionan desde esta pantalla. Si un funcionario tiene una de esas cuentas, requiere revisión técnica antes de cambiar su acceso.
+Roles: Administrador Consultorio, Medico General, Pediatra, Odontologo, Psicologo, Enfermera y Recepción. Se mantienen los permisos clínicos existentes. Las cuentas de módulos históricos ajenos al consultorio (Administrador, Comandante, Registro, Revista) no se gestionan desde esta pantalla. Si un funcionario tiene una de esas cuentas, requiere revisión técnica antes de cambiar su acceso.
 
 ## Gestionar una cuenta
 
@@ -22,11 +24,11 @@ Busca por nombre, CI, correo o rol en **Usuarios** y pulsa **Gestionar**. Puedes
 
 Desactivar no elimina al funcionario, su cuenta ni sus atenciones. Las sesiones anteriores quedan inutilizadas en la siguiente solicitud al desactivar la cuenta, cambiar su rol o restablecer su contraseña. Tu propia cuenta no puede desactivarse ni perder el rol de administrador desde este formulario; cambia tu contraseña en **Mi contraseña**. Los datos de identidad existentes se muestran como referencia y no se editan aquí.
 
-**Mi contraseña** está disponible para los seis roles, exige la contraseña actual y cierra todas las sesiones anteriores al guardarse. Vuelve a ingresar con la nueva clave.
+**Mi contraseña** está disponible para los siete roles, exige la contraseña actual y cierra todas las sesiones anteriores al guardarse. Vuelve a ingresar con la nueva clave.
 
 ## Implementación y pruebas
 
-Sin cambios al esquema de la base. Se reutilizan `public.users`, `public.personal` y `public.destino`; la nueva unidad se registra como destino y el inicio de sesión toma el último destino con desempate por ID. Correos normalizados, consultas parametrizadas, bcrypt, token de formulario y operaciones de escritura mediante POST. La transacción con bloqueo de tablas serializa las comprobaciones de duplicados entre escrituras de cuentas de este módulo.
+La migración `004_recepcion.sql` amplía la restricción de roles de la base; conserva los roles anteriores. Se reutilizan `public.users`, `public.personal` y `public.destino`; la nueva unidad se registra como destino y el inicio de sesión toma el último destino con desempate por ID. Correos normalizados, consultas parametrizadas, bcrypt, token de formulario y operaciones de escritura mediante POST. La transacción con bloqueo de tablas serializa las comprobaciones de duplicados entre escrituras de cuentas de este módulo.
 
 El hook `Validar_acceso` comprueba la cuenta activa, personal, rol y huella de contraseña antes de ejecutar acciones de sesiones autenticadas. Las sesiones previas a esta actualización requieren ingresar nuevamente. `MY_Controller` restringe todo el controlador Usuarios al administrador.
 
