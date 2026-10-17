@@ -1,5 +1,7 @@
 # Policonsultorio Policial — desarrollo en macOS
 
+**Paso 5 completado el 17/10/2026:** se activó la bitácora de cambios, con acceso administrativo y captura transaccional en la base de datos. Ver [TRAZABILIDAD.md](TRAZABILIDAD.md) y [PUESTA-EN-FUNCIONAMIENTO.md](PUESTA-EN-FUNCIONAMIENTO.md). Las referencias anteriores a trazabilidad pendiente son históricas.
+
 Proyecto preparado desde el código y el respaldo de Google Drive el 15 de octubre de 2026.
 
 ## Iniciar y probar

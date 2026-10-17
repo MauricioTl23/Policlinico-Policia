@@ -1,5 +1,7 @@
 # Continuar el desarrollo
 
+**Paso 5 completado el 17/10/2026:** se activó la bitácora de cambios, con acceso administrativo y captura transaccional en la base de datos. Ver [TRAZABILIDAD.md](TRAZABILIDAD.md) y [PUESTA-EN-FUNCIONAMIENTO.md](PUESTA-EN-FUNCIONAMIENTO.md). Las referencias anteriores a trazabilidad pendiente son históricas.
+
 **Actualización del 17/10/2026:** se confirmó que la base importada era de demostración y se inicializó vacía con un solo administrador. Ya no existen CI duplicados ni cuentas de prueba. Las pruebas generales se ejecutan en una base temporal separada. Consulta [DATOS-INICIALES.md](DATOS-INICIALES.md). Los resultados de fechas anteriores que siguen debajo son históricos.
 
 ## Rutina diaria

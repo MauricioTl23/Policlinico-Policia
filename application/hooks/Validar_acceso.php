@@ -13,12 +13,18 @@ class Validar_acceso
         if ($app->session->userdata('login')!=1) { return; }
         if ($controller==='login' && in_array($method,array('index','consultar','salir'),true)) { return; }
         $id=$app->session->userdata('account_id');
-        $row=$id?$app->db->query('SELECT password,rol,alta,personal_id FROM public.users WHERE id=?',array($id))->row_array():null;
+        $row=$id?$app->db->query('SELECT password,rol,alta,personal_id,email FROM public.users WHERE id=?',array($id))->row_array():null;
         if (!$row || !in_array($row['rol'],array('Administrador Consultorio','Medico General','Pediatra','Odontologo','Psicologo','Enfermera','Recepcion'),true) || !in_array($row['alta'],array(true,'t','1',1),true)
             || $row['rol']!==$app->session->userdata('rol') || (int)$row['personal_id']!==(int)$app->session->userdata('idUs')
             || !hash_equals(hash('sha256',$row['password']),(string)$app->session->userdata('credential_version'))) {
             $app->session->sess_destroy();redirect('Login');
         }
+        // Server-controlled attribution for every write performed on this connection.
+        // Session settings are request-scoped because database persistent connections are disabled.
+        $actor=array('cuenta'=>(string)$id,'personal'=>(string)$row['personal_id'],'correo'=>$row['email'],
+            'nombre'=>trim($app->session->userdata('nombre').' '.$app->session->userdata('paterno').' '.$app->session->userdata('materno')),'rol'=>$row['rol']);
+        $app->db->query("SELECT set_config('poli.actor',?,false),set_config('poli.solicitud',?,false),set_config('poli.ruta',?,false)",
+            array(json_encode($actor,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),bin2hex(random_bytes(16)),$controller.'/'.$method));
         // Reception has an explicit route allowlist, including AJAX and POST actions.
         // New controllers and methods stay unavailable until deliberately authorized.
         if ($row['rol']==='Recepcion') {

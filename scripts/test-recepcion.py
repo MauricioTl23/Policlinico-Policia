@@ -47,7 +47,7 @@ try:
   code,body,_=req(path,data);check('Referencia de otro paciente rechazada: '+path,code==422)
  check('Contactos ajenos permanecen intactos',sql(cfg,'SELECT nombre FROM medic.familiar WHERE id_familiar='+fid)=='Contacto Actualizado' and sql(cfg,'SELECT nombre_completo FROM medic.responsable WHERE id_responsable='+rid)=='Responsable Prueba')
  # Assert every public clinical controller method, including AJAX, PDF and write paths.
- for controller in ['Antecedente','Fisico','Bucal','Odontograma','ConsultaM','ConsultaO','ConsultaP','Hpsicologia','Signo','Impresion','Informe','Estadisticas','Usuarios','Respaldos']:
+ for controller in ['Antecedente','Fisico','Bucal','Odontograma','ConsultaM','ConsultaO','ConsultaP','Hpsicologia','Signo','Impresion','Informe','Estadisticas','Usuarios','Respaldos','Bitacora']:
   methods=re.findall(r'public\s+function\s+(\w+)\s*\(', (ROOT/'application/controllers'/ (controller+'.php')).read_text())
   for method in methods:
    if method=='__construct':continue

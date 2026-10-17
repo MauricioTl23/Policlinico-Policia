@@ -127,7 +127,7 @@ class paciente_model extends CI_Model {
         return $this->transaccion(function()use($particular){
             if ($this->db->query('SELECT 1 FROM medic.paciente WHERE upper(trim(ci))=?',array($particular['ci']))->num_rows()) { return false; }
             if (!$this->db->insert('medic.paciente',$particular)) { return false; }
-            $id=$this->db->insert_id();
+            $id=$this->db->insert_id('medic.paciente','id_paciente');
             return $this->crear_historial($id,strtoupper($this->input->post('tipo')),$particular['nombre'],$particular['apellido_paterno']);
         });
     }
