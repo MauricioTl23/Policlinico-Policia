@@ -10,7 +10,7 @@ Las cuentas y la contraseña están en [.local/ACCESOS-LOCALES.txt](.local/ACCES
 
 - **Probar.command** ejecuta las pruebas automáticas.
 - **Abrir-editor.command** abre el proyecto en Visual Studio Code.
-- **Respaldar.command** crea una copia cifrada en `.local/backups/managed/`, comprueba su restauración y la transfiere al USB cuando esté configurado y conectado. Consulta [RESPALDOS.md](RESPALDOS.md).
+- **Respaldar.command** crea una copia cifrada en `.local/backups/managed/`, comprueba su restauración y permite al administrador descargarla para copiarla manualmente a un USB. Consulta [RESPALDOS.md](RESPALDOS.md).
 - **Detener.command** detiene los dos servidores y conserva los datos.
 
 Desde Terminal:
@@ -116,4 +116,4 @@ El entorno aplica migraciones versionadas al iniciar y protege las relaciones en
 
 ## Respaldos automáticos
 
-El administrador puede revisar **Respaldos** para ver el resultado y las advertencias. En esta Mac, el arranque inicia también el proceso de respaldo cada cuatro horas mientras funciona el servidor. La configuración del USB, la clave de recuperación y la tarea preparada para Windows se explican en [RESPALDOS.md](RESPALDOS.md). Los respaldos nuevos usan `.pbackup`; las instrucciones anteriores sobre `.dump` corresponden a los archivos históricos.
+El administrador puede revisar **Respaldos** para ver el resultado y las advertencias. En esta Mac, el arranque inicia también el proceso de respaldo cada cuatro horas mientras funciona el servidor. La descarga manual al USB, la clave de recuperación y la tarea de copia local preparada para Windows se explican en [RESPALDOS.md](RESPALDOS.md). Los respaldos nuevos usan `.pbackup`; las instrucciones anteriores sobre `.dump` corresponden a los archivos históricos.

@@ -66,6 +66,11 @@ try:
         for path in ['Estadisticas','Estadisticas/exportar','Respaldos']:
             code,body,_=request(browser,base,path)
             check(role,('Permite ' if role=='admin' else 'Bloquea ')+path,(code==200 and not any(e in body for e in errors)) if role=='admin' else code==403)
+        code,body,_=request(browser,base,'Respaldos/descargar')
+        check(role,'Descarga de respaldo exige POST y administrador',code==(405 if role=='admin' else 403))
+        if role!='admin':
+            code,body,_=request(browser,base,'Respaldos/descargar',{})
+            check(role,'Descarga de respaldo bloqueada por rol',code==403 and not body.startswith(b'POLIBKP1'))
         # Real writes for each clinical specialty, confined to this fixture.
         medical={'subjet':'PRUEBA AUTOMATICA','objet':'PRUEBA AUTOMATICA','trata':'PRUEBA AUTOMATICA','resumen':'PRUEBA AUTOMATICA','cie10':cie,'idsigno':sign}
         if role in ['medico','pediatra']:

@@ -172,9 +172,7 @@ def prune(c):
 def run(c,cfg,if_due=False):
  state=read_json(STATE);last=state.get('local',{}).get('created_at');due=not last or (dt.datetime.now(UTC)-dt.datetime.fromisoformat(last)).total_seconds()>=c['interval_hours']*3600
  if if_due and not due:
-  try:state['usb']=copy_usb(c);state['usb_error']=None;prune(c)
-  except (BackupError,OSError) as e:state['usb_error']=str(e) if isinstance(e,BackupError) else 'No se pudo acceder al USB.'
-  private_json(STATE,state);return state
+  state['external_mode']='manual';state.pop('usb_error',None);private_json(STATE,state);return state
  work=Path(tempfile.mkdtemp(prefix='backup-',dir=LOCAL/'backup-work'));snapshot=None
  try:
   state['last_attempt']=now();private_json(STATE,state)
@@ -205,8 +203,7 @@ def run(c,cfg,if_due=False):
   folder=Path(c['local_dir']);folder.mkdir(parents=True,exist_ok=True,mode=0o700);os.replace(work/'encrypted.pbackup',folder/name)
   meta={'format':1,'filename':name,'created_at':manifest['created_at'],'sha256':sha(folder/name),'restore_verified_at':check['verified_at'],'bytes':(folder/name).stat().st_size}
   private_json(folder/(name+'.json'),meta);state.update(local=meta,restore=check,last_error=None)
-  try:state['usb']=copy_usb(c);state['usb_error']=None;prune(c)
-  except (BackupError,OSError) as e:state['usb_error']=str(e) if isinstance(e,BackupError) else 'No se pudo escribir en el USB. Revisa conexión, permisos y espacio.'
+  state['external_mode']='manual';state.pop('usb_error',None)
   private_json(STATE,state);return state
  except Exception as e:
   state.update(last_error=str(e) if isinstance(e,BackupError) else 'El respaldo no pudo completarse. Revisa conexión, espacio y permisos.',failed_at=now());private_json(STATE,state);raise
@@ -220,7 +217,7 @@ def bind_usb(c,volume):
  identity=read_json(marker).get('id') or str(uuid.uuid4());private_json(marker,{'id':identity,'application':'POLI Salud'})
  c['usb']={'volume':str(volume),'id':identity,'device':volume.stat().st_dev};private_json(CONFIG,c)
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('action',choices=['run','verify','recover-files','status','bind-usb','watch']);parser.add_argument('--if-due',action='store_true');parser.add_argument('--file');parser.add_argument('--volume');parser.add_argument('--web-pid',type=int);args=parser.parse_args()
+ parser=argparse.ArgumentParser();parser.add_argument('action',choices=['run','verify','recover-files','status','bind-usb','copy-usb','watch']);parser.add_argument('--if-due',action='store_true');parser.add_argument('--file');parser.add_argument('--volume');parser.add_argument('--web-pid',type=int);args=parser.parse_args()
  os.umask(0o077);LOCAL.mkdir(exist_ok=True,mode=0o700);(LOCAL/'backup-work').mkdir(exist_ok=True,mode=0o700)
  if args.action=='status':print(json.dumps(read_json(STATE),ensure_ascii=False,indent=2));return
  if args.action=='watch':
@@ -236,6 +233,12 @@ def main():
   if args.action=='bind-usb':
    if not args.volume:parser.error('Falta --volume')
    bind_usb(c,args.volume);print('USB vinculado.');return
+  if args.action=='copy-usb':
+   state=read_json(STATE)
+   try:state['usb']=copy_usb(c);state.pop('manual_usb_error',None);prune(c)
+   except Exception:
+    state['manual_usb_error']='No se pudo completar la copia manual al USB.';private_json(STATE,state);raise
+   private_json(STATE,state);print('Copia manual al USB verificada.');return
   if args.action in ['verify','recover-files']:
    if not args.file:parser.error('Falta --file')
    archive=Path(args.file).resolve();result=verify(c,cfg,archive)
@@ -247,14 +250,13 @@ def main():
     except Exception:shutil.rmtree(destination);raise
     print('Archivos recuperados en una carpeta privada nueva: '+str(destination)+'; la base activa no se modificó.')
    print(json.dumps(result,ensure_ascii=False));return
-  result=run(c,cfg,args.if_due);print('Copia local verificada.' if result.get('local') else 'Sin copia local.');print(result.get('usb_error') or 'Copia USB verificada.')
-  if result.get('usb_error'):sys.exit(2)
+  result=run(c,cfg,args.if_due);print('Copia local verificada.' if result.get('local') else 'Sin copia local.');print('La copia externa al USB se realiza manualmente.')
 if __name__=='__main__':
  try:main()
  except BackupBusy as error:print(str(error));sys.exit(3)
  except Exception as error:
   message=str(error) if isinstance(error,BackupError) else 'Respaldo no completado; revisa conexión, espacio y permisos.'
   try:
-   state=read_json(STATE);state.update(last_error=message,failed_at=now());private_json(STATE,state)
+   state=read_json(STATE);state.update(**({'manual_usb_error':message} if len(sys.argv)>1 and sys.argv[1]=='copy-usb' else {'last_error':message,'failed_at':now()}));private_json(STATE,state)
   except OSError:pass
   print('ERROR: '+message,file=sys.stderr);sys.exit(1)

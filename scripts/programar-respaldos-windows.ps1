@@ -12,5 +12,5 @@ $Settings=New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances Ig
 # S4U runs without an interactive login. USB/local resources only; not a network-share task.
 $Principal=New-ScheduledTaskPrincipal -UserId ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType S4U -RunLevel Limited
 if(Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue){throw 'La tarea ya existe. Revísala antes de sustituirla.'}
-Register-ScheduledTask -TaskName $TaskName -Action $Action -Trigger $Triggers -Settings $Settings -Principal $Principal -Description 'Copia cifrada de POLI Salud con restauración temporal y transferencia al USB configurado.' | Out-Null
+Register-ScheduledTask -TaskName $TaskName -Action $Action -Trigger $Triggers -Settings $Settings -Principal $Principal -Description 'Copia local cifrada de POLI Salud con restauración temporal. La copia al USB se realiza manualmente.' | Out-Null
 Write-Output 'Tarea creada. El ingeniero debe ejecutar y verificar el primer respaldo bajo esta cuenta.'

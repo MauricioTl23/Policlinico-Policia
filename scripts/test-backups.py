@@ -28,6 +28,11 @@ class BackupTests(unittest.TestCase):
   with b.backup_lock(self.root/'lock'):pass
   with b.backup_lock(self.root/'lock'):pass
  def test_process_alive(self):self.assertTrue(b.process_alive(os.getpid()));self.assertFalse(b.process_alive(-1))
+ def test_scheduled_backup_does_not_touch_usb(self):
+  b.private_json(b.STATE,{'local':{'created_at':b.now()},'usb_error':'USB pendiente de configurar.'})
+  with patch.object(b,'copy_usb',side_effect=AssertionError('El proceso automático no debe acceder al USB')):
+   result=b.run(self.c,{},if_due=True)
+  self.assertEqual(result['external_mode'],'manual');self.assertNotIn('usb_error',result)
  def test_roundtrip_binary(self):
   data=os.urandom(10000);cipher=self.encrypt(data);out=self.root/'result';b.crypto(self.c,'decrypt',cipher,out);self.assertEqual(out.read_bytes(),data)
  def test_roundtrip_empty(self):
