@@ -29,4 +29,6 @@ La cobertura de Recepción comprueba altas de particulares/estudiantes, apertura
 
 La base temporal se eliminó y se confirmó que los datos de trabajo permanecieron sin cambios. La auditoría final de la base real encontró **43 claves foráneas y cero registros huérfanos**, sin restricciones pendientes de validar ni secuencias desfasadas. No se conectó un USB ni se realizaron pruebas de instalación en el edificio.
 
+La suite adicional de respaldos pasó **39 pruebas** de cifrado, retención y verificación. La comparación de restricciones reconoce únicamente las conversiones equivalentes de tipos de las listas conocidas; cambios reales de roles o de validación siguen fallando.
+
 Resultados privados locales: `.local/pruebas-recepcion-regresion.log`, `.local/pruebas-recepcion.json`, `.local/pruebas-cuentas.json`, `.local/pruebas-usuarios.json`, `.local/pruebas-aislamiento.json` y `.local/auditoria-integridad-recepcion.json`.

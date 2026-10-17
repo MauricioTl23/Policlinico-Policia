@@ -136,6 +136,14 @@ class BackupTests(unittest.TestCase):
   base={'schema':'medic','tabla':'historial','conname':'historial_persona_coherente','definition':"CHECK ((ARRAY['PARTICULAR'::character varying, 'ESTUDIANTE'::character varying])::text[])"}
   expected=dict(base,definition="CHECK (ARRAY[('PARTICULAR'::character varying)::text, ('ESTUDIANTE'::character varying)::text])")
   self.assertEqual(b.canonical_constraints([base]),[expected])
+ def test_role_constraint_restore_casts_match(self):
+  roles=['Administrador','Comandante','Registro','Revista','Medico General','Pediatra','Odontologo','Psicologo','Enfermera','Administrador Consultorio','Recepcion']
+  source="CHECK (((rol)::text = ANY ((ARRAY["+", ".join("'"+v+"'::character varying" for v in roles)+"])::text[])))"
+  restored="CHECK (((rol)::text = ANY (ARRAY["+", ".join("('"+v+"'::character varying)::text" for v in roles)+"])))"
+  base={'schema':'public','tabla':'users','conname':'users_rol_check','definition':source,'convalidated':True}
+  self.assertEqual(b.canonical_constraints([base]),b.canonical_constraints([dict(base,definition=restored)]))
+  self.assertNotEqual(b.canonical_constraints([base]),b.canonical_constraints([dict(base,definition=restored.replace('Recepcion','Superusuario'))]))
+  self.assertNotEqual(b.canonical_constraints([base]),b.canonical_constraints([dict(base,convalidated=False)]))
  def test_other_constraint_not_normalized(self):
   c={'schema':'medic','tabla':'historial','conname':'other','definition':'CHECK (peso > 0)'};self.assertEqual(b.canonical_constraints([c]),[c])
 if __name__=='__main__':unittest.main(verbosity=2)

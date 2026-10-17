@@ -96,11 +96,21 @@ def safe_unpack(package,folder):
    if not m.isfile():raise BackupError('Tipo de archivo de respaldo no válido.')
    with tar.extractfile(m) as src,(Path(folder)/m.name).open('xb') as out:os.chmod(out.name,0o600);shutil.copyfileobj(src,out)
 def canonical_constraints(items):
- # pg_dump/restore moves these implicit varchar[] -> text[] casts onto each literal.
- # Normalize only this known equivalent rendering; retain every other constraint detail.
- before="(ARRAY['PARTICULAR'::character varying, 'ESTUDIANTE'::character varying])::text[]"
- after="ARRAY[('PARTICULAR'::character varying)::text, ('ESTUDIANTE'::character varying)::text]"
- return [dict(c,definition=c['definition'].replace(before,after)) if c['schema']=='medic' and c['tabla']=='historial' and c['conname']=='historial_persona_coherente' else c for c in items]
+ # pg_dump/restore moves implicit varchar[] -> text[] casts onto each literal.
+ # Restrict normalization to exact known arrays; changed roles or constraints still fail.
+ known={
+  ('medic','historial','historial_persona_coherente'):['PARTICULAR','ESTUDIANTE'],
+  ('public','users','users_rol_check'):['Administrador','Comandante','Registro','Revista','Medico General','Pediatra','Odontologo','Psicologo','Enfermera','Administrador Consultorio','Recepcion']
+ }
+ result=[]
+ for constraint in items:
+  values=known.get((constraint['schema'],constraint['tabla'],constraint['conname']))
+  if values:
+   before="(ARRAY["+", ".join("'"+v+"'::character varying" for v in values)+"])::text[]"
+   after="ARRAY["+", ".join("('"+v+"'::character varying)::text" for v in values)+"]"
+   constraint=dict(constraint,definition=constraint['definition'].replace(before,after))
+  result.append(constraint)
+ return result
 def verify(c,cfg,archive):
  """Authenticate, restore only into our newly-created DB, compare every table and constraint."""
  folder=Path(tempfile.mkdtemp(prefix='restore-',dir=LOCAL/'backup-work'));db='pconsultorio_restaura_'+secrets.token_hex(8);created=False
