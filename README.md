@@ -10,7 +10,7 @@ Las cuentas y la contraseña están en [.local/ACCESOS-LOCALES.txt](.local/ACCES
 
 - **Probar.command** ejecuta las pruebas automáticas.
 - **Abrir-editor.command** abre el proyecto en Visual Studio Code.
-- **Respaldar.command** guarda la base local en `.local/backups/`.
+- **Respaldar.command** crea una copia cifrada en `.local/backups/managed/`, comprueba su restauración y la transfiere al USB cuando esté configurado y conectado. Consulta [RESPALDOS.md](RESPALDOS.md).
 - **Detener.command** detiene los dos servidores y conserva los datos.
 
 Desde Terminal:
@@ -113,3 +113,7 @@ Los formularios de pacientes, familiares, responsables, usuarios y atención cl�
 ## Integridad de la base
 
 El entorno aplica migraciones versionadas al iniciar y protege las relaciones entre pacientes, historiales, consultas, signos, odontogramas y profesionales. `./scripts/dev.sh test` incluye 55 pruebas adicionales de integridad y concurrencia (569 en total), además de una auditoría de la base. Consulta [INTEGRIDAD-BD.md](INTEGRIDAD-BD.md): incluye los cambios y el pendiente de revisar 164 grupos de CI repetidos del personal importado.
+
+## Respaldos automáticos
+
+El administrador puede revisar **Respaldos** para ver el resultado y las advertencias. En esta Mac, el arranque inicia también el proceso de respaldo cada cuatro horas mientras funciona el servidor. La configuración del USB, la clave de recuperación y la tarea preparada para Windows se explican en [RESPALDOS.md](RESPALDOS.md). Los respaldos nuevos usan `.pbackup`; las instrucciones anteriores sobre `.dump` corresponden a los archivos históricos.

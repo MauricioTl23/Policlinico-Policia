@@ -14,7 +14,7 @@ class MY_Controller extends CI_Controller
         $method=strtolower($this->router->method);
         $admin='Administrador Consultorio';
         $allowed=$all;
-        if ($controller==='usuarios') { $allowed=array($admin);
+        if (in_array($controller,array('usuarios','respaldos'),true)) { $allowed=array($admin);
         } elseif ($controller==='consultam') {
             if (in_array($method,array('pediatria','updateped','updatesv2','storeped'),true)) {
                 $allowed=array($admin,'Pediatra');

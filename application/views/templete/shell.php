@@ -4,7 +4,7 @@ $method = strtolower($this->uri->segment(2) ?: 'index');
 $role = (string) $this->session->userdata('rol');
 $name = (string) $this->session->userdata('completo');
 $firstName = trim((string) $this->session->userdata('nombre'));
-$titles = ['usuarios'=>'Usuarios','cuenta'=>'Mi contraseña','estadisticas'=>'Estadísticas','login'=>'Resumen de hoy','paciente'=>'Directorio de pacientes','informe'=>'Informes de atención','menu'=>'Datos del paciente','responsable'=>'Persona responsable','antecedente'=>'Antecedentes clínicos','familiar'=>'Grupo familiar','fisico'=>'Examen físico','consultam'=>'Consulta médica','bucal'=>'Examen bucal','odontograma'=>'Odontograma','consultao'=>'Consulta odontológica','hpsicologia'=>'Evaluación psicológica','consultap'=>'Consulta psicológica','impresion'=>'Imprimir historial'];
+$titles = ['respaldos'=>'Respaldos','usuarios'=>'Usuarios','cuenta'=>'Mi contraseña','estadisticas'=>'Estadísticas','login'=>'Resumen de hoy','paciente'=>'Directorio de pacientes','informe'=>'Informes de atención','menu'=>'Datos del paciente','responsable'=>'Persona responsable','antecedente'=>'Antecedentes clínicos','familiar'=>'Grupo familiar','fisico'=>'Examen físico','consultam'=>'Consulta médica','bucal'=>'Examen bucal','odontograma'=>'Odontograma','consultao'=>'Consulta odontológica','hpsicologia'=>'Evaluación psicológica','consultap'=>'Consulta psicológica','impresion'=>'Imprimir historial'];
 $title = $titles[$controller] ?? 'Atención clínica';
 $descriptions = ['usuarios'=>'Administra las cuentas y los permisos del equipo de salud.','cuenta'=>'Mantén tu acceso seguro con una contraseña personal.','estadisticas'=>'Una visión clara de la actividad clínica para apoyar la gestión del policonsultorio.','login'=>'Tu espacio de trabajo para una atención más cercana.','paciente'=>'Encuentra un paciente, abre su historial o registra una nueva atención.','informe'=>'Consulta la actividad de tu especialidad y prepara tus reportes.','menu'=>'Consulta y actualiza la información de identificación y contacto.','responsable'=>'Mantén a mano el contacto de la persona responsable.','antecedente'=>'Toda la información relevante para la atención del paciente.','familiar'=>'Consulta y registra la información del entorno familiar.','impresion'=>'Elige las secciones que quieres incluir en el documento.'];
 $description = $descriptions[$controller] ?? 'Registra la atención y consulta la información del historial seleccionado.';
@@ -61,6 +61,7 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
         <?php $nav('Inicio','Login/principal','th-large',$controller==='login'); ?>
         <?php if($role==='Administrador Consultorio') { $nav('Estadísticas','Estadisticas','chart-pie',$controller==='estadisticas'); } ?>
         <?php if($role==='Administrador Consultorio') { $nav('Usuarios','Usuarios','user-shield',$controller==='usuarios'); } ?>
+        <?php if($role==='Administrador Consultorio') { $nav('Respaldos','Respaldos','database',$controller==='respaldos'); } ?>
         <?php $nav('Mi contraseña','Cuenta','key',$controller==='cuenta'); ?>
         <div class="nav-label nav-label-spaced">PACIENTES</div>
         <?php $nav('Asegurados','Paciente/listasegurado','id-card',$controller==='paciente' && $method==='listasegurado'); ?>

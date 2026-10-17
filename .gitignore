@@ -38,3 +38,8 @@ application/cache/sessions/
 
 __pycache__/
 *.pyc
+
+# Cifrado de respaldos y claves privadas
+*.pbackup
+*.pbackup.json
+*.key

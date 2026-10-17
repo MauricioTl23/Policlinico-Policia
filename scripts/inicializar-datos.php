@@ -18,7 +18,7 @@ if(is_file($marker)){throw new RuntimeException('Inicialización ya registrada. 
 if($mode==='--apply'&&!in_array('--confirm-datos-demo',$argv,true)){throw new RuntimeException('Falta la confirmación explícita de que todos los registros son de demostración.');}
 $lock=fopen($root.'/.local/inicializacion.lock','c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB)){throw new RuntimeException('Ya hay una inicialización en curso.');}
 if(is_file($marker)){throw new RuntimeException('Inicialización ya registrada.');}
-$backups=glob($root.'/.local/backups/*.dump');usort($backups,fn($a,$b)=>filemtime($b)<=>filemtime($a));$backup=$backups[0]??null;
+$backups=array_merge(glob($root.'/.local/backups/*.dump'),glob($root.'/.local/backups/managed/*.pbackup'));usort($backups,fn($a,$b)=>filemtime($b)<=>filemtime($a));$backup=$backups[0]??null;
 if($mode==='--apply'&&(!$backup||time()-filemtime($backup)>3600||filesize($backup)<1024)){throw new RuntimeException('Crea un respaldo nuevo antes de aplicar la limpieza.');}
 $password=bin2hex(random_bytes(14));$email='admin.inicial@pconsultorio.local';$credentials=$root.'/.local/ACCESO-ADMIN-INICIAL.txt';$committed=false;
 $writePrivate=function($path,$data){$old=umask(0077);try{if(file_put_contents($path,$data,LOCK_EX)===false){throw new RuntimeException('No se pudo guardar el archivo privado.');}chmod($path,0600);}finally{umask($old);}};

@@ -119,12 +119,24 @@ def web_process():
     if proc.returncode==0 and str(ROOT/'dev-router.php') in proc.stdout: return pid
     return None
 
+def start_backup_worker(web_pid):
+    marker=LOCAL/'backup-watch.json'
+    if marker.exists():
+        try:
+            previous=json.loads(marker.read_text())
+            proc=subprocess.run(['/bin/ps','-p',str(previous['pid']),'-o','command='],capture_output=True,text=True)
+            if proc.returncode==0 and 'backup.py watch' in proc.stdout and previous['web_pid']==web_pid: return
+        except (OSError,ValueError,KeyError): pass
+    with (LOCAL/'backup-worker.log').open('a') as log:
+        proc=subprocess.Popen([sys.executable,str(ROOT/'scripts/backup.py'),'watch','--web-pid',str(web_pid)],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+    marker.write_text(json.dumps({'pid':proc.pid,'web_pid':web_pid}));marker.chmod(0o600)
+
 def start():
     if os.environ.get('POLI_TEST_MODE')=='1': return settings()
     cfg=setup()
     port=urllib.parse.urlsplit(cfg['APP_BASE_URL']).port or 80
     if web_process():
-        print('Sistema ya iniciado: '+cfg['APP_BASE_URL']);return cfg
+        start_backup_worker(web_process());print('Sistema ya iniciado: '+cfg['APP_BASE_URL']);return cfg
     if port_open(port): raise RuntimeError('Puerto web ocupado. No se detendra otro proceso.')
     with (LOCAL/'php-server.log').open('a') as log:
         proc=subprocess.Popen([str(PHP),'-d','opcache.enable_cli=0','-d','display_errors=1','-d','log_errors=1','-d','error_reporting=32767','-S',f'127.0.0.1:{port}','-t',str(ROOT),str(ROOT/'dev-router.php')],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True,close_fds=True)
@@ -134,6 +146,7 @@ def start():
         if proc.poll() is not None: raise RuntimeError('PHP no inicio. Revisar .local/php-server.log')
         time.sleep(.1)
     else: raise RuntimeError('PHP no responde. Revisar .local/php-server.log')
+    start_backup_worker(proc.pid)
     print('Sistema iniciado: '+cfg['APP_BASE_URL'])
     return cfg
 
@@ -244,10 +257,10 @@ def tests():
 
 def backup():
     cfg=prepare();db_start(cfg)
-    dest=LOCAL/'backups'/('pconsultorio-'+time.strftime('%Y%m%d-%H%M%S')+'.dump')
-    env=os.environ.copy();env['PGPASSWORD']=cfg['DB_PASSWORD']
-    run([PG/'pg_dump','-h',cfg['DB_HOST'],'-p',cfg['DB_PORT'],'-U',cfg['DB_USER'],'-d',cfg['DB_NAME'],'-Fc','-f',dest],env=env)
-    dest.chmod(0o600);print('Respaldo creado: '+str(dest))
+    result=subprocess.run([sys.executable,str(ROOT/'scripts/backup.py'),'run'],cwd=ROOT)
+    if result.returncode==1: raise RuntimeError('El respaldo falló. Consulta Respaldos o .local/backup-state.json.')
+    if result.returncode==2: print('Advertencia: copia local comprobada; falta completar la copia USB.')
+
 
 def status():
     print('Web: '+('iniciada' if web_process() else 'detenida'))

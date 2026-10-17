@@ -63,7 +63,7 @@ try:
             if role not in allowed:
                 code,body,_=request(browser,base,path,{})
                 check(role,'Bloquea escritura ajena '+path,code==403)
-        for path in ['Estadisticas','Estadisticas/exportar']:
+        for path in ['Estadisticas','Estadisticas/exportar','Respaldos']:
             code,body,_=request(browser,base,path)
             check(role,('Permite ' if role=='admin' else 'Bloquea ')+path,(code==200 and not any(e in body for e in errors)) if role=='admin' else code==403)
         # Real writes for each clinical specialty, confined to this fixture.
