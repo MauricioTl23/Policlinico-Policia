@@ -2777,5 +2777,27 @@
       "genero",
       "parentesco"
     ]
+  },
+  "paciente/guardaranulacion": {
+    "manual": true,
+    "fields": {
+      "motivo": {
+        "type": "text",
+        "max": 500,
+        "label": "Motivo de la anulación"
+      },
+      "confirmar": {
+        "type": "choice",
+        "max": 2,
+        "label": "Confirmación",
+        "options": [
+          "SI"
+        ]
+      }
+    },
+    "required": [
+      "motivo",
+      "confirmar"
+    ]
   }
 }

@@ -27,7 +27,7 @@
             $query=$this->db->query("SELECT h.id_historial,p.id_paciente,h.codigo,ci,nombre,apellido_paterno,apellido_materno,h.tipo
              FROM medic.paciente p, medic.historial h, medic.consulta_signo_vital v where p.id_paciente=h.fk_id_paciente
              and h.id_historial=v.fk_id_historial and date(v.fecha)=current_date
-             and (tipo='PARTICULAR' OR tipo='ESTUDIANTE')");
+             and (tipo='PARTICULAR' OR tipo='ESTUDIANTE') and h.anulado_at is null");
             foreach ($query->result() as $row){
             echo "<tr>
                 <td>".html_escape($row->codigo)."</td>
@@ -196,7 +196,7 @@
         <?php
             $rol=$this->session->userdata('rol');
             $query=$this->db->query("SELECT h.id_historial,p.id_paciente,h.codigo,ci,nombre,apellido_paterno,apellido_materno,h.tipo
-             FROM medic.paciente p, medic.historial h where p.id_paciente=h.fk_id_paciente and (tipo='PARTICULAR' OR tipo='ESTUDIANTE')");
+             FROM medic.paciente p, medic.historial h where p.id_paciente=h.fk_id_paciente and (tipo='PARTICULAR' OR tipo='ESTUDIANTE') and h.anulado_at is null");
             foreach ($query->result() as $row){
             echo "<tr>
                 <td>".html_escape($row->codigo)."</td>

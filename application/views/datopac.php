@@ -1,6 +1,7 @@
 <div class="card record-card">
     <div class="card-body">
         <div class="record-intro"><h2 class="record-heading">Identificación y contacto</h2><p class="record-hint">Revisa y actualiza los datos generales del paciente.</p></div>
+        <?php if($this->session->userdata('rol')==='Administrador Consultorio'): ?><div class="directory-actions" style="margin:-6px 0 22px"><a class="btn btn-outline-danger" href="<?=base_url('Paciente/anularHistorial')?>"><i class="fas fa-ban" aria-hidden="true"></i> Anular historial</a></div><?php endif; ?>
         <form action="<?php echo base_url();?>Paciente/updatePart" method="post">
 <?=poli_csrf_field()?>
             <div class="form-row">

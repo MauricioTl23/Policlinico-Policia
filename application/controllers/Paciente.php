@@ -177,6 +177,41 @@ class Paciente extends MY_Controller {
             'titular_actual'=>$this->paciente_model->persona_por_id($actual['titular'])),true);
     }
 
+    public function anularHistorial(){
+        $h=$this->session->userdata('historial');
+        $r=$this->paciente_model->resumen_historial((int)$h[0]);if (!$r) { show_404(); }
+        $this->pagina_alta('anular_form',array('r'=>$r,'atenciones'=>$this->paciente_model->atenciones_historial((int)$h[0]),'errors'=>array(),'v'=>array()),true);
+    }
+    public function guardarAnulacion(){
+        $this->solo_post();
+        $h=$this->session->userdata('historial');$idh=(int)$h[0];
+        list($d,$errors)=$this->datos_alta('paciente/guardaranulacion');
+        if (!isset($errors['motivo']) && mb_strlen($d['motivo'],'UTF-8')<10) { $errors['motivo']='Motivo de la anulación: explica con al menos 10 caracteres qué ocurrió.'; }
+        $r=$this->paciente_model->resumen_historial($idh);if (!$r) { show_404(); }
+        if (!$errors) {
+            list($ok,$message)=$this->paciente_model->anular($idh,$d['motivo'],(int)$this->session->userdata('account_id'));
+            if ($ok) {
+                $this->session->unset_userdata('historial');
+                $this->session->set_flashdata('ui_success','El historial '.$r['codigo'].' se anuló. Puedes restaurarlo desde «Historiales anulados».');
+                redirect($r['tipo']==='ASEGURADO'?'Paciente/listasegurado':($r['tipo']==='BENEFICIARIO'?'Paciente/listabeneficiario':'Paciente/listaparticular'));
+            }
+            $errors['motivo']=$message;
+        }
+        $this->output->set_status_header(422);
+        $this->pagina_alta('anular_form',array('r'=>$r,'atenciones'=>$this->paciente_model->atenciones_historial($idh),'errors'=>$errors,'v'=>$d),true);
+    }
+    public function anulados(){
+        $this->session->unset_userdata('historial');
+        $this->pagina_alta('anulados',array('lista'=>$this->paciente_model->anulados()));
+    }
+    public function restaurarHistorial($id=null){
+        $this->solo_post();
+        if (!ctype_digit((string)$id)||(int)$id<1||(int)$id>2147483647) { show_404(); }
+        list($ok,$message)=$this->paciente_model->restaurar((int)$id);
+        $this->session->set_flashdata($ok?'ui_success':'ui_error',$ok?'El historial se restauró y vuelve a aparecer en los directorios.':$message);
+        redirect('Paciente/anulados');
+    }
+
     public function crearParticular(){
         if ($this->paciente_model->storeParticular()) {
             $this->session->set_flashdata('ui_success', 'El paciente y su historial clínico se registraron correctamente. Puedes buscarlo en el directorio.');

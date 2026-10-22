@@ -13,6 +13,12 @@ class Menu extends MY_Controller {
 		$this->db->where('id_historial',(int)$id);
 		$historial=$this->db->get('medic.historial');
         if (!$historial->num_rows()) { $this->session->unset_userdata('historial');show_404(); }
+        if ($historial->result_array()[0]['anulado_at']!==null) {
+            $this->session->unset_userdata('historial');
+            $admin=$this->session->userdata('rol')==='Administrador Consultorio';
+            $this->session->set_flashdata('ui_error','Este historial fue anulado y no se puede abrir.'.($admin?' Puedes restaurarlo desde «Historiales anulados».':''));
+            redirect($admin?'Paciente/anulados':'Paciente/listaparticular');
+        }
         $tipo=$historial->result_array()[0]['tipo'];
 		$paciente=$historial->result_array()[0]['fk_id_paciente'];
         $this->session->unset_userdata('historial');

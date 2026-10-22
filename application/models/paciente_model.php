@@ -289,6 +289,63 @@ class paciente_model extends CI_Model {
         });
         return $result;
     }
+    private function sql_resumen_historial()
+    {
+        return "SELECT h.id_historial,h.codigo,h.tipo,to_char(h.fecha,'DD/MM/YYYY') fecha_apertura,h.anulado_at,h.anulado_motivo,
+            to_char(h.anulado_at AT TIME ZONE 'America/La_Paz','DD/MM/YYYY HH24:MI') anulado_local,
+            COALESCE(p.nombre,g.nombre,q.nombre) nombre,COALESCE(p.apellido_paterno,g.apellido_paterno,q.apellido_paterno) paterno,
+            COALESCE(p.apellido_materno,g.apellido_materno,q.apellido_materno) materno,COALESCE(p.ci,g.ci,q.ci) ci,
+            trim(concat_ws(' ',up.nombre,up.apellido_paterno,up.apellido_materno)) anulado_por_nombre
+            FROM medic.historial h
+            LEFT JOIN public.personal p ON h.tipo='ASEGURADO' AND p.id=h.fk_id_paciente
+            LEFT JOIN public.grupo_familiar g ON h.tipo='BENEFICIARIO' AND g.id=h.fk_id_paciente
+            LEFT JOIN medic.paciente q ON h.tipo IN ('PARTICULAR','ESTUDIANTE') AND q.id_paciente=h.fk_id_paciente
+            LEFT JOIN public.users u ON u.id=h.anulado_por LEFT JOIN public.personal up ON up.id=u.personal_id";
+    }
+    public function resumen_historial($idh)
+    {
+        return $this->db->query($this->sql_resumen_historial().' WHERE h.id_historial=?',array((int)$idh))->row_array();
+    }
+    /** Atenciones clínicas registradas en el historial; con alguna, ya no puede anularse. */
+    public function atenciones_historial($idh)
+    {
+        $row=$this->db->query('SELECT (SELECT count(*) FROM medic.consulta_signo_vital WHERE fk_id_historial=?)+(SELECT count(*) FROM medic.consulta_m WHERE fk_id_historial=?)
+            +(SELECT count(*) FROM medic.consulta_o WHERE fk_id_historial=?)+(SELECT count(*) FROM medic.consulta_psi WHERE fk_id_historial=?)
+            +(SELECT count(*) FROM medic.historial_psi WHERE fk_id_historial=?) total',array((int)$idh,(int)$idh,(int)$idh,(int)$idh,(int)$idh))->row_array();
+        return (int)$row['total'];
+    }
+    public function anulados()
+    {
+        return $this->db->query($this->sql_resumen_historial().' WHERE h.anulado_at IS NOT NULL ORDER BY h.anulado_at DESC')->result_array();
+    }
+    /** Anula un historial abierto por error. Devuelve array(ok, mensaje). */
+    public function anular($idh,$motivo,$cuenta)
+    {
+        $result=array(false,'No se pudo anular el historial. No se guardaron cambios.');
+        $this->transaccion(function()use($idh,$motivo,$cuenta,&$result){
+            $row=$this->db->query('SELECT anulado_at FROM medic.historial WHERE id_historial=? FOR UPDATE',array((int)$idh))->row_array();
+            if (!$row) { $result=array(false,'El historial ya no está disponible.');return false; }
+            if ($row['anulado_at']!==null) { $result=array(false,'Este historial ya estaba anulado.');return false; }
+            $n=$this->atenciones_historial($idh);
+            if ($n>0) { $result=array(false,'Este historial tiene '.$n.' registro(s) de atención. Solo se pueden anular historiales sin atenciones, abiertos por error.');return false; }
+            if (!$this->db->query('UPDATE medic.historial SET anulado_at=now(),anulado_por=?,anulado_motivo=? WHERE id_historial=?',array((int)$cuenta,$motivo,(int)$idh))) { return false; }
+            $result=array(true,'');
+            return true;
+        });
+        return $result;
+    }
+    public function restaurar($idh)
+    {
+        $result=array(false,'No se pudo restaurar el historial.');
+        $this->transaccion(function()use($idh,&$result){
+            $row=$this->db->query('SELECT anulado_at FROM medic.historial WHERE id_historial=? FOR UPDATE',array((int)$idh))->row_array();
+            if (!$row||$row['anulado_at']===null) { $result=array(false,'Este historial no está anulado.');return false; }
+            if (!$this->db->query('UPDATE medic.historial SET anulado_at=NULL,anulado_por=NULL,anulado_motivo=NULL WHERE id_historial=?',array((int)$idh))) { return false; }
+            $result=array(true,'');
+            return true;
+        });
+        return $result;
+    }
     public function storeParticular()
     {
 		$particular= [

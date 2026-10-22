@@ -30,7 +30,7 @@
              where p.id=h.fk_id_paciente
              and h.id_historial=v.fk_id_historial
              and date(v.fecha)=current_date
-             and tipo='BENEFICIARIO'");
+             and tipo='BENEFICIARIO' and h.anulado_at is null");
             foreach ($query->result() as $row){
             echo "<tr>
                 <td>".html_escape($row->codigo)."</td>
@@ -129,7 +129,7 @@
     <?php
      $rol=$this->session->userdata('rol');
             $query=$this->db->query("SELECT p.id as id,h.id_historial,h.codigo,ci,nombre,apellido_paterno,apellido_materno
-             FROM public.grupo_familiar p, medic.historial h where p.id=h.fk_id_paciente and tipo='BENEFICIARIO'");
+             FROM public.grupo_familiar p, medic.historial h where p.id=h.fk_id_paciente and tipo='BENEFICIARIO' and h.anulado_at is null");
             foreach ($query->result() as $row){
             echo "<tr>
                 <td>".html_escape($row->codigo)."</td>

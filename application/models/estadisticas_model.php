@@ -30,7 +30,7 @@ class estadisticas_model extends CI_Model
     {
         $row=$this->db->query('SELECT min(fecha)::date AS fecha FROM (
             SELECT fecha FROM ('.$this->consultas().') c
-            UNION ALL SELECT fecha FROM medic.historial
+            UNION ALL SELECT fecha FROM medic.historial WHERE anulado_at IS NULL
             UNION ALL SELECT fecha FROM medic.consulta_signo_vital) actividad')->row_array();
         return $row['fecha'] ?: null;
     }
@@ -41,7 +41,7 @@ class estadisticas_model extends CI_Model
         $data['resumen']=$this->periodo($desde,$hasta,
             'SELECT count(*) AS consultas,count(DISTINCT historial) AS pacientes,count(DISTINCT fecha::date) AS dias_activos FROM periodo')->row_array();
         $data['registros']=$this->db->query("SELECT
-            (SELECT count(*) FROM medic.historial WHERE fecha>=?::date AND fecha<(?::date+INTERVAL '1 day')) AS nuevos,
+            (SELECT count(*) FROM medic.historial WHERE anulado_at IS NULL AND fecha>=?::date AND fecha<(?::date+INTERVAL '1 day')) AS nuevos,
             (SELECT count(*) FROM medic.consulta_signo_vital WHERE fecha>=?::date AND fecha<(?::date+INTERVAL '1 day')) AS signos",
             array($desde,$hasta,$desde,$hasta))->row_array();
         $data['especialidades']=$this->periodo($desde,$hasta,

@@ -36,6 +36,13 @@ Con la base vacía, el personal y sus familiares se registran desde la aplicaci�
 - Un CI no se repite entre asegurados, beneficiarios y particulares. Si un dato es incorrecto, el formulario conserva lo escrito y marca el campo.
 - Administración y Recepción pueden registrar; cada alta queda en la bitácora. Las pruebas están en `scripts/test-altas.py` (48 comprobaciones).
 
+## Anular un historial abierto por error
+
+- En la ficha, el administrador ve **Anular historial**. Pide un motivo (mínimo 10 caracteres) y una confirmación.
+- Solo se anulan historiales **sin atenciones** (sin signos vitales, consultas ni evaluaciones). Con atenciones, el sistema lo rechaza.
+- Un historial anulado no se borra: sale de los directorios, de las listas del día y de los conteos, y no se puede abrir. **Historiales anulados** (menú del administrador) lista código, paciente, motivo, fecha y responsable, y permite **Restaurar**.
+- La anulación y la restauración quedan en la bitácora. Pruebas: `scripts/test-anulacion.py`.
+
 ## Evitar que reaparezcan datos de prueba
 
 `.local/inicializacion.json` registra la inicialización y hace que el arranque y `seed.php` no creen las cuentas de demostración. No elimines este archivo para intentar resolver problemas del servidor. Un segundo intento de inicialización se bloquea, evitando borrar los usuarios/pacientes que registres después.

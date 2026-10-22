@@ -2,7 +2,7 @@
     <div class="card-body">
         <div class="record-intro"><h2 class="record-heading">Identificación y contacto</h2><p class="record-hint">Estos datos provienen del registro del asegurado o beneficiario.</p></div>
         <?php if(in_array($this->session->userdata('rol'),array('Administrador Consultorio','Recepcion'),true)): ?>
-        <div class="directory-actions" style="margin:-6px 0 22px"><a class="btn btn-primary" href="<?=base_url('Paciente/editarPersona')?>"><i class="fas fa-pen" aria-hidden="true"></i> Editar datos</a><span class="record-hint" style="margin:0">¿Hay un error de tipeo? Corrígelo aquí; queda registrado en la bitácora.</span></div>
+        <div class="directory-actions" style="margin:-6px 0 22px"><a class="btn btn-primary" href="<?=base_url('Paciente/editarPersona')?>"><i class="fas fa-pen" aria-hidden="true"></i> Editar datos</a><?php if($this->session->userdata('rol')==='Administrador Consultorio'): ?><a class="btn btn-outline-danger" href="<?=base_url('Paciente/anularHistorial')?>"><i class="fas fa-ban" aria-hidden="true"></i> Anular historial</a><?php endif; ?><span class="record-hint" style="margin:0">¿Hay un error de tipeo? Corrígelo aquí; queda registrado en la bitácora.</span></div>
         <?php endif; ?>
             <div class="form-row">
                 <div class="form-group col-md-6">
