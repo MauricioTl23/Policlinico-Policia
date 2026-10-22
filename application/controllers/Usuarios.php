@@ -12,7 +12,25 @@ class Usuarios extends MY_Controller
         $data['token']=$this->token();$data['roles']=$this->cuentas_model->roles();
         $this->load->view('templete/header');$this->load->view($view,$data);$this->load->view('templete/footer');
     }
-    public function index() { $this->pagina('usuarios',array('cuentas'=>$this->cuentas_model->lista())); }
+    private function con_bloqueo($cuentas) {
+        $this->load->model('acceso_model');
+        foreach ($cuentas as $i=>$cuenta) { $cuentas[$i]['bloqueo']=$this->acceso_model->bloqueo_cuenta($this->acceso_model->normalizar($cuenta['email'])); }
+        return $cuentas;
+    }
+    public function index() { $this->pagina('usuarios',array('cuentas'=>$this->con_bloqueo($this->cuentas_model->lista()))); }
+    public function desbloquear($id=null) {
+        if ($this->input->method()!=='post') { show_error('Usa el botón Desbloquear para realizar esta acción.',405); }
+        $token=$this->input->post('token');
+        if (!is_string($token)||!hash_equals($this->token(),$token)) { show_error('El formulario venció. Vuelve a abrirlo e inténtalo de nuevo.',403); }
+        $account=$this->cuentas_model->cuenta($this->id($id));if (!$account) { show_404(); }
+        $this->load->model('acceso_model');
+        $cuenta=$this->acceso_model->normalizar($account['email']);
+        if ($this->acceso_model->bloqueo_cuenta($cuenta)>0) {
+            $this->acceso_model->desbloquear($cuenta,(int)$account['id'],'Desbloqueada por la cuenta #'.(int)$this->session->userdata('account_id'));
+            $this->session->set_flashdata('ui_success','La cuenta '.$account['email'].' se desbloqueó. Ya puede ingresar.');
+        } else { $this->session->set_flashdata('ui_success','La cuenta '.$account['email'].' no estaba bloqueada.'); }
+        redirect('Usuarios');
+    }
     private function id($id) { if (!ctype_digit((string)$id)||(int)$id<1) { show_404(); }return (int)$id; }
     private function texto($key) { $v=$this->input->post($key);return is_string($v)?trim($v):''; }
     public function nuevo() {
@@ -22,7 +40,7 @@ class Usuarios extends MY_Controller
     }
     public function editar($id=null) {
         $account=$this->cuentas_model->cuenta($this->id($id));if (!$account) { show_404(); }
-        unset($account['password']);$this->pagina('usuario_form',array('cuenta'=>$account,'error'=>null,'coincidencias'=>array()));
+        unset($account['password']);$this->load->model('acceso_model');$account['bloqueo']=$this->acceso_model->bloqueo_cuenta($this->acceso_model->normalizar($account['email']));$this->pagina('usuario_form',array('cuenta'=>$account,'error'=>null,'coincidencias'=>array()));
     }
     public function guardar($id=null) {
         if ($this->input->method()!=='post') { show_error('Envía el formulario para guardar.',405); }

@@ -64,6 +64,26 @@ code,body,_h=request(adm,base,'Bitacora/accesos',{});check('Accesos no admite es
 for user in ('recepcion','medico','enfermera'):
  cl=client();attempt(user+'@pconsultorio.test',PW,cl);code,body,_h=req(cl,'Bitacora/accesos');check('Acceso denegado a '+user,code==403)
 code,body,_h=req(client(),'Bitacora/accesos');check('Sin sesión vuelve al ingreso',b'login-form' in body)
+# 7b. Desbloqueo por el administrador
+reset();ENF2='enfermera@pconsultorio.test'
+for i in range(5):attempt(ENF2,'mala'+str(i))
+_,(code,body,_h)=attempt(ENF2,PW);check('La cuenta de prueba está bloqueada antes de desbloquear',locked(code,body))
+code,body,_h=req(adm,'Usuarios');check('Usuarios muestra la cuenta como bloqueada con su botón',code==200 and b'Bloqueada' in body and b'Desbloquear' in body)
+tok=re.search(rb'name="token" value="([0-9a-f]+)"',body).group(1).decode()
+uid=sql(cfg,"SELECT id FROM public.users WHERE email='"+ENF2+"'")
+code,body,_h=req(adm,'Usuarios/desbloquear/'+uid);check('Desbloquear exige POST',code==405)
+code,body,_h=request(adm,base,'Usuarios/desbloquear/'+uid,{'token':'incorrecto'});check('Desbloquear exige el token del formulario',code==403 and locked(*attempt(ENF2,PW)[1][:2]))
+for user in ('medico','recepcion'):
+ cl=client();attempt(user+'@pconsultorio.test',PW,cl);code,body,_h=request(cl,base,'Usuarios/desbloquear/'+uid,{'token':tok});check('Sin rol de administrador no se desbloquea: '+user,code==403)
+code,body,_h=request(adm,base,'Usuarios/desbloquear/'+uid,{'token':tok});check('El administrador desbloquea y vuelve a Usuarios con aviso',code==200 and 'se desbloqueó'.encode() in body and b'Bloqueada' not in body)
+_,(code,body,_h)=attempt(ENF2,PW);check('Tras el desbloqueo la cuenta ingresa de inmediato',code==200 and ok_login(body))
+check('El desbloqueo queda registrado con quién lo hizo',rows("resultado='desbloqueado' AND cuenta_id="+uid+" AND detalle LIKE 'Desbloqueada por la cuenta #%'")=='1')
+code,body,_h=req(adm,'Bitacora/accesos?resultado=desbloqueado');check('La consulta de accesos muestra el desbloqueo',code==200 and 'Desbloqueo por administrador'.encode() in body)
+code,body,_h=request(adm,base,'Usuarios/desbloquear/'+uid,{'token':tok});check('Desbloquear una cuenta sin bloqueo avisa sin error',code==200 and 'no estaba bloqueada'.encode() in body)
+for i in range(5):attempt(ENF2,'otra'+str(i))
+_,(code,body,_h)=attempt(ENF2,PW);check('Si vuelve a fallar, el bloqueo vuelve a aplicar',locked(code,body))
+code,body,_h=req(adm,'Usuarios/editar/'+uid);check('La gestión de la cuenta ofrece desbloquear',b'Desbloquear ahora' in body)
+reset()
 # 8. Mantenimiento: depura registros y logs antiguos tras un ingreso
 sql(cfg,"INSERT INTO public.accesos(fecha,cuenta_texto,ip,resultado) VALUES (now()-interval '500 days','viejo@x','127.0.0.1','fallido')")
 old=ROOT/'application/logs/log-2020-01-01.php';old.write_text("<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>\n");import os;os.utime(old,(1577836800,1577836800))

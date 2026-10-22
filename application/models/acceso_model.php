@@ -28,27 +28,44 @@ class acceso_model extends CI_Model
         $wait = 0;
         foreach ($scopes as $scope) {
             list($where, $params, $limit, $resets) = $scope;
-            $sql = "SELECT EXTRACT(EPOCH FROM (fecha + interval '".self::VENTANA_MINUTOS." minutes' - now())) AS espera
-                FROM public.accesos WHERE resultado='fallido' AND ".$where."
-                AND fecha > now() - interval '".self::VENTANA_MINUTOS." minutes'";
+            $sql = "SELECT EXTRACT(EPOCH FROM (a.fecha + interval '".self::VENTANA_MINUTOS." minutes' - now())) AS espera
+                FROM public.accesos a WHERE a.resultado='fallido' AND ".$where."
+                AND a.fecha > now() - interval '".self::VENTANA_MINUTOS." minutes'
+                AND NOT EXISTS (SELECT 1 FROM public.accesos d WHERE d.resultado='desbloqueado' AND d.cuenta_texto=a.cuenta_texto AND d.fecha>a.fecha)";
             if ($resets) {
                 // Un ingreso correcto de esa cuenta reinicia su conteo de fallos.
-                $sql .= " AND fecha > COALESCE((SELECT max(fecha) FROM public.accesos WHERE resultado='correcto' AND cuenta_texto=?),'-infinity'::timestamptz)";
+                $sql .= " AND a.fecha > COALESCE((SELECT max(fecha) FROM public.accesos WHERE resultado='correcto' AND cuenta_texto=?),'-infinity'::timestamptz)";
                 $params[] = $cuenta;
             }
-            $sql .= ' ORDER BY fecha DESC OFFSET '.($limit - 1).' LIMIT 1';
+            $sql .= ' ORDER BY a.fecha DESC OFFSET '.($limit - 1).' LIMIT 1';
             $row = $this->db->query($sql, $params)->row_array();
             if ($row) { $wait = max($wait, (int)ceil((float)$row['espera'])); }
         }
         return max(0, $wait);
     }
 
-    public function registrar($cuenta, $resultado, $cuentaId = null)
+    /** Segundos de bloqueo vigentes para una cuenta desde cualquier equipo; 0 si no está bloqueada. */
+    public function bloqueo_cuenta($cuenta)
+    {
+        $espera = $this->espera($cuenta, '-');
+        $ips = $this->db->query("SELECT DISTINCT ip FROM public.accesos WHERE cuenta_texto=? AND resultado IN ('fallido','bloqueado')
+            AND fecha > now() - interval '".self::VENTANA_MINUTOS." minutes'", array($cuenta))->result_array();
+        foreach ($ips as $row) { $espera = max($espera, $this->espera($cuenta, $row['ip'])); }
+        return $espera;
+    }
+    /** El administrador levanta el bloqueo: los fallos anteriores dejan de contar. */
+    public function desbloquear($cuenta, $cuentaId, $detalle)
+    {
+        $this->registrar($cuenta, 'desbloqueado', $cuentaId, $detalle);
+    }
+
+    public function registrar($cuenta, $resultado, $cuentaId = null, $detalle = null)
     {
         $agent = (string)$this->input->user_agent();
-        $this->db->query('INSERT INTO public.accesos (cuenta_texto,cuenta_id,ip,resultado,navegador) VALUES (?,?,?,?,?)',
+        $this->db->query('INSERT INTO public.accesos (cuenta_texto,cuenta_id,ip,resultado,navegador,detalle) VALUES (?,?,?,?,?,?)',
             array($cuenta, $cuentaId, mb_substr((string)$this->input->ip_address(), 0, 45), $resultado,
-                $agent === '' ? null : mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', '', $agent), 0, 200, 'UTF-8')));
+                $agent === '' ? null : mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', '', $agent), 0, 200, 'UTF-8'),
+                $detalle === null ? null : mb_substr((string)$detalle, 0, 200, 'UTF-8')));
     }
 
     /** Depura registros antiguos de accesos y de errores del servidor. */
@@ -76,7 +93,7 @@ class acceso_model extends CI_Model
         $pages = max(1, (int)ceil($total / $perPage));
         $page = min((int)$filters['pagina'], $pages);
         $rows = $this->db->query("SELECT a.id,to_char(a.fecha AT TIME ZONE 'America/La_Paz','DD/MM/YYYY HH24:MI:SS') AS fecha_local,
-            a.cuenta_texto,a.cuenta_id,a.ip,a.resultado,a.navegador FROM public.accesos a WHERE ".$condition."
+            a.cuenta_texto,a.cuenta_id,a.ip,a.resultado,a.navegador,a.detalle FROM public.accesos a WHERE ".$condition."
             ORDER BY a.fecha DESC,a.id DESC LIMIT ".$perPage.' OFFSET '.(($page - 1) * $perPage), $params)->result_array();
         return array('eventos' => $rows, 'total' => $total, 'pagina' => $page, 'paginas' => $pages);
     }

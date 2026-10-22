@@ -54,7 +54,7 @@ class Bitacora extends MY_Controller
             (new DateTimeImmutable($filters['desde']))->diff(new DateTimeImmutable($filters['hasta']))->days>366) {
             show_error('Selecciona un período de hasta un año, con inicio anterior o igual al fin y sin fechas futuras.',400);
         }
-        if (!in_array($filters['resultado'],array('','correcto','fallido','bloqueado','salida'),true)||mb_strlen($filters['cuenta'],'UTF-8')>255||
+        if (!in_array($filters['resultado'],array('','correcto','fallido','bloqueado','salida','desbloqueado'),true)||mb_strlen($filters['cuenta'],'UTF-8')>255||
             preg_match('/[\x00-\x1F\x7F]/',$filters['cuenta'])) { show_error('Selecciona filtros de acceso válidos.',400); }
         if (!preg_match('/^[1-9][0-9]{0,5}$/D',$filters['pagina'])) { show_error('Selecciona una página válida.',400); }
         $data=$this->acceso_model->consultar($filters);

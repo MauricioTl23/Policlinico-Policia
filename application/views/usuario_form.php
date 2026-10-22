@@ -11,6 +11,8 @@ $active=in_array($cuenta['alta']??true,array(true,'t','1',1),true);
 <form action="<?=base_url('Usuarios/guardar'.($editing?'/'.(int)$cuenta['id']:''))?>" method="post">
 <?=poli_csrf_field()?>
 <input type="hidden" name="token" value="<?=html_escape($token)?>">
+<?php if($editing && !empty($cuenta['bloqueo'])): ?><div class="feedback-message feedback-error" role="status"><i class="fas fa-lock" aria-hidden="true"></i><span>Esta cuenta está bloqueada <?=max(1,(int)ceil($cuenta['bloqueo']/60))?> minuto(s) más por intentos fallidos repetidos.</span></div>
+<form action="<?=base_url('Usuarios/desbloquear/'.(int)$cuenta['id'])?>" method="post" style="margin-bottom:18px"><?=poli_csrf_field()?><input type="hidden" name="token" value="<?=html_escape($token)?>"><button class="btn btn-primary" type="submit"><i class="fas fa-unlock" aria-hidden="true"></i> Desbloquear ahora</button></form><?php endif; ?>
 <?php if($editing): ?><div class="users-identity"><strong><?=$value('nombre')?> <?=$value('apellido_paterno')?> <?=$value('apellido_materno')?></strong><span>CI: <?=$value('ci')?></span></div>
 <?php elseif($coincidencias): ?><fieldset><legend>Funcionario encontrado</legend><input type="hidden" name="ci" value="<?=$value('ci')?>">
 <?php foreach($coincidencias as $p): $has=in_array($p['tiene_cuenta'],array(true,'t','1',1),true); ?>
