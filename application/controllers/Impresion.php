@@ -33,839 +33,196 @@ class Impresion extends MY_Controller {
 
 
 
+    /** Documento nuevo con el membrete y el pie comunes. */
+    private function nuevoPdf($titulo,$subtitulo='',$agregar=true)
+    {
+        $this->load->library('Pdf');
+        $pdf=new Pdf();
+        $pdf->docTitulo=$titulo;
+        $pdf->docSubtitulo=$subtitulo;
+        $pdf->usuario=trim((string)$this->session->userdata('completo'));
+        if ($agregar) { $pdf->AddPage(); }
+        return $pdf;
+    }
+    private function nombre_paciente($pac)
+    {
+        return trim(trim($pac['grado']).' '.$pac['nombre'].' '.$pac['apellido_paterno'].' '.$pac['apellido_materno']);
+    }
+    private function subtitulo_paciente($pac)
+    {
+        return 'Paciente: '.$this->nombre_paciente($pac).' · N.H.C. '.$pac['codigo'];
+    }
+    private function fecha_inicio($campo)
+    {
+        $fec=isset($_POST[$campo])?$_POST[$campo]:'';
+        $date=is_string($fec)?DateTimeImmutable::createFromFormat('!Y-m-d',$fec):false;
+        return ($date&&$date->format('Y-m-d')===$fec)?$fec:date('Y-m-d');
+    }
+
     public function prueba()
     {
-        //Se agrega la clase desde thirdparty para usar FPDF
-        //$this->load->add_package_path(APPPATH.'third_party/fpdf/fpdf.php');
-
-        $this->load->library('Pdf');
-        $pdf = new PDF();
-        $pdf->AddPage('P','Letter',0);
-        $pdf->SetLeftMargin(20);
-        $pdf->SetRightMargin(20);
-
-        $this->datos($pdf);
+        $pac=$this->paciente_model->infoPac();
+        $pdf=$this->nuevoPdf('HISTORIA CLÍNICA',$this->subtitulo_paciente($pac));
+        $this->datos($pdf,$pac);
 
         if($this->input->post('antecedente'))
             $this->antece($pdf);
 
         if($this->input->post('familiar'))
-
             $this->familiares($pdf);
         if($this->input->post('fisico'))
             $this->fisico($pdf);
         if($this->input->post('bucal'))
             $this->bucal($pdf);
-       // if($this->input->post('odontograma'))
-         //   $this->odonto($pdf);
 
         $pdf->Output('D','Historial.pdf');
-   }
+    }
 
-private function antece($pdf){
+    private function antece($pdf){
+        $ante=$this->antecedente_model->dato_antecedente();
+        $pdf->seccion('Antecedentes personales');
+        $campos=array('Alergias'=>'alergia','Asma'=>'asma','Diabetes'=>'diabete','Tuberculosis'=>'tuberc','Hipertensión'=>'hiperten','Hepatitis'=>'hepatitis',
+            'Enf. gástrica'=>'enf_gastrica','Chagas'=>'chagas','Enf. renal'=>'enf_renal','Hemorragias'=>'hemorragia','Epilepsia'=>'epilepsia','Cardiopatías'=>'cardiopatia',
+            'Cáncer'=>'cancer','I.T.S.'=>'its','VIH'=>'vih','Trans. psicológico'=>'transt_psi','I.T.U.'=>'itu','Otros'=>'otro');
+        foreach(array_chunk($campos,3,true) as $grupo){
+            $fila=array();
+            foreach($grupo as $etiqueta=>$clave){ $fila[]=array($etiqueta,$ante[$clave]); }
+            $pdf->fila($fila);
+        }
+        $pdf->bloque('No patológicos',$ante['no_pat']);
+        $pdf->seccion('Antecedentes familiares');
+        $pdf->bloque('Patológicos',$ante['fam_pat']);
+        $pdf->bloque('No patológicos',$ante['fam_no_pat']);
+        return $pdf;
+    }
 
-    $pdf->SetFont('Arial','B',15);
-    $ante=$this->antecedente_model->dato_antecedente();
-    $pdf->Cell(0,5,'ANTECEDENTES PERSONALES',0,0,'C');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'ALERGIAS: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['alergia'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'ASMA: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['asma'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'DIABETES: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['diabete'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'TUBERCULOSIS: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['tuberc'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'HIPERTENCION: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['hiperten'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'HEPATITIS: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['hepatitis'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'ENF. GASTRICA: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['enf_gastrica'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'CHAGAS: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['chagas'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'ENF. RENAL: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['enf_renal'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'HEMORRAGIAS: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['hemorragia'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'EPILEPSIA: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['epilepsia'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'CARDIOPATIAS: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['cardiopatia'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'CANCER: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['cancer'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'I.T.S.: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['its'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'VIH: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['vih'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'TRANS. PSICOLOGICO: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['transt_psi'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'I.T.U.: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['itu'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'OTROS: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$ante['otro'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'NO PATOLOGICOS: ',0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','',12);
-    $pdf->MultiCell(0,5,$ante['no_pat']);
-    $pdf->Ln();
-    $pdf->Ln();
-
-    $pdf->SetFont('Arial','B',15);
-    $pdf->Cell(0,5,'ANTECEDENTES FAMILIARES',0,0,'C');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'PATOLOGICOS: ',0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','',12);
-    $pdf->MultiCell(0,5,$ante['fam_pat']);
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'NO PATOLOGICOS: ',0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','',12);
-    $pdf->MultiCell(0,5,$ante['fam_no_pat']);
-    $pdf->Ln();
-    $pdf->Ln();
-    return $pdf;
-}
-
-private function fisico($pdf){
-    $pdf->AddPage('P','Letter',0);
-    $pdf->SetLeftMargin(20);
-    $pdf->SetRightMargin(20);
-    $pdf->SetFont('Arial','B',15);
+    private function fisico($pdf){
+        $pdf->AddPage();
         $fis=$this->fisico_model->dato_fisico();
-        $pdf->Cell(0,5,'EXAMEN FISICO',0,0,'C');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'ESTADO GENERAL: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['general']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'PIEL Y ANEXOS: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['piel_anexo']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'CABEZA Y CUELLO: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['cabeza_cuello']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'TORAX: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['torax']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'PULMONES: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['pulmon']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'CARDIACO: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['cardio']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'ABDOMEN: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['abdomen']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'GENITOURINARIO: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['genitour']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'EXTREMIDADES: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['extremidad']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'ESTADO DE CONCIENCIA: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['conciencia']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'OTROS(ESPECIFICAR): ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$fis['otro']);
-        $pdf->Ln();
-        $pdf->Ln();
-    return $pdf;
-}
+        $pdf->seccion('Examen físico');
+        $campos=array('Estado general'=>'general','Piel y anexos'=>'piel_anexo','Cabeza y cuello'=>'cabeza_cuello','Tórax'=>'torax','Pulmones'=>'pulmon','Cardíaco'=>'cardio',
+            'Abdomen'=>'abdomen','Genitourinario'=>'genitour','Extremidades'=>'extremidad','Estado de conciencia'=>'conciencia','Otros (especificar)'=>'otro');
+        $pares=array();foreach($campos as $etiqueta=>$clave){ $pares[$etiqueta]=$fis[$clave]; }
+        $pdf->campos($pares,2);
+        return $pdf;
+    }
 
-private function bucal($pdf){
-    $pdf->AddPage('P','Letter',0);
-    $pdf->SetLeftMargin(20);
-    $pdf->SetRightMargin(20);
-    $pdf->SetFont('Arial','B',15);
-        $pdf->Cell(0,5,'EXAMEN BUCAL',0,0,'C');
+    private function bucal($pdf){
+        $pdf->AddPage();
         $buc=$this->bucal_model->dato_bucal();
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'HIGIENE ORAL: ',0,0,'L');
-        $pdf->SetFont('Arial','',12);
-        $pdf->Cell(30,5,$buc['higuiene'],0,0,'L');
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'PROTESIS: ',0,0,'L');
-        $pdf->SetFont('Arial','',12);
-        $pdf->Cell(30,5,$buc['protesis'],0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'ESTADO DE PROTESIS: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['estado_prot']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'PATOLOGIA DE PROTESIS: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['pat_protesis']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',15);
-        $pdf->Cell(0,5,'DESCRIPCION DE SIGNOS Y SINTOMAS DENTALES',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'DENTARIOS: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['dentario']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'MUCOSA BUCAL: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['mucosa']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'GLANDULAS SALIVALES: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['glandula']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'LENGUA: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['lengua']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'OCLUSION: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['oclusion']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'LABIOS: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['labio']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'ATM: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['atm']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'OTROS: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['otro']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'OBERVACIONES: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['observacion']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'PRESENCIA DE TARTARO: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['tartaro']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'MOVILIDAD DENTARIA: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['movilidad']);
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',12);
-        $pdf->Cell(50,5,'BOLSAS PERIODONTALES: ',0,0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',12);
-        $pdf->MultiCell(0,5,$buc['periodontal']);
-        $pdf->Ln();
-        $pdf->Ln();
-    return $pdf;
-}
+        $pdf->seccion('Examen bucal');
+        $pdf->fila(array(array('Higiene oral',$buc['higuiene']),array('Prótesis',$buc['protesis'])));
+        $pdf->bloque('Estado de la prótesis',$buc['estado_prot']);
+        $pdf->bloque('Patología de la prótesis',$buc['pat_protesis']);
+        $pdf->seccion('Signos y síntomas dentales');
+        $campos=array('Dentarios'=>'dentario','Mucosa bucal'=>'mucosa','Glándulas salivales'=>'glandula','Lengua'=>'lengua','Oclusión'=>'oclusion','Labios'=>'labio','ATM'=>'atm',
+            'Otros'=>'otro','Observaciones'=>'observacion','Presencia de sarro'=>'tartaro','Movilidad dentaria'=>'movilidad','Bolsas periodontales'=>'periodontal');
+        $pares=array();foreach($campos as $etiqueta=>$clave){ $pares[$etiqueta]=$buc[$clave]; }
+        $pdf->campos($pares,3);
+        return $pdf;
+    }
 
    public function hojapsi($id){
        if (!ctype_digit((string)$id)||(int)$id<1||(int)$id>2147483647) { show_404(); }
        $psi=$this->db->where('id_psicologia',(int)$id)->where('fk_id_historial',(int)$this->session->userdata('historial')[0])->get('medic.historial_psi')->row_array();
        if (!$psi) { show_404(); }
-       $this->load->library('Pdf');
-       $pdf = new PDF();
-       $pdf->AddPage('P','Letter',0);
-       $pdf->SetLeftMargin(20);
-       $pdf->SetRightMargin(20);
-       $this->datos($pdf);
-       $pdf->Ln();
+       $pac=$this->paciente_model->infoPac();
+       $pdf=$this->nuevoPdf('HOJA DE EVALUACIÓN PSICOLÓGICA',$this->subtitulo_paciente($pac));
+       $this->datos($pdf,$pac);
        $this->familiares($pdf);
-       $pdf->AddPage('P','Letter',0);
-       $pdf->SetLeftMargin(20);
-       $pdf->SetRightMargin(20);
-       $pdf->SetFont('Arial','B',15);
-       $pdf->Cell(0,10,'HOJA PSICOLOGIA',0,0,'C');
-       $pdf->Ln();
-       $pdf->Ln();
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(50,5,'FECHA CREACION: ',0,0,'L');
-       $pdf->SetFont('Arial','',10);
-       $pdf->Cell(0,5,$psi['fecha']);
-       $pdf->Ln();
-
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,'RESUMEN CLINICO PSICOLOGICO: ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['resumen']);
-       $pdf->Ln();
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,'ASPECTOS VALORADOS: ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['valorado']);
-       $pdf->Ln();
-
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,' - Coeficiente Intelectual : ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['iq']);
-       $pdf->Ln();
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,' - Depresion : ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['depresion']);
-       $pdf->Ln();
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,' - Ansiedad : ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['ansiedad']);
-       $pdf->Ln();
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,' - Personalidad : ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['personalidad']);
-       $pdf->Ln();
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,' - Habilidades Sociales : ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['habilidad_soc']);
-       $pdf->Ln();
-
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,'CONDUCTA : ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['conducta']);
-       $pdf->Ln();
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,'DIAGNOSTICO PRELIMINAR : ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['preliminar']);
-       $pdf->Ln();
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,'RECOMENDACIONES : ',0,0,'L');
-       $pdf->Ln();
-       $pdf->SetFont('Arial','',10);
-       $pdf->MultiCell(0,5,$psi['recomendacion']);
-       $pdf->Ln();
-       $pdf->Ln();
-       $pdf->SetFont('Arial','B',10);
-       $pdf->Cell(0,5,$this->session->userdata('completo'),0,0,'C');
-       $pdf->Ln();
-       $pdf->Cell(0,5,'FIRMA Y SELLO',0,0,'C');
-       $pdf->Ln();
-       $pdf->Output('I','HojaPsi.pdf');
-
+       $pdf->AddPage();
+       $pdf->seccion('Evaluación psicológica');
+       $pdf->fila(array(array('Fecha de creación',$psi['fecha'])));
+       $pdf->bloque('Resumen clínico psicológico',$psi['resumen']);
+       $pdf->seccion('Aspectos valorados');
+       $pdf->bloque('Aspectos valorados',$psi['valorado']);
+       $pdf->bloque('Coeficiente intelectual',$psi['iq']);
+       $pdf->bloque('Depresión',$psi['depresion']);
+       $pdf->bloque('Ansiedad',$psi['ansiedad']);
+       $pdf->bloque('Personalidad',$psi['personalidad']);
+       $pdf->bloque('Habilidades sociales',$psi['habilidad_soc']);
+       $pdf->seccion('Conclusiones');
+       $pdf->bloque('Conducta',$psi['conducta']);
+       $pdf->bloque('Diagnóstico preliminar',$psi['preliminar']);
+       $pdf->bloque('Recomendaciones',$psi['recomendacion']);
+       $pdf->firmas(array(array($this->session->userdata('completo'),'Firma y sello')));
+       $pdf->Output('I','HojaPsicologia.pdf');
    }
+
    private function familiares($pdf){
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(0,5,'GRUPO FAMILIAR',0,0,'C');
-    $fam=$this->familiar_model->dato_familiar();
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',8);
-    $pdf->Cell(45,7,'NOMBRE-APELLIDO',1);
-    $pdf->Cell(20,7,'PARENTESCO',1);
-    $pdf->Cell(10,7,'EDAD',1);
-
-    $pdf->Cell(30,7,'OCUPACION',1);
-    $pdf->Cell(25,7,'TELEFONO',1);
-    $pdf->Cell(45,7,'DIRECCION',1);
-    $pdf->Ln();
-    $pdf->SetFont('Arial','',8);
-    foreach ($fam as $row) {
-        $pdf->Cell(45,7,$row['nombre'].' '.$row['apellido_paterno'].' '.$row['apellido_materno'],'LTRB',0,'L');
-        $pdf->Cell(20,7,$row['parentesco'],'TRB',0,'L');
-        $pdf->Cell(10,7,$row['edad'],'TRB',0,'L');
-
-        $pdf->Cell(30,7,$row['ocupacion'],'TRB',0,'L');
-        $pdf->Cell(25,7,$row['telefono'],'TRB',0,'L');
-        $pdf->Cell(45,7,$row['direccion'],'TRB',0,'L');
-        $pdf->Ln();
-    }
+       $fam=$this->familiar_model->dato_familiar();
+       $pdf->seccion('Grupo familiar');
+       $pdf->tabla(array(
+           array('t'=>'Nombre y apellido','w'=>45,'k'=>function($r){return $r['nombre'].' '.$r['apellido_paterno'].' '.$r['apellido_materno'];}),
+           array('t'=>'Parentesco','w'=>22,'k'=>'parentesco'),
+           array('t'=>'Edad','w'=>10,'k'=>'edad'),
+           array('t'=>'Ocupación','w'=>28,'k'=>'ocupacion'),
+           array('t'=>'Teléfono','w'=>24,'k'=>'telefono'),
+           array('t'=>'Dirección','w'=>45,'k'=>'direccion'),
+       ),$fam,array('vacio'=>'No hay familiares registrados.'));
        return $pdf;
    }
 
-   private function datos($pdf)
+   private function datos($pdf,$pac)
    {
-    $pdf->SetFont('Arial','B',15);
-    $pdf->Cell(0,10,'HISTORIA CLINICA',0,0,'C');
-    $pdf->Ln();
-    $pdf->Ln();
-    $pac=$this->paciente_model->infoPac();
-        // Se crean números para generar algunas páginas en el documento
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(10,5,'N.H.C. :  ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(50,5,$pac['codigo'],0,0,'C');
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(30,5,'TIPO PACIENTE: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(50,5,$pac['tipo'],0,0,'C');
+       $sexo=$pac['genero']=='MASCULINO'?'Masculino':($pac['genero']=='FEMENINO'?'Femenino':'');
+       $pdf->seccion('Historial');
+       $pdf->fila(array(array('N.H.C.',$pac['codigo']),array('Tipo de paciente',$pac['tipo']),array('Fecha de apertura',$pac['fecha']),array('Lugar',$pac['lugar'])));
+       $pdf->seccion('Datos personales');
+       $pdf->fila(array(array('Nombre completo (con grado)',$this->nombre_paciente($pac))));
+       $pdf->fila(array(array('Edad',$pdf->edadTexto($pac['edad'])),array('Sexo',$sexo),array('Estado civil',$pac['estado_civil']),array('Fecha de nacimiento',substr((string)$pac['fecha_nacimiento'],0,10))));
+       $pdf->fila(array(array('CI',$pac['ci']),array('Profesión',$pac['profesion']),array('Teléfono',$pac['telefono']),array('Celular',$pac['celular'])));
+       $pdf->fila(array(array('Dirección',$pac['direccion'])));
+       $resp=$this->responsable_model->datoR();
+       $pdf->seccion('Responsable');
+       $pdf->fila(array(array('Nombre completo',$resp['nombre_completo'])));
+       $pdf->fila(array(array('Teléfono',$resp['telefono']),array('Celular',$resp['celular']),array('Dirección',$resp['domicilio'],2)));
+       return $pdf;
+   }
 
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(20,5,'FECHA: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(30,5,$pac['fecha'],0,0,'L');
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(20,5,'Lugar: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(20,5,$pac['lugar'],0,0,'L');
-    $pdf->Ln();
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',15);
-    $pdf->Cell(50,5,'DATOS PERSONALES',0,0,'L');
-    $pdf->Ln();
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'(GRADO) NOMBRE Y APELLIDO DEL PACIENTE: ',0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$pac['grado'].' '.$pac['nombre'].' '.$pac['apellido_paterno'].' '.$pac['apellido_materno'],0,0,'C');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(20,5,'EDAD: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(50,5,$pac['edad'],0,0,'L');
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(20,5,'SEXO: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    if($pac['genero']=='MASCULINO') $sexo='M';
-    elseif($pac['genero']=='FEMENINO') $sexo='F';
-    else $sexo='';
-    $pdf->Cell(10,5,$sexo,0,0,'L');
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(35,5,'ESTADO CIVIL: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(50,5,$pac['estado_civil'],0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(50,5,'FECHA NACIMIENTO: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(30,5,$pac['fecha_nacimiento'],0,0,'C');
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(10,5,'CI: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(20,5,$pac['ci'],0,0,'C');
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(30,5,'PROFESION: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(50,5,$pac['profesion'],0,0,'C');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(30,5,'TELEFONO: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(30,5,$pac['telefono'],0,0,'C');
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(30,5,'CELULAR: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(30,5,$pac['celular'],0,0,'C');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(15,5,'DIRECCION: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(0,5,$pac['direccion'],0,0,'C');
-    $pdf->Ln();
-    $pdf->Ln();
-
-
-    $pdf->SetFont('Arial','B',15);
-    $resp=$this->responsable_model->datoR();
-    $pdf->Cell(0,5,'RESPONSABLE',0,0,'L');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(20,5,'NOMBRE COMPLETO: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(150,5,$resp['nombre_completo'],0,0,'C');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(30,5,'TELEFONO: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(30,5,$resp['telefono'],0,0,'C');
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(30,5,'CELULAR: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(30,5,$resp['celular'],0,0,'C');
-    $pdf->Ln();
-    $pdf->SetFont('Arial','B',12);
-    $pdf->Cell(15,5,'DIRECCION: ',0,0,'L');
-    $pdf->SetFont('Arial','',12);
-    $pdf->Cell(150,5,$resp['domicilio'],0,0,'C');
-    $pdf->Ln();
-    $pdf->Ln();
-        return $pdf;
+   /** Seguimiento de consultas desde una fecha, común a medicina, pediatría y odontología. */
+   private function seguimiento($titulo,$archivo,$consultas,$odontologia=false)
+   {
+       $fec=$this->fecha_inicio('fecini');
+       $pac=$this->paciente_model->infoPac();
+       $pdf=$this->nuevoPdf($titulo,'Consultas desde el '.$fec,false);
+       $pdf->docInfo=array(array('PACIENTE',$this->nombre_paciente($pac),3),array('N.H.C.',$pac['codigo']),array('CI',$pac['ci']));
+       $pdf->AddPage();
+       $cons=$consultas($fec);
+       if(!$cons){ $pdf->aviso('No hay consultas registradas desde esta fecha.'); }
+       foreach($cons as $row){
+           $bloques=array();
+           if($odontologia){
+               $pieza=trim($row['diente'].($row['detalle']!==''&&$row['detalle']!==null?' · '.$row['detalle']:''));
+               $bloques['Pieza dental']=$pieza;
+               $bloques['Diagnóstico']=$row['diagnostico'];
+               $bloques['Diagnóstico CIE-10']=trim($row['codigo'].' '.$row['descripcion']);
+               $bloques['Tratamiento']=$row['tratamiento'];
+               $bloques['Resumen']=$row['resumen_t'];
+           } else {
+               $bloques['Motivo']=$row['subjetivo'];
+               $bloques['Descripción']=$row['objetivo'];
+               $bloques['Diagnóstico CIE-10']=trim($row['codigo'].' '.$row['descripcion']);
+               $bloques['Tratamiento']=$row['tratamiento'];
+               $bloques['Resumen']=$row['resumen'];
+           }
+           $pdf->tarjetaConsulta(array('fecha'=>$row['fecha'],'lugar'=>(string)$row['lugar'],'medico'=>trim((string)$row['medico']),
+               'vitales'=>array('Talla (cm)'=>$row['talla'],'Peso (kg)'=>$row['peso'],'Temp. (°C)'=>$row['temperatura'],'FC'=>$row['fc'],'PA'=>$row['pa'],'FR'=>$row['fr']),
+               'bloques'=>$bloques));
+       }
+       $pdf->Output('D',$archivo);
    }
 
    public function consulta_medica(){
-    $fec=$_POST['fecini'];
-    $this->load->library('Pdf');
-    $pdf = new PDF();
-    $pdf->AddPage('P','Letter',0);
-    $pdf->SetLeftMargin(20);
-    $pdf->SetRightMargin(20);
-    $pdf->SetFont('Arial','B',15);
-    $pdf->Cell(0,10,'SEGUIMIENTO MEDICO',0,0,'C');
-    $pdf->Ln();
-    if(!isset($fec) || $fec=='')
-        $fec=date('Y-m-d');
-    $cons=$this->consultam_model->imp_med($fec);
-    foreach ($cons as $row) {
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(15,4,'FECHA: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(25,4,$row['fecha'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(15,4,'TALLA: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['talla'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(12,4,'PESO: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['peso'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(12,4,'TEMP.: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['temperatura'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(10,4,'FC: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['fc'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(10,4,'PA: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(15,4,$row['pa'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(10,4,'FR: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['fr'],'LTRB',0,'C');
-        $pdf->Ln();
-
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'MOTIVO: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Ln();
-        $pdf->MultiCell(0,4,$row['subjetivo'],'LR');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'DESCRIPCION: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->MultiCell(0,4,$row['objetivo'],'LR');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'DIAGNOSTICO: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(35,4,'Codigo CIE10: '.$row['codigo'],'LR');
-        $pdf->Cell(0,4,'Descripcion: '.poli_pdf_latin1($row['descripcion']),'LR');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'TRATAMIENTO: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->MultiCell(0,4,$row['tratamiento'],'LR');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'RESUMEN: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->MultiCell(0,4,$row['resumen'],'LRB');
-        $pdf->SetFont('Arial','B',6);
-        $pdf->Cell(80,8,'Lugar: '.$row['lugar'],'LRB',0,'L');
-        $pdf->SetFont('Arial','',6);
-        $pdf->Cell(0,8,$row['medico'],'LBR',2,'R');
-        $pdf->Ln();
-        $pdf->Ln();
-        }
-    $pdf->Output('D','ConsultaMed.pdf');
+       $this->seguimiento('SEGUIMIENTO MÉDICO','ConsultaMedicina.pdf',function($fec){return $this->consultam_model->imp_med($fec);});
    }
 
    public function consulta_Pediat(){
-    $fec=$_POST['fecini'];
-    $this->load->library('Pdf');
-    $pdf = new PDF();
-    $pdf->AddPage('P','Letter',0);
-    $pdf->SetLeftMargin(20);
-    $pdf->SetRightMargin(20);
-    $pdf->SetFont('Arial','B',15);
-    $pdf->Cell(0,10,'SEGUIMIENTO MEDICO PEDIATRIA',0,0,'C');
-    $pdf->Ln();
-    if(!isset($fec) || $fec=='')
-        $fec=date('Y-m-d');
-    $cons=$this->consultam_model->imp_ped($fec);
-    foreach ($cons as $row) {
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(15,4,'FECHA: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(25,4,$row['fecha'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(15,4,'TALLA: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['talla'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(12,4,'PESO: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['peso'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(12,4,'TEMP.: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['temperatura'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(10,4,'FC: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['fc'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(10,4,'PA: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(15,4,$row['pa'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(10,4,'FR: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['fr'],'LTRB',0,'C');
-        $pdf->Ln();
-
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'MOTIVO: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Ln();
-        $pdf->MultiCell(0,4,$row['subjetivo'],'LR');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'DESCRIPCION: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->MultiCell(0,4,$row['objetivo'],'LR');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'DIAGNOSTICO: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(35,4,'Codigo CIE10: '.$row['codigo'],'LR');
-        $pdf->Cell(0,4,'Descripcion: '.poli_pdf_latin1($row['descripcion']),'LR');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'TRATAMIENTO: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->MultiCell(0,4,$row['tratamiento'],'LR');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'RESUMEN: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->MultiCell(0,4,$row['resumen'],'LRB');
-        $pdf->SetFont('Arial','B',6);
-        $pdf->Cell(80,8,'Lugar: '.$row['lugar'],'LRB',0,'L');
-        $pdf->SetFont('Arial','',6);
-        $pdf->Cell(0,8,$row['medico'],'LBR',2,'R');
-        $pdf->Ln();
-        $pdf->Ln();
-        }
-    $pdf->Output('D','ConsultaPed.pdf');
+       $this->seguimiento('SEGUIMIENTO MÉDICO · PEDIATRÍA','ConsultaPediatria.pdf',function($fec){return $this->consultam_model->imp_ped($fec);});
    }
 
-
-private function odonto($pdf){
-    //$odonto['odonto']=$this->odontograma_model->datos_od();
-        $im=imagecreatefromjpeg($pag);
-        header('Content-type:image/png');
-        $pag=base_url().'Ondontograma/imagen';
-
-
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',15);
-        $pdf->Cell(0,10,'ODONTOGRAMA',0,0,'C');
-        $pdf->Ln();
-        $path = "http://s.wordpress.com/mshots/v1/";
-        $this->Image($path.urlencode($pag)."?w=200",60,30,90,0,'PNG');
-        $pdf->Ln();
-        return $pdf;
-}
    public function consulta_odonto(){
-    $fec=$_POST['fecini'];
-    $this->load->library('Pdf');
-    $pdf = new PDF();
-    $pdf->AddPage('P','Letter',0);
-    $pdf->SetLeftMargin(20);
-    $pdf->SetRightMargin(20);
-    $pdf->SetFont('Arial','B',15);
-    $pdf->Cell(0,10,'SEGUIMIENTO ODONTOLOGICO',0,0,'C');
-    $pdf->Ln();
-    if(!isset($fec) || $fec=='')
-        $fec=date('Y-m-d');
-    $cons=$this->consultao_model->imp_odn($fec);
-    foreach ($cons as $row) {
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(15,4,'FECHA: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(25,4,$row['fecha'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(15,4,'TALLA: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['talla'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(12,4,'PESO: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['peso'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(12,4,'TEMP.: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['temperatura'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(10,4,'FC: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['fc'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(10,4,'PA: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(15,4,$row['pa'],'LTR',0,'C');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(10,4,'FR: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['fr'],'LTRB',0,'C');
-        $pdf->Ln();
-
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(15,4,'Pieza: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(10,4,$row['diente'],'LTR');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(25,4,'Descripcion: ','LTR',0,'L');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(0,4,$row['descripcion'],'LTR');
-
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'DIAGNOSTICO: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->MultiCell(0,4,$row['diagnostico'],'LR');
-        $pdf->SetFont('Arial','',8);
-        $pdf->Cell(50,4,'Codigo CIE10: '.$row['codigo'],'LR');
-        $pdf->Cell(0,4,'Descripcion: '.poli_pdf_latin1($row['descripcion']),'LR');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'TRATAMIENTO: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->MultiCell(0,4,$row['tratamiento'],'LR');
-        $pdf->SetFont('Arial','B',8);
-        $pdf->Cell(0,4,'RESUMEN: ','LTR',0,'L');
-        $pdf->Ln();
-        $pdf->SetFont('Arial','',8);
-        $pdf->MultiCell(0,4,$row['resumen_t'],'LRB');
-        $pdf->SetFont('Arial','B',6);
-        $pdf->Cell(80,8,'Lugar: '.$row['lugar'],'LRB',0,'L');
-        $pdf->SetFont('Arial','',6);
-        $pdf->Cell(0,8,$row['medico'],'LBR',2,'R');
-        $pdf->Ln();
-        $pdf->Ln();
-}
-    $pdf->Output('D','ConsultaOdont.pdf');
+       $this->seguimiento('SEGUIMIENTO ODONTOLÓGICO','ConsultaOdontologia.pdf',function($fec){return $this->consultao_model->imp_odn($fec);},true);
    }
 
 }

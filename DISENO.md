@@ -61,3 +61,13 @@ Las secciones del historial (consultas, examen físico y bucal, antecedentes, fa
 - **Cómo funciona:** los colores fijos de las hojas de estilo se reemplazaron por variables (`--t-`, `--b-`, `--l-` para texto, fondos y bordes). `assets/css/tema-colores.css` las define para claro y oscuro y se genera con `python3 scripts/generar-tema.py`. Si agregas un color nuevo en `clinico.css`, `historial.css`, `alta.css`, `estadisticas.css`, `usuarios.css` o `identidad.css`, escribe el hex y vuelve a ejecutar el script. Los colores de marca y el modo oscuro de la paleta base se ajustan en `assets/css/identidad.css`.
 - **Superficies doradas:** usa texto oscuro fijo (`rgb(43 33 0)`); no uses variables de texto sobre dorado.
 - **Legibilidad:** los textos de menos de 12 px se aumentaron en esta renovación.
+
+## Documentos PDF
+
+Todos los PDF (historial, seguimientos, hoja de psicología y partes e informes) comparten la base `application/libraries/PdfPoli.php`:
+
+- **Membrete:** escudo de POLI Salud a la izquierda, sello de la Dirección Nacional de Salud y Bienestar Social a la derecha, franja tricolor, título y subtítulo del documento; pie con aviso de confidencialidad, fecha de impresión, quién imprime y «Página X de N».
+- **Componentes:** `seccion`, `fila`, `bloque`, `campos` (agrupa datos cortos), `tabla` (filas que se ajustan al texto, encabezado que se repite), `resumen` (totales), `firmas`.
+- **Clases:** `Pdf` (carta vertical: historial y seguimientos, con `tarjetaConsulta`), `PdfInforme`, `PdfInfEst` y `PdfPsi` (oficio horizontal, se configuran con `valores()`).
+- **Texto:** pasa por `t()`, que convierte a la codificación del PDF; los nombres con tilde y la ñ salen bien.
+- **Pruebas:** `scripts/test-pdf.py` abre los PDF generados y comprueba su contenido, acentos, páginas y orientación. Para revisarlos a ojo en macOS se puede renderizar cada página con PDFKit.
