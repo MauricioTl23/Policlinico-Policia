@@ -23,26 +23,18 @@
         </tr>
       </thead>
       <tbody>
-        <?php
-            $query=$this->db->query("SELECT h.id_historial,p.id_paciente,h.codigo,ci,nombre,apellido_paterno,apellido_materno,h.tipo
-             FROM medic.paciente p, medic.historial h, medic.consulta_signo_vital v where p.id_paciente=h.fk_id_paciente
-             and h.id_historial=v.fk_id_historial and date(v.fecha)=current_date
-             and (tipo='PARTICULAR' OR tipo='ESTUDIANTE') and h.anulado_at is null");
-            foreach ($query->result() as $row){
-            echo "<tr>
-                <td>".html_escape($row->codigo)."</td>
-                <td>".html_escape($row->ci)."</td>
-                <td>".html_escape($row->nombre)."</td>
-                <td>".html_escape($row->apellido_paterno)."</td>
-                <td>".html_escape($row->apellido_materno)."</td>
-                <td>".html_escape($row->tipo)."</td>
-                <td>
-                <a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Abrir historial</a>
-                </td>
-            </tr>";
-            };
-        ?>
-      </tbody>
+        <?php foreach ($hoy as $row): ?>
+        <tr>
+            <td><?=html_escape($row['codigo'])?></td>
+            <td><?=html_escape($row['ci'])?></td>
+            <td><?=html_escape($row['nombre'])?></td>
+            <td><?=html_escape($row['apellido_paterno'])?></td>
+            <td><?=html_escape($row['apellido_materno'])?></td>
+            <td><?=html_escape($row['tipo'])?></td>
+            <td><a class="btn btn-outline-info" href="<?=base_url('Menu/datosPaciente/'.(int)$row['id_historial'])?>">Abrir historial</a></td>
+        </tr>
+        <?php endforeach; ?>
+  </tbody>
     </table>
   </div>
 </div>
@@ -53,11 +45,11 @@
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
       Registrar paciente
     </button>
-    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModal-title" aria-hidden="true">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Registrar nuevo paciente</h5>
+            <h5 class="modal-title" id="exampleModal-title">Registrar nuevo paciente</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -179,7 +171,7 @@
   <div class="card-body">
     <h5 class="card-title">Directorio de particulares y estudiantes</h5>
     <p class="section-hint">Busca por nombre, cédula de identidad o número de historial.</p>
-    <table id="example2" class="display" style="width:100%">
+    <table id="example2" data-tabla="particulares" class="display" style="width:100%">
       <thead class="thead-dark">
         <tr>
           <th scope="col">Historial</th>
@@ -191,40 +183,18 @@
           <th scope="col">Acciones</th>
         </tr>
       </thead>
-      <tbody>
-
-        <?php
-            $rol=$this->session->userdata('rol');
-            $query=$this->db->query("SELECT h.id_historial,p.id_paciente,h.codigo,ci,nombre,apellido_paterno,apellido_materno,h.tipo
-             FROM medic.paciente p, medic.historial h where p.id_paciente=h.fk_id_paciente and (tipo='PARTICULAR' OR tipo='ESTUDIANTE') and h.anulado_at is null");
-            foreach ($query->result() as $row){
-            echo "<tr>
-                <td>".html_escape($row->codigo)."</td>
-                <td>".html_escape($row->ci)."</td>
-                <td>".html_escape($row->nombre)."</td>
-                <td>".html_escape($row->apellido_paterno)."</td>
-                <td>".html_escape($row->apellido_materno)."</td>
-                <td>".html_escape($row->tipo)."</td>
-                <td>";
-                if(!in_array($rol,array('Psicologo','Recepcion'),true))
-                echo "<a class='btn reg btn-outline-warning' data-idhistorial='".html_escape($row->id_historial)."' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
-                echo "<a class='btn reg btn-outline-info' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Abrir historial</a>
-                </td>
-            </tr>";
-            };
-        ?>
-      </tbody>
+      <tbody></tbody>
     </table>
 
 
   </div>
 </div>
 <?php if(!$recepcion): ?>
-<div class="modal fade" id="exampleconsulta" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="exampleconsulta" tabindex="-1" role="dialog" aria-labelledby="exampleconsulta-title" aria-hidden="true">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Nueva consulta · Signos vitales</h5>
+            <h5 class="modal-title" id="exampleconsulta-title">Nueva consulta · Signos vitales</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
               <span aria-hidden="true">&times;</span>
             </button>

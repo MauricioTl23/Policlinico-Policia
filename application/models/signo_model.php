@@ -30,7 +30,14 @@ class signo_model extends CI_Model {
 		return $this->db->insert('medic.consulta_signo_vital',$signo);
 	}
 
-	public function update(){
+	public function update()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('consulta_signo_vital',function() { return $this->update_datos(); });
+    }
+
+    private function update_datos()
+    {
 		$id=$this->input->post('idsigno');
         $signo= [
 			'talla'=>$this->input->post('talla'),
@@ -45,7 +52,14 @@ class signo_model extends CI_Model {
             return $this->db->update('medic.consulta_signo_vital',$signo);
 	}
 
-	public function update_sig(){
+	public function update_sig()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('consulta_signo_vital',function() { return $this->update_sig_datos(); });
+    }
+
+    private function update_sig_datos()
+    {
 		$id=$this->input->post('idsigno3');
         $signo= [
 			'talla'=>$this->input->post('talla3'),

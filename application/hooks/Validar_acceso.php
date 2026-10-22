@@ -13,8 +13,8 @@ class Validar_acceso
         $app->output->set_header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
         $app->output->set_header('Cross-Origin-Opener-Policy: same-origin');
         $app->output->set_header('Cross-Origin-Resource-Policy: same-origin');
-        // Todo el sistema se sirve desde su propio origen; no se cargan recursos externos ni se permite incrustarlo.
-        $app->output->set_header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+        // Todo se sirve desde el propio origen: sin scripts ni hojas de estilo en línea (solo atributos style) ni recursos externos, y sin marcos.
+        $app->output->set_header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
         if (parse_url((string)$app->config->item('base_url'),PHP_URL_SCHEME)==='https') {
             $app->output->set_header('Strict-Transport-Security: max-age=31536000');
         }
@@ -42,8 +42,9 @@ class Validar_acceso
         if ($row['rol']==='Recepcion') {
             $routes=array(
                 'login'=>array('principal','mantener'),
+                'ayuda'=>array('index','guia'),
                 'cuenta'=>array('index'),
-                'paciente'=>array('listasegurado','listabeneficiario','listaparticular','crearasegurado','crearbeneficiario','crearparticular','nuevoasegurado','guardarasegurado','nuevobeneficiario','guardarbeneficiario','editarpersona','actualizarasegurado','actualizarbeneficiario','updatepart','validaci','infopaciente'),
+                'paciente'=>array('listasegurado','listabeneficiario','listaparticular','crearasegurado','crearbeneficiario','crearparticular','nuevoasegurado','guardarasegurado','nuevobeneficiario','guardarbeneficiario','editarpersona','actualizarasegurado','actualizarbeneficiario','tabla','buscar','updatepart','validaci','infopaciente'),
                 'menu'=>array('datospaciente'),
                 'responsable'=>array('index','update'),
                 'familiar'=>array('index','store','update','dato_fm')

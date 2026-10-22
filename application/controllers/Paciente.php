@@ -7,6 +7,7 @@ class Paciente extends MY_Controller {
 		parent::__construct();
         $this->load->model('paciente_model');
         $this->load->model('signo_model');
+        $this->load->model('directorio_model');
 
 	}
 
@@ -15,7 +16,7 @@ class Paciente extends MY_Controller {
 		if($this->session->userdata('login')==1){
 			$this->session->unset_userdata('historial');
 			$this->load->view('templete/header');
-			$this->load->view('asegurado');
+			$this->load->view('asegurado',array('hoy'=>$this->directorio_model->hoy('asegurados')));
 			//$dato['js']="<script src=''></script>";
 			$dato['js']="<script src='".base_url()."assets/js/paciente2.js'></script>";
 			$this->load->view('templete/footer',$dato);}
@@ -28,7 +29,7 @@ class Paciente extends MY_Controller {
 		if($this->session->userdata('login')==1){
 			$this->session->unset_userdata('historial');
 			$this->load->view('templete/header');
-			$this->load->view('beneficiario');
+			$this->load->view('beneficiario',array('hoy'=>$this->directorio_model->hoy('beneficiarios')));
 			//$dato['js']="<script src=''></script>";
 			$dato['js']="<script src='".base_url()."assets/js/paciente2.js'></script>";
 			$this->load->view('templete/footer',$dato);}
@@ -42,11 +43,57 @@ class Paciente extends MY_Controller {
 		if($this->session->userdata('login')==1){
 			$this->session->unset_userdata('historial');
 			$this->load->view('templete/header');
-		$this->load->view('particular');
+		$this->load->view('particular',array('hoy'=>$this->directorio_model->hoy('particulares')));
 		$dato['js']="<script src='".base_url()."assets/js/paciente.js'></script>";
 		$this->load->view('templete/footer',$dato);}
 		else
         header('Location: '.base_url());
+    }
+
+    private function texto_post($clave,$max=100){
+        $v=$this->input->post($clave);
+        return is_string($v)?mb_substr(trim($v),0,$max,'UTF-8'):'';
+    }
+    private function cifra_post($clave,$min,$max,$defecto){
+        $v=$this->input->post($clave);
+        return (is_string($v)&&ctype_digit($v)&&strlen($v)<=9)?max($min,min($max,(int)$v)):$defecto;
+    }
+    /** Datos de las listas de pacientes en modo servidor (DataTables). */
+    public function tabla($tipo=''){
+        if (!in_array($tipo,$this->directorio_model->tipos(),true)) { show_404(); }
+        if ($this->input->method()!=='post') { show_error('Esta lista se carga desde la pantalla de pacientes.',405); }
+        $buscar=$this->input->post('search');$orden=$this->input->post('order');
+        $pedido=array('draw'=>$this->cifra_post('draw',0,2000000000,0),'start'=>$this->cifra_post('start',0,2000000,0),
+            'length'=>$this->cifra_post('length',1,directorio_model::MAX_FILAS,10),
+            'buscar'=>is_array($buscar)&&is_string($buscar['value']??null)?mb_substr(trim($buscar['value']),0,100,'UTF-8'):'',
+            'columna'=>is_array($orden)&&isset($orden[0]['column'])&&is_string($orden[0]['column'])&&ctype_digit($orden[0]['column'])?(int)$orden[0]['column']:0,
+            'direccion'=>is_array($orden)&&($orden[0]['dir']??'')==='desc'?'desc':'asc');
+        $clinico=!in_array($this->session->userdata('rol'),array('Psicologo','Recepcion'),true);
+        $e=function($v){return html_escape((string)$v);};
+        $abrir=function($row,$texto,$clase)use($e){return '<a class="btn '.$clase.'" href="'.$e(base_url('Menu/datosPaciente/'.(int)$row['id_historial'])).'">'.$texto.'</a>';};
+        $consulta=function($row)use($clinico,$e){return $clinico?'<a class="btn btn-outline-warning" data-idhistorial="'.$e($row['id_historial']).'" data-toggle="modal" data-target="#exampleconsulta">Nueva consulta</a>':'';};
+        $registrar=function($ruta,$id)use($e){return '<form method="post" action="'.$e(base_url('Paciente/'.$ruta.'/'.(int)$id)).'" data-confirmar="¿Crear el historial clínico de este paciente?">'.poli_csrf_field().'<button type="submit" class="btn btn-outline-warning">Registrar</button></form>';};
+        $filas=array(
+            'asegurados'=>function($r)use($e,$consulta,$abrir){return array($e($r['codigo']),$e($r['ci']),$e($r['grado']),$e($r['nombre']),$e($r['apellido_paterno']),$e($r['apellido_materno']),$consulta($r).$abrir($r,'Abrir historial','btn-outline-info'));},
+            'beneficiarios'=>function($r)use($e,$consulta,$abrir){return array($e($r['codigo']),$e($r['ci']),$e($r['nombre']),$e($r['apellido_paterno']),$e($r['apellido_materno']),$consulta($r).$abrir($r,'Abrir historial','btn-outline-info'));},
+            'particulares'=>function($r)use($e,$consulta,$abrir){return array($e($r['codigo']),$e($r['ci']),$e($r['nombre']),$e($r['apellido_paterno']),$e($r['apellido_materno']),$e($r['tipo']),$consulta($r).$abrir($r,'Abrir historial','btn-outline-info'));},
+            'pendientes_asegurados'=>function($r)use($e,$registrar){return array($e($r['ci']),$e($r['grado']),$e($r['nombre']),$e($r['apellido_paterno']),$e($r['apellido_materno']),$registrar('crearAsegurado',$r['id']));},
+            'pendientes_beneficiarios'=>function($r)use($e,$registrar){return array($e($r['ci']),$e($r['nombre']),$e($r['apellido_paterno']),$e($r['apellido_materno']),$registrar('crearBeneficiario',$r['id']));},
+        );
+        $respuesta=$this->directorio_model->tabla($tipo,$pedido,$filas[$tipo]);
+        $this->output->set_content_type('application/json')->set_output(json_encode($respuesta,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+    /** Búsqueda global desde la barra superior. */
+    public function buscar(){
+        if ($this->input->method()!=='post') { show_error('La búsqueda se hace desde la barra superior.',405); }
+        $q=$this->texto_post('q',100);
+        $etiquetas=array('ASEGURADO'=>'Asegurado','BENEFICIARIO'=>'Beneficiario','PARTICULAR'=>'Particular','ESTUDIANTE'=>'Estudiante');
+        $out=array();
+        foreach($this->directorio_model->buscar($q) as $r){
+            $out[]=array('url'=>base_url('Menu/datosPaciente/'.(int)$r['id_historial']),'nombre'=>trim($r['nombre'].' '.$r['apellido_paterno'].' '.$r['apellido_materno']),
+                'ci'=>trim((string)$r['ci']),'codigo'=>$r['codigo'],'tipo'=>$etiquetas[$r['tipo']]??$r['tipo']);
+        }
+        $this->output->set_content_type('application/json')->set_output(json_encode(array('resultados'=>$out),JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
     public function crearAsegurado($id){

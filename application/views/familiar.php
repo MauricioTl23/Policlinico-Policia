@@ -7,11 +7,11 @@
       </button>
 
       <!-- Modal -->
-      <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModal-title" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Agregar Familiar</h5>
+              <h5 class="modal-title" id="exampleModal-title">Agregar Familiar</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -118,11 +118,11 @@
     </div>
 </div>
 
-      <div class="modal fade" id="exampleModal2" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal fade" id="exampleModal2" tabindex="-1" role="dialog" aria-labelledby="exampleModal2-title" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Editar familiar</h5>
+              <h5 class="modal-title" id="exampleModal2-title">Editar familiar</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>

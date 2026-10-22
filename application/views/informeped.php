@@ -8,12 +8,12 @@
         <br>
         <form action="<?php echo base_url();?>Informe/informe_ped" method="post">
 <?=poli_csrf_field()?>
-            <input type="date" id='fec' name='fec' max='<?=date('Y-m-d')?>' value='<?php echo html_escape($fec);?>'>
+            <input type="date" id='fec' name='fec' aria-label='Fecha del informe' max='<?=date('Y-m-d')?>' value='<?php echo html_escape($fec);?>'>
             <button type="submit" class='btn btn-info'>Consultar informe</button>
         </form>
         <form action="<?php echo base_url();?>Informe/imp_inf_ped" method="post">
 <?=poli_csrf_field()?>
-            <input type="date" id='fec1' name='fec1' max='<?=date('Y-m-d')?>' value='<?php echo html_escape($fec);?>' hidden>
+            <input type="date" id='fec1' name='fec1' aria-label='Fecha del informe' aria-hidden='true' max='<?=date('Y-m-d')?>' value='<?php echo html_escape($fec);?>' hidden>
 
             <button type="submit" class='btn btn-info'>Imprimir informe</button>
         </form>

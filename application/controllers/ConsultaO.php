@@ -22,7 +22,11 @@ class ConsultaO extends MY_Controller {
             $permiso=false;
         if($this->session->userdata('login')==1){
             if($permiso){
+            $this->load->model('catalogo_model');
             $odn['odn']=$this->consultao_model->dato_odn();
+            $odn['pendientes']=$this->consultao_model->signos_recientes((int)$this->session->userdata('historial')[0]);
+            $odn['cie10']=$this->catalogo_model->cie10();
+            $odn['piezas']=$this->catalogo_model->piezas((int)$this->session->userdata('historial')[0]);
             $this->load->view('templete/menu');
             $this->load->view('consultaodn',$odn);
             //$dato['js']="<script src=''></script>";

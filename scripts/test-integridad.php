@@ -1,6 +1,7 @@
 <?php
 if(PHP_SAPI!=='cli'){exit(1);}require __DIR__.'/environment.php';
-$db=new PDO('pgsql:host='.getenv('DB_HOST').';port='.getenv('DB_PORT').';dbname='.getenv('DB_NAME'),getenv('DB_USER'),getenv('DB_PASSWORD'),array(PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION));$checks=array();
+require_once __DIR__.'/test-database-maintenance.php';
+$db=poli_pruebas_mantenimiento();$checks=array();
 $check=function($name,$ok)use(&$checks){$checks[]=array('name'=>$name,'passed'=>(bool)$ok);echo($ok?'OK  ':'FAIL ').$name."\n";};
 $insert=function($table,$values,$pk)use($db){$q=$db->prepare('INSERT INTO '.$table.' ('.implode(',',array_keys($values)).') VALUES ('.implode(',',array_fill(0,count($values),'?')).') RETURNING '.$pk);$q->execute(array_values($values));return(int)$q->fetchColumn();};
 $reject=function($name,$statement,$values,$state='23503')use($db,$check){$db->exec('SAVEPOINT rechazado');try{$db->prepare($statement)->execute($values);$check($name,false);}catch(PDOException $e){$check($name,($e->getCode()===$state||($state==='23503'&&$e->getCode()==='23001')));}$db->exec('ROLLBACK TO SAVEPOINT rechazado');$db->exec('RELEASE SAVEPOINT rechazado');};

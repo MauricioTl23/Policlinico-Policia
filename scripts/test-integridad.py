@@ -52,11 +52,11 @@ try:
  _,h3=patient();_,h4=patient();check('Código avanza al aumentar su cantidad de dígitos sin repetir',sql(cfg,'SELECT codigo FROM medic.historial WHERE id_historial='+str(h3))=='Q'+str(boundary+1) and sql(cfg,'SELECT codigo FROM medic.historial WHERE id_historial='+str(h4))=='Q'+str(boundary+2))
  # Inject one failure in dental initialization for this exact synthetic CI only.
  failure_ci=m['new_test_ci'](cfg)
- sql(cfg,"CREATE FUNCTION medic.test_fallo_historial() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.diente='17' AND EXISTS(SELECT 1 FROM medic.historial h JOIN medic.paciente p ON p.id_paciente=h.paciente_id WHERE h.id_historial=NEW.fk_id_historial AND p.ci='"+failure_ci+"') THEN RAISE EXCEPTION 'Fallo de prueba' USING ERRCODE='23514'; END IF; RETURN NEW; END; $$;CREATE TRIGGER test_fallo_historial BEFORE INSERT ON medic.odontograma FOR EACH ROW EXECUTE FUNCTION medic.test_fallo_historial();")
+ m['maintenance_sql'](cfg,"CREATE FUNCTION medic.test_fallo_historial() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.diente='17' AND EXISTS(SELECT 1 FROM medic.historial h JOIN medic.paciente p ON p.id_paciente=h.paciente_id WHERE h.id_historial=NEW.fk_id_historial AND p.ci='"+failure_ci+"') THEN RAISE EXCEPTION 'Fallo de prueba' USING ERRCODE='23514'; END IF; RETURN NEW; END; $$;CREATE TRIGGER test_fallo_historial BEFORE INSERT ON medic.odontograma FOR EACH ROW EXECUTE FUNCTION medic.test_fallo_historial();")
  try:
   code,body,_=req(admin,'Paciente/crearParticular',dict(form,ci=failure_ci));check('Fallo intermedio no expone errores SQL',good(code,body) and 'No se pudo registrar'.encode() in body)
   check('Fallo intermedio revierte paciente e historial',sql(cfg,"SELECT count(*) FROM medic.paciente WHERE ci='"+failure_ci+"'")=='0')
- finally:sql(cfg,'DROP TRIGGER IF EXISTS test_fallo_historial ON medic.odontograma;DROP FUNCTION IF EXISTS medic.test_fallo_historial();')
+ finally:m['maintenance_sql'](cfg,'DROP TRIGGER IF EXISTS test_fallo_historial ON medic.odontograma;DROP FUNCTION IF EXISTS medic.test_fallo_historial();')
 finally:
  cleanup='BEGIN;'
  for h in histories:

@@ -17,7 +17,14 @@ class odontograma_model extends CI_Model {
         return $resultado->result_array();
     }
 
-    public function update_odonto(){
+    public function update_odonto()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('odontograma',function() { return $this->update_odonto_datos(); });
+    }
+
+    private function update_odonto_datos()
+    {
         $odonto=[
             'superior' =>strtoupper($this->input->post('centro')),
             'arriba' =>strtoupper($this->input->post('arriba')),

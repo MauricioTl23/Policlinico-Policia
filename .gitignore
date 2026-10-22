@@ -43,3 +43,7 @@ __pycache__/
 *.pbackup
 *.pbackup.json
 *.key
+
+# Paquetes de distribución generados
+/dist/
+/entregas/

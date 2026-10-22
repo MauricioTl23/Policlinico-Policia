@@ -14,7 +14,14 @@ class bucal_model extends CI_Model {
         return $bucal->result_array()[0];
     }
 
-    public function update_buc(){
+    public function update_buc()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('bucal',function() { return $this->update_buc_datos(); });
+    }
+
+    private function update_buc_datos()
+    {
         $buc=[
             'higuiene' =>strtoupper($this->input->post('higiene')),
             'protesis' =>strtoupper($this->input->post('protesis')),

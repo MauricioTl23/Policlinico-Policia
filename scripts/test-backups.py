@@ -146,4 +146,61 @@ class BackupTests(unittest.TestCase):
   self.assertNotEqual(b.canonical_constraints([base]),b.canonical_constraints([dict(base,convalidated=False)]))
  def test_other_constraint_not_normalized(self):
   c={'schema':'medic','tabla':'historial','conname':'other','definition':'CHECK (peso > 0)'};self.assertEqual(b.canonical_constraints([c]),[c])
+ def access_constraint(self,restored=False):
+  values=['correcto','fallido','bloqueado','salida','desbloqueado']
+  array=("ARRAY["+", ".join("('"+v+"'::character varying)::text" for v in values)+"]") if restored else ("(ARRAY["+", ".join("'"+v+"'::character varying" for v in values)+"])::text[]")
+  return {'schema':'public','tabla':'accesos','conname':'accesos_resultado_check','contype':'c','convalidated':True,'definition':'CHECK (((resultado)::text = ANY ('+array+')))'}
+ def test_access_constraint_restore_casts_match(self):
+  source=self.access_constraint();restored=self.access_constraint(True)
+  self.assertEqual(b.canonical_constraints([source]),b.canonical_constraints([restored]))
+  self.assertIn('(ARRAY[',source['definition'])  # La normalización no modifica la entrada.
+ def test_access_constraint_changed_values_rejected(self):
+  source=self.access_constraint();restored=self.access_constraint(True)
+  for definition in [restored['definition'].replace('desbloqueado','ignorado'),restored['definition'].replace(", ('desbloqueado'::character varying)::text",''),restored['definition'].replace("]",", ('extra'::character varying)::text]"),restored['definition'].replace("('correcto'::character varying)::text, ('fallido'::character varying)::text","('fallido'::character varying)::text, ('correcto'::character varying)::text")]:
+   with self.subTest(definition=definition):self.assertNotEqual(b.canonical_constraints([source]),b.canonical_constraints([dict(restored,definition=definition)]))
+ def test_access_constraint_other_metadata_preserved(self):
+  source=self.access_constraint();restored=self.access_constraint(True)
+  for key,value in [('convalidated',False),('contype','f'),('schema','medic'),('tabla','other'),('conname','other')]:
+   with self.subTest(key=key):self.assertNotEqual(b.canonical_constraints([source]),b.canonical_constraints([dict(restored,**{key:value})]))
+ def test_access_normalization_is_not_global(self):
+  source=dict(self.access_constraint(),conname='otro_check');restored=dict(self.access_constraint(True),conname='otro_check')
+  self.assertNotEqual(b.canonical_constraints([source]),b.canonical_constraints([restored]))
+ def verification_fixture(self,changed=None):
+  source={'database_owner':'pconsultorio_owner','tables':{'public.accesos':{'count':3,'digest':'original'}},'constraints':[self.access_constraint()]}
+  restored={'tables':{'public.accesos':{'count':3,'digest':'original'}},'constraints':[self.access_constraint(True)]}
+  if changed=='data':restored['tables']['public.accesos']['digest']='different'
+  if changed=='constraint':restored['constraints'][0]['definition']=restored['constraints'][0]['definition'].replace('desbloqueado','ignorado')
+  dump=self.root/'fixture.dump';dump.write_bytes(b'fixture')
+  manifest=dict(source,format=1,dump_sha256=b.sha(dump));archive=self.root/'archive.tar'
+  with tarfile.open(archive,'w') as tar:
+   tar.add(dump,arcname='database.dump');data=json.dumps(manifest).encode();info=tarfile.TarInfo('manifest.json');info.size=len(data);tar.addfile(info,io.BytesIO(data))
+  config=dict(self.c,pg_bin=str(self.root/'fake-pg'),verify_admin_user='verificador',verify_admin_host='127.0.0.1');cfg={'DB_USER':'app','DB_HOST':'127.0.0.1','DB_PORT':'12345','DB_NAME':'base_activa'}
+  commands=[]
+  def fake_call(args,env=None,**kw):
+   commands.append([str(x) for x in args])
+   return json.dumps(restored).encode() if str(args[-1])=='fingerprint' else b''
+  def fake_crypto(c,mode,src,dst):self.assertEqual(mode,'decrypt');Path(dst).write_bytes(Path(src).read_bytes())
+  return config,cfg,archive,commands,fake_call,fake_crypto
+ def test_verify_accepts_equivalent_access_constraint(self):
+  c,cfg,archive,commands,call,crypto=self.verification_fixture()
+  with patch.object(b,'call',side_effect=call),patch.object(b,'crypto',side_effect=crypto):result=b.verify(c,cfg,archive)
+  self.assertTrue(result['contents_matched']);self.assertEqual(result['rows'],3)
+  self.assertTrue(any('DROP DATABASE "pconsultorio_restaura_' in x[-1] for x in commands));self.assertFalse(list(self.work.iterdir()))
+ def test_verify_restores_with_maintenance_connection_and_separate_owner(self):
+  c,cfg,archive,commands,call,crypto=self.verification_fixture()
+  with patch.object(b,'call',side_effect=call),patch.object(b,'crypto',side_effect=crypto):b.verify(c,cfg,archive)
+  restore=next(x for x in commands if x[0].endswith('pg_restore') and '--single-transaction' in x)
+  self.assertIn('--role=pconsultorio_owner',restore)
+  self.assertEqual(restore[restore.index('-U')+1],'verificador')
+  self.assertTrue(any('OWNER "pconsultorio_owner"' in x[-1] for x in commands))
+ def test_verify_still_rejects_changed_data(self):
+  self.rejected_verification('data')
+ def test_verify_still_rejects_changed_constraint(self):
+  self.rejected_verification('constraint')
+ def rejected_verification(self,change):
+  c,cfg,archive,commands,call,crypto=self.verification_fixture(change)
+  b.private_json(b.STATE,{'local':{'filename':'last-good'}})
+  with patch.object(b,'call',side_effect=call),patch.object(b,'crypto',side_effect=crypto),self.assertRaises(b.BackupError):b.verify(c,cfg,archive)
+  self.assertEqual(b.read_json(b.STATE)['local']['filename'],'last-good')
+  self.assertTrue(any('DROP DATABASE "pconsultorio_restaura_' in x[-1] for x in commands));self.assertFalse(list(self.work.iterdir()))
 if __name__=='__main__':unittest.main(verbosity=2)

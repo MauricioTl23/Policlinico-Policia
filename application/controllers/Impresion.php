@@ -109,6 +109,18 @@ class Impresion extends MY_Controller {
         return $pdf;
     }
 
+    /** Solo el odontograma, con el membrete y los datos del paciente. */
+    public function odontograma(){
+        if ($this->input->method()!=='post') { show_error('Usa el botón del odontograma para descargar el PDF.',405); }
+        $pac=$this->paciente_model->infoPac();
+        $pdf=$this->nuevoPdf('ODONTOGRAMA',$this->subtitulo_paciente($pac),false);
+        $this->load->model('odontograma_model');
+        $pdf->AddPage();
+        $pdf->seccion('Odontograma');
+        $pdf->odontograma($this->odontograma_model->datos_od());
+        $pdf->Output('D','Odontograma.pdf');
+    }
+
     private function odonto($pdf){
         $pdf->AddPage();
         $pdf->seccion('Odontograma');

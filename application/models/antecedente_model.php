@@ -10,7 +10,14 @@ class antecedente_model extends CI_Model {
         return $resultado->result_array()[0];
     }
 
-    public function update_ant(){
+    public function update_ant()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('antecedente',function() { return $this->update_ant_datos(); });
+    }
+
+    private function update_ant_datos()
+    {
         $ant=[
         'alergia' =>$this->input->post('alergia'),
         'asma'  =>$this->input->post('asma'),

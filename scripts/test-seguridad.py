@@ -57,6 +57,7 @@ try:
  sql(cfg,'UPDATE medic.consulta_m SET subjetivo='+quoted+',resumen='+quoted+' WHERE id_con_m='+medical)
  # Use clinical update to preserve dose notation and apostrophes while rendering them safely.
  aid=sql(cfg,'SELECT id_antecedente FROM medic.antecedente WHERE fk_id_historial='+str(h1))
+ request(admin,base,'Antecedente')  # Abrir los datos modificados por la preparación SQL antes de editarlos.
  code,body,_=request(admin,base,'Antecedente/update',{'idant':aid,'otro':marker,'alergia':'Dosis < 5 mg; O\'Connor'})
  check('Texto clínico y apóstrofes se guardan sin perder contenido',code==200 and sql(cfg,'SELECT otro FROM medic.antecedente WHERE fk_id_historial='+str(h1))==marker)
  for path in ['Antecedente','Responsable']:

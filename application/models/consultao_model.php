@@ -17,7 +17,14 @@ class consultao_model extends CI_Model {
         return $res->result_array();
     }
 
-    public function update_odn(){
+    public function update_odn()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('consulta_o',function() { return $this->update_odn_datos(); });
+    }
+
+    private function update_odn_datos()
+    {
         $odn=[
             'diagnostico' =>$this->input->post('diag2'),
             'tratamiento'=>$this->input->post('trata2'),
@@ -70,5 +77,12 @@ class consultao_model extends CI_Model {
         //$row=$query->row();
         $res=$this->db->query($query,array($fec,$idh));
         return $res->result_array();
+    }
+
+    /** Signos vitales de los últimos 30 días del historial abierto. */
+    public function signos_recientes($idh){
+        return $this->db->query("SELECT id_signo,sv.fecha,talla,peso,temperatura,fc,fr,pa
+        FROM medic.consulta_signo_vital sv
+        where date(sv.fecha) >= now() - '30 days'::interval and sv.fk_id_historial=? order by sv.fecha desc",array((int)$idh))->result();
     }
 }

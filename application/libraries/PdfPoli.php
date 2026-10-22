@@ -10,6 +10,7 @@ class PdfPoli extends FPDF
     public $docTitulo = '';
     public $docSubtitulo = '';
     public $docInfo = array();   // pares array('ETIQUETA','valor') bajo el título
+    public $documentoClinico = true;
     public $usuario = '';        // quién imprime
 
     protected $verde = array(31,107,58);
@@ -110,7 +111,7 @@ class PdfPoli extends FPDF
         $this->Ln(1.5);
         $this->color($this->gris);
         $this->SetFont('Arial', '', 7);
-        $this->Cell($w * 0.5, 4, $this->t('Documento confidencial · contiene información clínica protegida'), 0, 0, 'L');
+        $this->Cell($w * 0.5, 4, $this->t($this->documentoClinico ? 'Documento confidencial · contiene información clínica protegida' : 'Guía de uso - POLI Salud'), 0, 0, 'L');
         $this->Cell($w * 0.5, 4, $this->t('Página '.$this->PageNo().' de {nb}'), 0, 1, 'R');
         $this->SetFont('Arial', '', 6.5);
         $quien = $this->usuario !== '' ? ' por '.$this->usuario : '';
@@ -303,6 +304,35 @@ class PdfPoli extends FPDF
             array('t' => 'Código', 'w' => 16, 'k' => 'codigo'),
             array('t' => 'Caras marcadas', 'w' => 70, 'k' => 'caras'),
         ), $filas, array('vacio' => 'Sin hallazgos: todas las piezas están registradas como sanas.'));
+    }
+
+    /** Subtítulo dentro de una sección. */
+    function subtitulo($texto)
+    {
+        $this->espacio(22);
+        $this->Ln(1);
+        $this->color($this->verdeOscuro); $this->SetFont('Arial', 'B', 10.5);
+        $this->Cell(0, 6, $this->t($texto), 0, 1, 'L');
+        $this->color($this->texto);
+    }
+
+    /** Lista numerada de pasos. */
+    function pasos($pasos)
+    {
+        $this->SetFont('Arial', '', 9.5);
+        foreach (array_values($pasos) as $i => $paso) {
+            $this->SetFont('Arial', '', 9.5);
+            $this->espacio(max(7, $this->nbLineas($this->areaUtil() - 9, $this->t($paso)) * 4.8 + 1.2));
+            $y = $this->GetY();
+            $this->color($this->verde, 'fill'); $this->color(array(255,255,255));
+            $this->SetFont('Arial', 'B', 8);
+            $this->SetXY($this->lMargin + 1, $y + 0.4); $this->Cell(5, 5, (string)($i + 1), 0, 0, 'C', true);
+            $this->color($this->texto); $this->SetFont('Arial', '', 9.5);
+            $this->SetXY($this->lMargin + 9, $y);
+            $this->MultiCell($this->areaUtil() - 9, 4.8, $this->t($paso), 0, 'L');
+            $this->Ln(1.2);
+        }
+        $this->Ln(1);
     }
 
     /** Aviso de lista vacía. */

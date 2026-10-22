@@ -8,7 +8,7 @@
         <br>
         <form action="<?php echo base_url();?>Informe/imp_med_est" method="post">
 <?=poli_csrf_field()?>
-            <input type="date" id='fec' name='fec' max='<?=date('Y-m-d')?>' value='<?php echo date('Y-m-d');?>'>
+            <input type="date" id='fec' name='fec' aria-label='Fecha del informe' max='<?=date('Y-m-d')?>' value='<?php echo date('Y-m-d');?>'>
             <select name="esbapol" id="esbapol">
                 <option value="">Seleccione</option>
                 <option value="ESBAPOL HUANUNI">ESBAPOL HUANUNI</option>

@@ -1,9 +1,9 @@
 <div class="card record-card">
     <div class="card-body">
         <div class="record-intro"><h2 class="record-heading">Odontograma</h2><p class="record-hint">Toca una pieza dental para actualizar su estado y colorear sus caras.</p></div>
-        <button class="btn btn-light" id='impodonto' name='impodonto' type="button"><i class="fas fa-print" aria-hidden="true"></i> Imprimir odontograma</button>
+        <form method="post" action="<?=base_url('Impresion/odontograma')?>" style="display:inline"><?=poli_csrf_field()?><button class="btn btn-light" type="submit"><i class="fas fa-file-pdf" aria-hidden="true"></i> Descargar odontograma en PDF</button></form>
     <div class="odonto-legend" aria-label="Cómo leer el odontograma"><span><i class="far fa-hand-pointer" aria-hidden="true"></i> Toca una pieza para editarla</span><span>Arriba: maxilar superior</span><span>Abajo: mandíbula</span></div>
-    <div class="odonto-scroll"><table class="table table-sm odonto-board">
+    <div class="odonto-scroll"><table class="table table-sm odonto-board" role="presentation">
             <input type="hidden" name="base" id="base" value='<?=base_url()?>' enabled>
         <tbody >
             <tr>
@@ -31,7 +31,7 @@
                         <?php
                          $this->load->model('odontograma_model');
                          $d18=$this->odontograma_model->pieza('18');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d18['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d18['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 18, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d18['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d18['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d18['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d18['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d18['izquierda']);?>'></div>
@@ -44,7 +44,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d17=$this->odontograma_model->pieza('17');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d17['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d17['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 17, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d17['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d17['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d17['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d17['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d17['izquierda']);?>'></div>
@@ -57,7 +57,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d16=$this->odontograma_model->pieza('16');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d16['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d16['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 16, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d16['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d16['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d16['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d16['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d16['izquierda']);?>'></div>
@@ -70,7 +70,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d15=$this->odontograma_model->pieza('15');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d15['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d15['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 15, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d15['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d15['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d15['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d15['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d15['izquierda']);?>'></div>
@@ -83,7 +83,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d14=$this->odontograma_model->pieza('14');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d14['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d14['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 14, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d14['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d14['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d14['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d14['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d14['izquierda']);?>'></div>
@@ -96,7 +96,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d13=$this->odontograma_model->pieza('13');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d13['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d13['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 13, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d13['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d13['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d13['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d13['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d13['izquierda']);?>'></div>
@@ -109,7 +109,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d12=$this->odontograma_model->pieza('12');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d12['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d12['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 12, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d12['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d12['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d12['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d12['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d12['izquierda']);?>'></div>
@@ -122,7 +122,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d11=$this->odontograma_model->pieza('11');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d11['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d11['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 11, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d11['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d11['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d11['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d11['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d11['izquierda']);?>'></div>
@@ -136,7 +136,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d21=$this->odontograma_model->pieza('21');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d21['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d21['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 21, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d21['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d21['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d21['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d21['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d21['izquierda']);?>'></div>
@@ -149,7 +149,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d22=$this->odontograma_model->pieza('22');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d22['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d22['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 22, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d22['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d22['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d22['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d22['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d22['izquierda']);?>'></div>
@@ -162,7 +162,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d23=$this->odontograma_model->pieza('23');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d23['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d23['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 23, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d23['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d23['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d23['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d23['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d23['izquierda']);?>'></div>
@@ -175,7 +175,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d24=$this->odontograma_model->pieza('24');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d24['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d24['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 24, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d24['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d24['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d24['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d24['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d24['izquierda']);?>'></div>
@@ -188,7 +188,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d25=$this->odontograma_model->pieza('25');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d25['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d25['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 25, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d25['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d25['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d25['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d25['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d25['izquierda']);?>'></div>
@@ -201,7 +201,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d26=$this->odontograma_model->pieza('26');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d26['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d26['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 26, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d26['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d26['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d26['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d26['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d26['izquierda']);?>'></div>
@@ -214,7 +214,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d27=$this->odontograma_model->pieza('27');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d27['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d27['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 27, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d27['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d27['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d27['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d27['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d27['izquierda']);?>'></div>
@@ -227,7 +227,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d28=$this->odontograma_model->pieza('28');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d28['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d28['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 28, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d28['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d28['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d28['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d28['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d28['izquierda']);?>'></div>
@@ -261,7 +261,7 @@
                         <?php
                          $this->load->model('odontograma_model');
                          $d48=$this->odontograma_model->pieza('48');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d48['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d48['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 48, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d48['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d48['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d48['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d48['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d48['izquierda']);?>'></div>
@@ -274,7 +274,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d47=$this->odontograma_model->pieza('47');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d47['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d47['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 47, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d47['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d47['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d47['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d47['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d47['izquierda']);?>'></div>
@@ -287,7 +287,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d46=$this->odontograma_model->pieza('46');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d46['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d46['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 46, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d46['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d46['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d46['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d46['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d46['izquierda']);?>'></div>
@@ -300,7 +300,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d45=$this->odontograma_model->pieza('45');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d45['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d45['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 45, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d45['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d45['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d45['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d45['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d45['izquierda']);?>'></div>
@@ -313,7 +313,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d44=$this->odontograma_model->pieza('44');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d44['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d44['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 44, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d44['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d44['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d44['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d44['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d44['izquierda']);?>'></div>
@@ -326,7 +326,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d43=$this->odontograma_model->pieza('43');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d43['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d43['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 43, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d43['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d43['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d43['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d43['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d43['izquierda']);?>'></div>
@@ -339,7 +339,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d42=$this->odontograma_model->pieza('42');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d42['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d42['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 42, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d42['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d42['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d42['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d42['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d42['izquierda']);?>'></div>
@@ -352,7 +352,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d41=$this->odontograma_model->pieza('41');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d41['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d41['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 41, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d41['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d41['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d41['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d41['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d41['izquierda']);?>'></div>
@@ -366,7 +366,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d31=$this->odontograma_model->pieza('31');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d31['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d31['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 31, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d31['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d31['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d31['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d31['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d31['izquierda']);?>'></div>
@@ -379,7 +379,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d32=$this->odontograma_model->pieza('32');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d32['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d32['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 32, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d32['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d32['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d32['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d32['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d32['izquierda']);?>'></div>
@@ -392,7 +392,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d33=$this->odontograma_model->pieza('33');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d33['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d33['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 33, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d33['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d33['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d33['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d33['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d33['izquierda']);?>'></div>
@@ -405,7 +405,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d34=$this->odontograma_model->pieza('34');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d34['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d34['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 34, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d34['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d34['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d34['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d34['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d34['izquierda']);?>'></div>
@@ -418,7 +418,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d35=$this->odontograma_model->pieza('35');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d35['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d35['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 35, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d35['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d35['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d35['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d35['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d35['izquierda']);?>'></div>
@@ -431,7 +431,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d36=$this->odontograma_model->pieza('36');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d36['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d36['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 36, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d36['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d36['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d36['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d36['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d36['izquierda']);?>'></div>
@@ -444,7 +444,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d37=$this->odontograma_model->pieza('37');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d37['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d37['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 37, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d37['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d37['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d37['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d37['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d37['izquierda']);?>'></div>
@@ -457,7 +457,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d38=$this->odontograma_model->pieza('38');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d38['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d38['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 38, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d38['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d38['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d38['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d38['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d38['izquierda']);?>'></div>
@@ -532,7 +532,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d55=$this->odontograma_model->pieza('55');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d55['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d55['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 55, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d55['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d55['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d55['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d55['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d55['izquierda']);?>'></div>
@@ -545,7 +545,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d54=$this->odontograma_model->pieza('54');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d54['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d54['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 54, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d54['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d54['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d54['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d54['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d54['izquierda']);?>'></div>
@@ -558,7 +558,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d53=$this->odontograma_model->pieza('53');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d53['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d53['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 53, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d53['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d53['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d53['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d53['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d53['izquierda']);?>'></div>
@@ -571,7 +571,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d52=$this->odontograma_model->pieza('52');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d52['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d52['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 52, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d52['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d52['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d52['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d52['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d52['izquierda']);?>'></div>
@@ -584,7 +584,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d51=$this->odontograma_model->pieza('51');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d51['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d51['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 51, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d51['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d51['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d51['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d51['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d51['izquierda']);?>'></div>
@@ -598,7 +598,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d61=$this->odontograma_model->pieza('61');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d61['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d61['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 61, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d61['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d61['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d61['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d61['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d61['izquierda']);?>'></div>
@@ -611,7 +611,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d62=$this->odontograma_model->pieza('62');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d62['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d62['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 62, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d62['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d62['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d62['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d62['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d62['izquierda']);?>'></div>
@@ -624,7 +624,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d63=$this->odontograma_model->pieza('63');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d63['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d63['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 63, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d63['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d63['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d63['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d63['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d63['izquierda']);?>'></div>
@@ -637,7 +637,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d64=$this->odontograma_model->pieza('64');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d64['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d64['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 64, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d64['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d64['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d64['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d64['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d64['izquierda']);?>'></div>
@@ -650,7 +650,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d65=$this->odontograma_model->pieza('65');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d65['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d65['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 65, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d65['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d65['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d65['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d65['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d65['izquierda']);?>'></div>
@@ -690,7 +690,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d85=$this->odontograma_model->pieza('85');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d85['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d85['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 85, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d85['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d85['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d85['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d85['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d85['izquierda']);?>'></div>
@@ -703,7 +703,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d84=$this->odontograma_model->pieza('84');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d84['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d84['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 84, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d84['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d84['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d84['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d84['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d84['izquierda']);?>'></div>
@@ -716,7 +716,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d83=$this->odontograma_model->pieza('83');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d83['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d83['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 83, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d83['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d83['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d83['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d83['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d83['izquierda']);?>'></div>
@@ -729,7 +729,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d82=$this->odontograma_model->pieza('82');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d82['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d82['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 82, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d82['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d82['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d82['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d82['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d82['izquierda']);?>'></div>
@@ -742,7 +742,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d81=$this->odontograma_model->pieza('81');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d81['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d81['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 81, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d81['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d81['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d81['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d81['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d81['izquierda']);?>'></div>
@@ -756,7 +756,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d71=$this->odontograma_model->pieza('71');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d71['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d71['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 71, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d71['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d71['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d71['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d71['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d71['izquierda']);?>'></div>
@@ -769,7 +769,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d72=$this->odontograma_model->pieza('72');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d72['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d72['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 72, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d72['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d72['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d72['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d72['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d72['izquierda']);?>'></div>
@@ -782,7 +782,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d73=$this->odontograma_model->pieza('73');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d73['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d73['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 73, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d73['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d73['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d73['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d73['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d73['izquierda']);?>'></div>
@@ -795,7 +795,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d74=$this->odontograma_model->pieza('74');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d74['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d74['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 74, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d74['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d74['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d74['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d74['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d74['izquierda']);?>'></div>
@@ -808,7 +808,7 @@
                     <?php
                          $this->load->model('odontograma_model');
                          $d75=$this->odontograma_model->pieza('75');?>
-                        <div class="otodo" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d75['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d75['id_odonto']);?>'></div>
+                        <div class="otodo" role="button" tabindex="0" aria-label="Pieza 75, editar estado" style='background-image:url("<?=base_url()?>assets/img/<?php echo html_escape($d75['estado']);?>")' data-toggle="modal" data-target="#exampleModal" data-idodonto='<?php echo html_escape($d75['id_odonto']);?>'></div>
                         <div class="ladosup"  style='border-top: 15px solid <?php echo html_escape($d75['arriba']);?>'></div>
                         <div class="ladoder" style='border-right: 13px solid <?php echo html_escape($d75['derecha']);?>'></div>
                         <div class="ladoiz" style='border-left: 15px solid <?php echo html_escape($d75['izquierda']);?>'></div>
@@ -844,11 +844,11 @@
 
 </div>
 </div>
-<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModal-title" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLongTitle">Actualizar Estado Pieza Dental</h5>
+                <h5 class="modal-title" id="exampleModal-title">Actualizar Estado Pieza Dental</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -887,7 +887,7 @@
                         <option value="PROTESIS NECESARIA">PROTESIS NECESARIA</option>
                     </select>
                 </div>
-                    <table style='border: solid 1px;width: 100%;'>
+                    <table style='border: solid 1px;width: 100%;' role="presentation">
                         <tr>
                             <td class="borde" rowspan="3">
                                 <div class="pieza">

@@ -13,6 +13,7 @@
   if (toggle) toggle.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
   if (scrim) scrim.addEventListener('click', () => setNav(false));
   if(close)close.addEventListener('click',()=>{setNav(false);toggle.focus();});
+  document.addEventListener('submit',event=>{const form=event.target.closest&&event.target.closest('form[data-confirmar]');if(form&&!window.confirm(form.dataset.confirmar))event.preventDefault();});
   document.querySelectorAll('[data-dismiss-feedback]').forEach(button=>button.addEventListener('click',()=>button.closest('.feedback-message').remove()));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) { setNav(false); toggle.focus(); } });
   if (sidebar) sidebar.addEventListener('keydown', e => {
@@ -66,17 +67,35 @@
   });
   if (!window.jQuery || !jQuery.fn.DataTable) return;
   const language = {sProcessing:'Cargando…',sLengthMenu:'Mostrar _MENU_',sZeroRecords:'No encontramos coincidencias. Prueba con otro nombre o CI.',sEmptyTable:'No hay registros para mostrar.',sInfo:'_START_–_END_ de _TOTAL_ registros',sInfoEmpty:'Sin registros',sInfoFiltered:'(de _MAX_ en total)',sSearch:'Buscar:',sSearchPlaceholder:'Nombre, CI o historial…',sLoadingRecords:'Cargando registros…',oPaginate:{sFirst:'Primera',sLast:'Última',sNext:'Siguiente',sPrevious:'Anterior'},oAria:{sSortAscending:': ordenar de menor a mayor',sSortDescending:': ordenar de mayor a menor'}};
+  const baseUrl=(document.querySelector('meta[name="poli-base-url"]')||{}).content||'/';
+  const iniciar=(table,id)=>{
+    if (!table || jQuery.fn.DataTable.isDataTable(table)) return;
+    const servidor=table.dataset.tabla;
+    const opciones={language:id==='tabla-usuarios'?{...language,sSearchPlaceholder:'Nombre, CI, correo o rol…'}:language,pageLength:10,lengthMenu:[10,25,50],autoWidth:false,order:[],dom:'<"table-toolbar"lf>r<"table-data-scroll"t><"table-bottom"ip>'};
+    if (servidor) {
+      // Listas grandes: el servidor busca, ordena y pagina; el navegador solo recibe la página visible.
+      Object.assign(opciones,{serverSide:true,processing:true,searchDelay:350,deferRender:true,
+        ajax:{url:baseUrl+'Paciente/tabla/'+encodeURIComponent(servidor),type:'POST'},
+        columnDefs:[{orderable:false,targets:-1}]});
+    }
+    const dt=jQuery(table).DataTable(opciones);
+    const scroller=table.closest('.table-data-scroll');
+    if(scroller){scroller.tabIndex=0;scroller.setAttribute('role','region');scroller.setAttribute('aria-label',(id==='tabla-usuarios'?'Tabla de usuarios':'Tabla de pacientes')+'; desplázate horizontalmente para ver todas las columnas');}
+    const search=document.querySelector('#'+id+'_filter input');
+    if (search) { search.setAttribute('aria-label','Buscar en '+(table.closest('.card')?.querySelector('.card-title')?.textContent.trim() || 'la tabla')); }
+    jQuery(table).closest('.card').find('[data-clear-search]').on('click',()=>dt.search('').draw());
+  };
   jQuery(() => {
     ['example','example2','example3','example4','tabla-usuarios'].forEach(id => {
       const table=document.getElementById(id);
-      if (!table || jQuery.fn.DataTable.isDataTable(table)) return;
-      const dt=jQuery(table).DataTable({language:id==='tabla-usuarios'?{...language,sSearchPlaceholder:'Nombre, CI, correo o rol…'}:language,pageLength:10,lengthMenu:[10,25,50],autoWidth:false,order:[],dom:'<"table-toolbar"lf>r<"table-data-scroll"t><"table-bottom"ip>'});
-      const scroller=table.closest('.table-data-scroll');
-      if(scroller){scroller.tabIndex=0;scroller.setAttribute('role','region');scroller.setAttribute('aria-label',(id==='tabla-usuarios'?'Tabla de usuarios':'Tabla de pacientes')+'; desplázate horizontalmente para ver todas las columnas');}
-      const search=document.querySelector('#'+id+'_filter input');
-      if (search) { search.setAttribute('aria-label','Buscar en '+(table.closest('.card')?.querySelector('.card-title')?.textContent.trim() || 'la tabla')); }
-      jQuery(table).closest('.card').find('[data-clear-search]').on('click',()=>dt.search('').draw());
+      // Las listas dentro de una ventana se cargan al abrirla, no al entrar a la página.
+      if (table && table.dataset.tabla && table.closest('.modal')) return;
+      iniciar(table,id);
     });
-    jQuery('.modal').on('shown.bs.modal',function(){jQuery(this).find('table.dataTable').each(function(){jQuery(this).DataTable().columns.adjust();});const field=this.querySelector('input:not([type="hidden"]),select,textarea');if(field)field.focus();});
+    jQuery('.modal').on('shown.bs.modal',function(){
+      jQuery(this).find('table[data-tabla]').each(function(){iniciar(this,this.id);});
+      jQuery(this).find('table.dataTable').each(function(){jQuery(this).DataTable().columns.adjust();});
+      const field=this.querySelector('input:not([type="hidden"]),select,textarea');if(field)field.focus();
+    });
   });
 })();

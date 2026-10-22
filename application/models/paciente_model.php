@@ -238,6 +238,12 @@ class paciente_model extends CI_Model {
     /** Corrige los datos de un asegurado ya registrado. Devuelve array(ok, mensaje). */
     public function actualizarAsegurado($id,$d)
     {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('identidad',function() use($id,$d) { return $this->actualizarAsegurado_datos($id,$d); });
+    }
+
+    private function actualizarAsegurado_datos($id,$d)
+    {
         $result=array(false,'No se pudieron guardar los cambios. Revisa los datos e inténtalo nuevamente.');
         $this->transaccion(function()use($id,$d,&$result){
             $this->db->query('LOCK TABLE public.personal,public.grupo_familiar,public.domicilio,public.emergencia IN SHARE ROW EXCLUSIVE MODE');
@@ -270,6 +276,12 @@ class paciente_model extends CI_Model {
     }
     /** Corrige los datos de un beneficiario; su titular no cambia. Devuelve array(ok, mensaje). */
     public function actualizarBeneficiario($id,$d)
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('identidad',function() use($id,$d) { return $this->actualizarBeneficiario_datos($id,$d); });
+    }
+
+    private function actualizarBeneficiario_datos($id,$d)
     {
         $result=array(false,'No se pudieron guardar los cambios. Revisa los datos e inténtalo nuevamente.');
         $this->transaccion(function()use($id,$d,&$result){
@@ -346,6 +358,15 @@ class paciente_model extends CI_Model {
         });
         return $result;
     }
+    /** Historial abierto y datos de su paciente, para el encabezado de las pantallas clínicas. */
+    public function contexto($history)
+    {
+        $record = $this->db->where('id_historial',(int)$history[0])->get('medic.historial')->row_array();
+        if (!$record) { return array(null,null); }
+        $table = $history[1]==='ASEGURADO' ? 'public.personal' : ($history[1]==='BENEFICIARIO' ? 'public.grupo_familiar' : 'medic.paciente');
+        $key = $table==='medic.paciente' ? 'id_paciente' : 'id';
+        return array($record,$this->db->where($key,(int)$history[2])->get($table)->row_array());
+    }
     public function storeParticular()
     {
 		$particular= [
@@ -373,7 +394,13 @@ class paciente_model extends CI_Model {
     }
 
 	public function updateParticular()
-	{
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('identidad',function() { return $this->updateParticular_datos(); });
+    }
+
+    private function updateParticular_datos()
+    {
 
 		$id=$this->input->post('idpac');
 		$idh=$this->session->userdata('historial')[0];

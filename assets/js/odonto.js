@@ -206,19 +206,5 @@ $('#centro1').click(function(){
     }
     $('#centro').prop('value',esta2);
 });
-$('#impodonto').click(function(){
-    $.ajax({
-        url: 'Odontograma/imprimirodonto',
-        beforeSend: function () {
-
-        },
-        success: function (resp) {
-
-            var myWindow = window.open("", "myWindow", "width=500,height=500");
-            myWindow.document.write(resp);
-            myWindow.document.close();
-            myWindow.focus();
-            myWindow.print();
-            myWindow.close();}
-        })
-});
+// Las piezas se abren también con Enter o la barra espaciadora.
+$(document).on('keydown','.otodo[role="button"]',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$(this).click();}});

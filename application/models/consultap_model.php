@@ -16,7 +16,14 @@ class consultap_model extends CI_Model {
         return $res->result_array();
     }
 
-    public function update_psi(){
+    public function update_psi()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('consulta_psi',function() { return $this->update_psi_datos(); });
+    }
+
+    private function update_psi_datos()
+    {
         $psi=[
             'actividad' => strtoupper($this->input->post('actividad2')),
             'nivel_int' => strtoupper($this->input->post('nivel2')),

@@ -30,26 +30,6 @@ class Odontograma extends MY_Controller {
         header('Location: '.base_url());
     }
 
-    public function imagen(){
-        $rol=$this->session->userdata('rol');
-        if($rol=='Odontologo' || $rol=='Administrador Consultorio')
-            $permiso=true;
-        else
-            $permiso=false;
-        if($this->session->userdata('login')==1){
-            if($permiso){
-            $odonto['odonto']=$this->odontograma_model->datos_od();
-            $odonto['js']="<script src='".base_url()."assets/js/odonto.js'></script>";
-            $this->load->view('odontograma1',$odonto);
-            //$dato['js']="<script src=''></script>";
-        }
-            else
-            header('Location: '.base_url().'Login/principal');
-        }
-        else
-        header('Location: '.base_url());
-    }
-
     public function update(){
         $this->odontograma_model->update_odonto();
         header('Location: '.base_url().'Odontograma');
@@ -93,12 +73,5 @@ class Odontograma extends MY_Controller {
         return $myObj;
     }
 
-    public function imprimirodonto(){
-        $odonto['odonto']=$this->odontograma_model->datos_od();
-        $odonto['js']="<script src='".base_url()."assets/js/odonto.js'></script>";
-        $this->load->view('odontograma1',$odonto);
-        echo '';
-
-    }
 
 }

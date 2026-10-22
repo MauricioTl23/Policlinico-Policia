@@ -34,7 +34,7 @@
             ?>
         </form>
         <?php if($this->session->userdata('historial')[1]=='ASEGURADO'): ?>
-        <p class="record-hint">El contacto del asegurado forma parte de sus datos personales.<?php if(in_array($this->session->userdata('rol'),array('Administrador Consultorio','Recepcion'),true)): ?> <a class="btn btn-primary" href="<?=base_url('Paciente/editarPersona')?>#contacto-seccion"><i class="fas fa-pen" aria-hidden="true"></i> Editar contacto de emergencia</a><?php endif; ?></p>
+        <p class="record-hint">El contacto del asegurado forma parte de sus datos personales.<?php if(in_array($this->session->userdata('rol'),array('Administrador Consultorio','Recepcion'),true)): ?> <a class="btn btn-primary" href="<?=poli_historial_url('Paciente/editarPersona')?>#contacto-seccion"><i class="fas fa-pen" aria-hidden="true"></i> Editar contacto de emergencia</a><?php endif; ?></p>
         <?php endif; ?>
     </div>
 </div>

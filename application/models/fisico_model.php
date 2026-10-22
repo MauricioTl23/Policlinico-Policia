@@ -14,7 +14,14 @@ class fisico_model extends CI_Model {
         return $fisico->result_array()[0];
     }
 
-    public function update_fis(){
+    public function update_fis()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('fisico',function() { return $this->update_fis_datos(); });
+    }
+
+    private function update_fis_datos()
+    {
         $fis=[
             'general' =>$this->input->post('general'),
             'piel_anexo' =>$this->input->post('piel'),

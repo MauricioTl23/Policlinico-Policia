@@ -16,7 +16,8 @@ class StatsTestDatabase {
     public function query($sql,$bindings=array()){$s=$this->pdo->prepare($sql);$s->execute($bindings);return new StatsTestResult($s);}
 }
 require dirname(__DIR__).'/application/models/estadisticas_model.php';
-$pdo=new PDO('pgsql:host='.getenv('DB_HOST').';port='.getenv('DB_PORT').';dbname='.getenv('DB_NAME'),getenv('DB_USER'),getenv('DB_PASSWORD'),array(PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_EMULATE_PREPARES=>false));
+require_once __DIR__.'/test-database-maintenance.php';
+$pdo=poli_pruebas_mantenimiento();
 $model=new estadisticas_model();$model->db=new StatsTestDatabase($pdo);
 $today=date('Y-m-d');$yesterday=date('Y-m-d',strtotime('-1 day'));
 $baseline=$model->resumen($today,$today);

@@ -13,7 +13,7 @@ def get(url,data=None):
  try:
   with urllib.request.urlopen(urllib.request.Request(url,data=data),timeout=20) as r:return r.status,r.read(),r.headers
  except urllib.error.HTTPError as e:return e.code,e.read(),e.headers
-SENSITIVE=['.env','.local/backups/managed/x.pbackup','.local/backup-keys/master.key','.git/config','application/config/database.php','system/core/CodeIgniter.php','scripts/dev.py','scripts/seed.php','migrations/001_integridad.sql','user_guide/index.html','vendor/autoload.php','README.md','DISENO.md','composer.json','composer.lock','license.txt','Iniciar.command','copia.sql','x/y/z.pbackup','x/y/dump.dump','assets/.hidden']
+SENSITIVE=['.env','.local/backups/managed/x.pbackup','.local/backup-keys/master.key','.git/config','application/config/database.php','system/core/CodeIgniter.php','scripts/dev.py','scripts/seed.php','migrations/001_integridad.sql','database/esquema.sql','user_guide/index.html','vendor/autoload.php','README.md','DISENO.md','composer.json','composer.lock','license.txt','Iniciar.command','copia.sql','x/y/z.pbackup','x/y/dump.dump','assets/.hidden']
 PUBLIC=['index.php','assets/css/clinico.css','assets/js/tema.js','assets/img/polisalud.ico','bootstrap/css/bootstrap.min.css','Paciente/listasegurado','Login/principal','.well-known/acme-challenge/token']
 # 1. Reglas de .htaccess evaluadas con las mismas expresiones que Apache
 rules=[re.sub(r'\(\?!','(?!',x) for x in re.findall(r'^\s*RewriteRule\s+(\S+)\s+-\s+\[F[^\]]*\]',(ROOT/'.htaccess').read_text(),re.M)]
@@ -24,7 +24,7 @@ for p in PUBLIC:check('.htaccess no bloquea: '+p,not denied(p))
 # 2. web.config (IIS)
 ns={'c':''};tree=ET.parse(ROOT/'web.config').getroot()
 hidden={e.get('segment') for e in tree.iter('add') if e.get('segment')};blocked={e.get('fileExtension') for e in tree.iter('add') if e.get('allowed')=='false'}
-check('web.config oculta carpetas privadas',{'application','system','scripts','migrations','.local','.git','user_guide'}<=hidden)
+check('web.config oculta carpetas privadas',{'application','system','scripts','migrations','database','.local','.git','user_guide'}<=hidden)
 check('web.config bloquea extensiones sensibles',{'.env','.md','.sql','.pbackup','.key','.dump','.py','.ps1'}<=blocked)
 check('web.config reescribe hacia index.php',any(e.get('type')=='Rewrite' and 'index.php' in (e.get('url') or '') for e in tree.iter('action')))
 # 3. Apache real, si está disponible en el equipo
@@ -43,7 +43,7 @@ if httpd and all((libdir/('mod_%s.so'%x)).exists() for x in mods):
     socket.create_connection(('127.0.0.1',port),timeout=.2).close();break
    except OSError:time.sleep(.1)
   url='http://127.0.0.1:%d/'%port
-  for p in ['.env','.local/backup-keys/master.key','.git/config','application/config/database.php','system/core/CodeIgniter.php','scripts/dev.py','migrations/001_integridad.sql','README.md','composer.json','user_guide/index.html','nada/falso.pbackup']:
+  for p in ['.env','.local/backup-keys/master.key','.git/config','application/config/database.php','system/core/CodeIgniter.php','scripts/dev.py','migrations/001_integridad.sql','database/esquema.sql','README.md','composer.json','user_guide/index.html','nada/falso.pbackup']:
    code,_,_=get(url+p);check('Apache real bloquea: '+p,code==403)
   for p in ['assets/css/clinico.css','assets/js/tema.js','assets/img/polisalud.ico','bootstrap/css/bootstrap.min.css']:
    code,_,h=get(url+p);check('Apache real sirve: '+p,code==200 and h.get('X-Content-Type-Options')=='nosniff' and h.get('X-Frame-Options')=='DENY' and not h.get('X-Powered-By'))
@@ -52,7 +52,7 @@ if httpd and all((libdir/('mod_%s.so'%x)).exists() for x in mods):
 else:print('OMITIDO  Apache no está disponible en este equipo; solo se verificaron las reglas.')
 # 4. Servidor en modo producción (sin CI_ENV ni router de desarrollo)
 def start(extra=None):
- port=free_port();env=os.environ.copy();env.pop('CI_ENV',None)
+ port=free_port();env={k:v for k,v in os.environ.items() if not k.startswith(('MAINTENANCE_','POLI_TEST_ADMIN_'))};env.pop('CI_ENV',None)
  env.update({k:str(v) for k,v in cfg.items() if k.startswith('DB_') or k in ('APP_KEY',)});env['APP_BASE_URL']='http://127.0.0.1:%d/'%port;env.update(extra or {})
  log=tempfile.TemporaryFile();proc=subprocess.Popen([str(PHP),'-d','display_errors=1','-S','127.0.0.1:%d'%port,'-t',str(ROOT),str(ROOT/'index.php')],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
  for _ in range(100):

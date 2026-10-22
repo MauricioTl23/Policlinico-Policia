@@ -23,7 +23,14 @@ class hpsicologia_model extends CI_Model {
         return $familiar->result_array()[0];
     }
 
-    public function update_hpsi(){
+    public function update_hpsi()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('historial_psi',function() { return $this->update_hpsi_datos(); });
+    }
+
+    private function update_hpsi_datos()
+    {
 
         $psi=[
             'resumen' =>$this->input->post('resumen2'),

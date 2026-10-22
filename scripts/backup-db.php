@@ -11,7 +11,7 @@ try{
   $row=$db->query("SELECT count(*) total,md5(COALESCE(string_agg(h,'' ORDER BY h),'')) digest FROM (SELECT md5(t::text) h FROM ".$id.' t) s')->fetch(PDO::FETCH_ASSOC);$rows[$name]=['count'=>(int)$row['total'],'digest'=>$row['digest']];
  }
  $constraints=$db->query("SELECT n.nspname schema,t.relname tabla,c.conname,c.contype,c.convalidated,pg_get_constraintdef(c.oid) definition FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace WHERE n.nspname IN ('public','medic') ORDER BY 1,2,3")->fetchAll(PDO::FETCH_ASSOC);
- $report=['tables'=>$rows,'constraints'=>$constraints];
+ $report=['tables'=>$rows,'constraints'=>$constraints,'database_owner'=>$db->query('SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname=current_database()')->fetchColumn()];
  if(($argv[1]??'')==='snapshot'){$report['snapshot']=$db->query('SELECT pg_export_snapshot()')->fetchColumn();}
  echo json_encode($report,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)."\n";flush();
  if(isset($report['snapshot'])){fgets(STDIN);}

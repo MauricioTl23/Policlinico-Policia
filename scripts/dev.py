@@ -64,6 +64,18 @@ def sql(cfg, query, admin=False):
     env=os.environ.copy();env['PGPASSWORD']=cfg['DB_PASSWORD']
     return run([PG/'psql','-X','-v','ON_ERROR_STOP=1','-h',SOCKET if admin else cfg['DB_HOST'],'-p',cfg['DB_PORT'],'-U','postgres' if admin else cfg['DB_USER'],'-d','postgres' if admin else cfg['DB_NAME'],'-At','-c',query],env=env,capture_output=True,text=True).stdout.strip()
 
+def maintenance_sql(cfg,query):
+    if os.environ.get('POLI_TEST_MODE')!='1' or not re.fullmatch(r'pconsultorio_pruebas_[a-f0-9]{8}',cfg.get('DB_NAME','')):
+        raise RuntimeError('La preparación privilegiada de pruebas solo se permite en bases temporales.')
+    env=os.environ.copy();env['PGPASSWORD']=''
+    return run([PG/'psql','-X','-v','ON_ERROR_STOP=1','-h',SOCKET,'-p',cfg['DB_PORT'],'-U','postgres','-d',cfg['DB_NAME'],'-At','-c',query],env=env,capture_output=True,text=True).stdout.strip()
+
+def maintenance_environment(cfg):
+    env=os.environ.copy();env.update(cfg)
+    env.update(MAINTENANCE_DB_USER='postgres',MAINTENANCE_DB_HOST=str(SOCKET),MAINTENANCE_DB_PASSWORD='')
+    if sql(cfg,"SELECT 1 FROM pg_roles WHERE rolname='pconsultorio_owner'",True):env['MAINTENANCE_DB_ROLE']='pconsultorio_owner'
+    return env
+
 def new_test_ci(cfg):
     """Reserve a numeric fixture candidate absent from the existing identity tables."""
     while True:
@@ -102,7 +114,9 @@ def setup():
         with (LOCAL/'restore.log').open('w') as log:
             run([PG/'psql','-X','-v','ON_ERROR_STOP=1','--single-transaction','-h',cfg['DB_HOST'],'-p',cfg['DB_PORT'],'-U',cfg['DB_USER'],'-d',cfg['DB_NAME'],'-f',normalized],env=env,stdout=log,stderr=subprocess.STDOUT)
         (LOCAL/'restored.json').write_text(json.dumps({'source':'poli.backup','database':cfg['DB_NAME'],'restored':time.strftime('%Y-%m-%d %H:%M:%S')}))
-    run([PHP,ROOT/'scripts/migrate.php','--apply'])
+    maintenance=maintenance_environment(cfg)
+    run([PHP,ROOT/'scripts/migrate.php','--apply'],env=maintenance)
+    run([PHP,ROOT/'scripts/asegurar-permisos.php','--apply'],env=maintenance)
     run([PHP,ROOT/'scripts/seed.php'])
     roles={'admin':'Administrador Consultorio','medico':'Medico General','pediatra':'Pediatra','odontologo':'Odontologo','psicologo':'Psicologo','enfermera':'Enfermera','recepcion':'Recepcion'}
     credentials='ACCESO LOCAL DE DESARROLLO\nURL: '+cfg['APP_BASE_URL']+'\nContrasena comun: '+cfg['DEV_PASSWORD']+'\n\n'+'\n'.join(k+'@pconsultorio.test — '+v for k,v in roles.items())+'\n\nSolo para esta base local. No son credenciales originales.\n'
@@ -157,17 +171,30 @@ def stop():
     print('Sistema y PostgreSQL local detenidos. Los datos se conservan.')
 
 def request(client,base,path,data=None):
+    context=getattr(client,'poli_historial','')
     if data is not None:
+        data=dict(data)
+        data.setdefault('poli_historial',context)
+        data.setdefault('poli_edicion',getattr(client,'poli_edicion',''))
         jar=next(h.cookiejar for h in client.handlers if isinstance(h,urllib.request.HTTPCookieProcessor))
         csrf=next((c.value for c in jar if c.name=='poli_csrf_cookie'),None)
         if csrf is None:
             with client.open(base+'Login',timeout=20) as response: response.read()
             csrf=next((c.value for c in jar if c.name=='poli_csrf_cookie'),None)
         data=dict(data,poli_csrf=csrf)
+    if data is None and context and 'poli_historial=' not in path:
+        path+=('&' if '?' in path else '?')+urllib.parse.urlencode({'poli_historial':context})
     payload=urllib.parse.urlencode(data).encode() if data is not None else None
     try:
         with client.open(base+path,data=payload,timeout=20) as r:
-            return r.status,r.read(),r.headers
+            body=r.read()
+            rendered=re.search(rb'<meta name="poli-historial" content="([^"]*)"',body)
+            if rendered is not None: client.poli_historial=rendered.group(1).decode('ascii')
+            edition=re.search(rb'<meta name="poli-edicion" content="([^"]*)"',body)
+            if edition is not None:
+                import html
+                client.poli_edicion=html.unescape(edition.group(1).decode('ascii'))
+            return r.status,body,r.headers
     except urllib.error.HTTPError as e: return e.code,e.read(),e.headers
 
 def tests():
@@ -237,6 +264,7 @@ def tests():
         code,body,_=request(client,base,'Login/consultar',login)
         check('Credenciales invalidas rechazadas',code==200 and 'La cuenta o la contraseña no son correctas'.encode() in body and not any(x in body for x in errors))
     run([PHP,ROOT/'scripts/db-check.php'])
+    run([PHP,ROOT/'scripts/test-permisos.php'])
     run([PHP,ROOT/'scripts/test-estadisticas.php'])
     run([sys.executable,ROOT/'scripts/test-roles.py'])
     run([sys.executable,ROOT/'scripts/test-cuentas.py'])
@@ -254,6 +282,10 @@ def tests():
     run([sys.executable,ROOT/'scripts/test-pdf.py'])
     run([sys.executable,ROOT/'scripts/test-anulacion.py'])
     run([sys.executable,ROOT/'scripts/test-sesion.py'])
+    run([sys.executable,ROOT/'scripts/test-listas.py'])
+    run([sys.executable,ROOT/'scripts/test-contexto.py'])
+    run([sys.executable,ROOT/'scripts/test-edicion-concurrente.py'])
+    run(['node',ROOT/'scripts/test-busqueda-js.js'])
     run([sys.executable,ROOT/'scripts/test-acceso.py'])
     run([sys.executable,ROOT/'scripts/test-despliegue.py'])
     run([PHP,ROOT/'scripts/audit-integridad.php'])

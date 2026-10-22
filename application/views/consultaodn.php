@@ -20,11 +20,7 @@
         <tbody>
         <?php
         $rol=$this->session->userdata('rol');
-        $query=$this->db->query("SELECT id_signo,sv.fecha,talla,peso,temperatura,fc,fr,pa
-        FROM medic.consulta_signo_vital sv
-        where date(sv.fecha) >= now() - '30 days'::interval and
-          sv.fk_id_historial=".$this->session->userdata('historial')[0]." order by sv.fecha desc");
-            foreach ($query->result() as $row){
+        foreach ($pendientes as $row){
             echo "<tr>
                 <td>".html_escape($row->fecha)."</td>
                 <td>".html_escape($row->talla)."</td>
@@ -41,17 +37,17 @@
                     echo  "</td>
             </tr>";
             };
-            if(!$query->num_rows()){ echo "<tr class='record-empty'><td colspan='8'>No hay atenciones pendientes. Usa «Nueva consulta» para registrar signos vitales.</td></tr>"; }
+            if(!count($pendientes)){ echo "<tr class='record-empty'><td colspan='8'>No hay atenciones pendientes. Usa «Nueva consulta» para registrar signos vitales.</td></tr>"; }
         ?>
         </tbody>
         </table></div>
 
       <!-- Modal -->
-      <div class="modal fade " id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal fade " id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModal-title" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Nueva consulta de odontología</h5>
+              <h5 class="modal-title" id="exampleModal-title">Nueva consulta de odontología</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -103,11 +99,7 @@
                 <select id="idodonto" name="idodonto" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
-                            $query=$this->db->query("SELECT * FROM medic.odontograma
-                            where fk_id_historial=?",array($this->session->userdata('historial')[0]));
-                             foreach ($query->result() as $row){
-                         echo '<option value="'.html_escape($row->id_odonto).'">'.html_escape($row->diente).'</option>';
-                             }
+                            foreach ($piezas as $row){ echo '<option value="'.html_escape($row['id_odonto']).'">'.html_escape($row['diente']).'</option>'; }
                              ?>
 
                     </select>
@@ -122,10 +114,7 @@
                     <select id="cie10" name="cie10" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
-                            $query=$this->db->query("SELECT * FROM medic.cie10");
-                             foreach ($query->result() as $row){
-                         echo '<option value="'.html_escape($row->id_cie10).'">'.html_escape($row->descripcion).'</option>';
-                             }
+                            foreach ($cie10 as $row){ echo '<option value="'.html_escape($row['id_cie10']).'">'.html_escape($row['descripcion']).'</option>'; }
                              ?>
 
                     </select>
@@ -210,11 +199,11 @@
     </div>
 </div>
 
-      <div class="modal fade" id="exampleModal2" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal fade" id="exampleModal2" tabindex="-1" role="dialog" aria-labelledby="exampleModal2-title" aria-hidden="true">
         <div class="modal-dialog modal-lg " role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Editar consulta de odontología</h5>
+              <h5 class="modal-title" id="exampleModal2-title">Editar consulta de odontología</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -266,11 +255,7 @@
                 <select id="idodonto2" name="idodonto2" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
-                            $query=$this->db->query("SELECT * FROM medic.odontograma
-                            where fk_id_historial=?",array($this->session->userdata('historial')[0]));
-                             foreach ($query->result() as $row){
-                         echo '<option value="'.html_escape($row->id_odonto).'">'.html_escape($row->diente).'</option>';
-                             }
+                            foreach ($piezas as $row){ echo '<option value="'.html_escape($row['id_odonto']).'">'.html_escape($row['diente']).'</option>'; }
                              ?>
 
                     </select>
@@ -286,10 +271,7 @@
                     <select id="cie102" name="cie102" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
-                            $query=$this->db->query("SELECT * FROM medic.cie10");
-                             foreach ($query->result() as $row){
-                         echo '<option value="'.html_escape($row->id_cie10).'">'.html_escape($row->descripcion).'</option>';
-                             }
+                            foreach ($cie10 as $row){ echo '<option value="'.html_escape($row['id_cie10']).'">'.html_escape($row['descripcion']).'</option>'; }
                              ?>
 
                     </select>
@@ -328,11 +310,11 @@
         </div>
       </div>
 
-      <div class="modal fade" id="examplesigno3" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal fade" id="examplesigno3" tabindex="-1" role="dialog" aria-labelledby="examplesigno3-title" aria-hidden="true">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Editar signos vitales</h5>
+            <h5 class="modal-title" id="examplesigno3-title">Editar signos vitales</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -384,11 +366,11 @@
         </div>
       </div>
     </div>
-    <div class="modal fade" id="exampleconsulta" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal fade" id="exampleconsulta" tabindex="-1" role="dialog" aria-labelledby="exampleconsulta-title" aria-hidden="true">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Nueva consulta · Signos vitales</h5>
+            <h5 class="modal-title" id="exampleconsulta-title">Nueva consulta · Signos vitales</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
               <span aria-hidden="true">&times;</span>
             </button>
@@ -413,12 +395,12 @@
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="talla">Talla (cm)</label>
-                  <input type="number" class="form-control" id="talla" name="talla" required placeholder="centimetros" min=0 max=400 value=0>
+                  <label for="nueva-talla">Talla (cm)</label>
+                  <input type="number" class="form-control" id="nueva-talla" name="talla" required placeholder="centimetros" min=0 max=400 value=0>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="peso">Peso (kg)</label>
-                  <input type="number" class="form-control" id="peso" name="peso" required placeholder="Kilogramos" min=0.00 max=300.00 step=0.01 value=0>
+                  <label for="nueva-peso">Peso (kg)</label>
+                  <input type="number" class="form-control" id="nueva-peso" name="peso" required placeholder="Kilogramos" min=0.00 max=300.00 step=0.01 value=0>
                 </div>
               </div>
               <div class="form-row">
@@ -427,18 +409,18 @@
                   <input type="number" class="form-control" id="tempt" name="tempt" required placeholder="°C" min=0.0 max=100.0 step=0.1 value=0>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fc">Frecuencia cardíaca (lpm)</label>
-                  <input type="number" class="form-control" id="fc" name="fc" required placeholder="lpm" min=0 max=200  value=0>
+                  <label for="nueva-fc">Frecuencia cardíaca (lpm)</label>
+                  <input type="number" class="form-control" id="nueva-fc" name="fc" required placeholder="lpm" min=0 max=200  value=0>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="pa">Presión arterial (mmHg)</label>
-                  <input type="text" class="form-control" id="pa" name="pa" required placeholder="00/00 mmHg"  value='00/00' pattern='[0-9]{2,3}/[0-9]{2,3}'>
+                  <label for="nueva-pa">Presión arterial (mmHg)</label>
+                  <input type="text" class="form-control" id="nueva-pa" name="pa" required placeholder="00/00 mmHg"  value='00/00' pattern='[0-9]{2,3}/[0-9]{2,3}'>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fr">Frecuencia respiratoria (rpm)</label>
-                  <input type="number" class="form-control" id="fr" name="fr" required placeholder="rpm" min=0 max=100  value=0>
+                  <label for="nueva-fr">Frecuencia respiratoria (rpm)</label>
+                  <input type="number" class="form-control" id="nueva-fr" name="fr" required placeholder="rpm" min=0 max=100  value=0>
                 </div>
               </div>
             </div>

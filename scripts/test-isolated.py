@@ -19,16 +19,19 @@ try:
  args=[PG/'pg_dump',*connection,'-d',cfg['DB_NAME'],'-Fc','--data-only','-f',folder/'catalogos.dump']
  for table in catalogs:args+=['-t',table]
  run(args)
- sql(cfg,'CREATE DATABASE "'+db+'" OWNER pconsultorio_app TEMPLATE template0',True);created=True
+ sql(cfg,'CREATE DATABASE "'+db+'" OWNER pconsultorio_owner TEMPLATE template0',True);created=True
  for dump in ['schema.dump','catalogos.dump']:
-  run([PG/'pg_restore',*connection,'-d',db,'--no-owner','--no-privileges','--exit-on-error',folder/dump],stdout=subprocess.DEVNULL)
+  run([PG/'pg_restore','-h',m['SOCKET'],'-p',cfg['DB_PORT'],'-U','postgres','--role=pconsultorio_owner','-d',db,'--no-owner','--no-privileges','--exit-on-error',folder/dump],stdout=subprocess.DEVNULL)
  with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
  test=dict(cfg,DB_NAME=db,APP_BASE_URL='http://127.0.0.1:'+str(port)+'/',DEV_PASSWORD='Prueba-'+secrets.token_hex(10),APP_KEY=secrets.token_hex(32))
  config=folder/'config.json';config.write_text(json.dumps(test));config.chmod(0o600)
- env.update(test);env.update(POLI_TEST_MODE='1',POLI_TEST_CONFIG=str(config))
+ env.update(test);env.update(POLI_TEST_MODE='1',POLI_TEST_CONFIG=str(config),POLI_TEST_ADMIN_HOST=str(m['SOCKET']),POLI_TEST_ADMIN_USER='postgres')
+ maintenance=dict(env,MAINTENANCE_DB_USER='postgres',MAINTENANCE_DB_HOST=str(m['SOCKET']),MAINTENANCE_DB_PASSWORD='')
+ subprocess.run([str(PHP),str(ROOT/'scripts/asegurar-permisos.php'),'--apply'],env=maintenance,cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
  run([PHP,ROOT/'scripts/seed.php'],stdout=subprocess.DEVNULL)
  with (folder/'web.log').open('w') as log:
-  web=subprocess.Popen([str(PHP),'-d','opcache.enable_cli=0','-d','display_errors=1','-d','log_errors=1','-d','error_reporting=32767','-S','127.0.0.1:'+str(port),'-t',str(ROOT),str(ROOT/'dev-router.php')],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT)
+  web_env={k:v for k,v in env.items() if not k.startswith(('MAINTENANCE_','POLI_TEST_ADMIN_'))}
+  web=subprocess.Popen([str(PHP),'-d','opcache.enable_cli=0','-d','display_errors=1','-d','log_errors=1','-d','error_reporting=32767','-S','127.0.0.1:'+str(port),'-t',str(ROOT),str(ROOT/'dev-router.php')],cwd=ROOT,env=web_env,stdout=log,stderr=subprocess.STDOUT)
  for _ in range(100):
   if web.poll() is not None:raise RuntimeError('El servidor aislado no inició.')
   if m['port_open'](port):break

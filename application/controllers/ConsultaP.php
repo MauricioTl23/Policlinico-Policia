@@ -13,7 +13,9 @@ class ConsultaP extends MY_Controller {
         $rol=$this->session->userdata('rol');
         if($this->session->userdata('login')==1){
             if($rol=='Psicologo'){
+                $this->load->model('catalogo_model');
                 $psi['psi']=$this->consultap_model->dato_psi();
+                $psi['cie10']=$this->catalogo_model->cie10();
                 $this->load->view('templete/menu');
                 $this->load->view('consultap',$psi);
 

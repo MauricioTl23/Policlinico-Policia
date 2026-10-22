@@ -7,11 +7,11 @@
       </button>
 
       <!-- Modal -->
-      <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModal-title" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Nueva hoja de psicología</h5>
+              <h5 class="modal-title" id="exampleModal-title">Nueva hoja de psicología</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -116,7 +116,7 @@
                 echo '<td>'.html_escape($row['resumen']).'</td>';
                 echo '<td>';
                 echo '<button class="btn btn-warning" data-toggle="modal" data-idhpsi="'.html_escape($row['id_psicologia']).'" data-target="#exampleModal2"><i class="fas fa-pen" aria-hidden="true"></i> Editar</button>';
-                echo "<a class='btn btn-info' href='".base_url()."Impresion/hojapsi/".html_escape($row['id_psicologia'])."'><i class='fas fa-print' aria-hidden='true'></i> Imprimir</a>";
+                echo "<a class='btn btn-info' href='".html_escape(poli_historial_url("Impresion/hojapsi/".(int)$row['id_psicologia']))."'><i class='fas fa-print' aria-hidden='true'></i> Imprimir</a>";
                 echo '</td>';
                 echo '</tr>';
             }
@@ -126,11 +126,11 @@
     </div>
 </div>
 
-      <div class="modal fade" id="exampleModal2" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal fade" id="exampleModal2" tabindex="-1" role="dialog" aria-labelledby="exampleModal2-title" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Editar hoja de psicología</h5>
+              <h5 class="modal-title" id="exampleModal2-title">Editar hoja de psicología</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>

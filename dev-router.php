@@ -5,7 +5,7 @@ if (!isset($_SERVER['CI_ENV']) && getenv('CI_ENV') === false) { $_SERVER['CI_ENV
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
 $root = realpath(__DIR__);
 $file = realpath(__DIR__.$path);
-if (str_contains($path, "\0") || preg_match('~(^|/)(\.[^/]*|application|system|scripts|migrations|user_guide|vendor|tests)(/|$)~i', $path)
+if (str_contains($path, "\0") || preg_match('~(^|/)(\.[^/]*|application|system|scripts|migrations|database|user_guide|vendor|tests)(/|$)~i', $path)
     || preg_match('~^/[^/]+\.(md|json|lock|sql|ps1|py|sh|command|rst|txt|ini|ya?ml|log|bak|backup|dump|pbackup|key|env)$~i', $path)) {
     http_response_code(404); exit('Not found');
 }

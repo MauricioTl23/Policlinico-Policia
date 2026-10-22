@@ -7,11 +7,11 @@
       </button>
 
       <!-- Modal -->
-      <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModal-title" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Nueva consulta de psicología</h5>
+              <h5 class="modal-title" id="exampleModal-title">Nueva consulta de psicología</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -37,10 +37,7 @@
                     <select id="cie10" name="cie10" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
-                            $query=$this->db->query("SELECT * FROM medic.cie10");
-                             foreach ($query->result() as $row){
-                         echo '<option value="'.html_escape($row->id_cie10).'">'.html_escape($row->descripcion).'</option>';
-                             }
+                            foreach ($cie10 as $row){ echo '<option value="'.html_escape($row['id_cie10']).'">'.html_escape($row['descripcion']).'</option>'; }
                              ?>
 
                     </select>
@@ -118,11 +115,11 @@
     </div>
 </div>
 
-      <div class="modal fade" id="exampleModal2" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+      <div class="modal fade" id="exampleModal2" tabindex="-1" role="dialog" aria-labelledby="exampleModal2-title" aria-hidden="true">
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Editar consulta</h5>
+              <h5 class="modal-title" id="exampleModal2-title">Editar consulta</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -145,10 +142,7 @@
                     <select id="cie102" name="cie102" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
-                            $query=$this->db->query("SELECT * FROM medic.cie10");
-                             foreach ($query->result() as $row){
-                         echo '<option value="'.html_escape($row->id_cie10).'">'.html_escape($row->descripcion).'</option>';
-                             }
+                            foreach ($cie10 as $row){ echo '<option value="'.html_escape($row['id_cie10']).'">'.html_escape($row['descripcion']).'</option>'; }
                              ?>
 
                     </select>

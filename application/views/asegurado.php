@@ -23,28 +23,17 @@
         </tr>
       </thead>
       <tbody>
-        <?php
-            $query=$this->db->query("SELECT
-             h.id_historial,p.id,h.codigo,ci,nombre,apellido_paterno,apellido_materno,h.tipo
-             FROM public.personal p, medic.historial h, medic.consulta_signo_vital v
-             where p.id=h.fk_id_paciente
-             and h.id_historial=v.fk_id_historial
-             and date(v.fecha)=current_date
-             and tipo='ASEGURADO' and h.anulado_at is null");
-            foreach ($query->result() as $row){
-            echo "<tr>
-                <td>".html_escape($row->codigo)."</td>
-                <td>".html_escape($row->ci)."</td>
-                <td>".html_escape($row->nombre)."</td>
-                <td>".html_escape($row->apellido_paterno)."</td>
-                <td>".html_escape($row->apellido_materno)."</td>
-                <td>".html_escape($row->tipo)."</td>
-                <td>
-                <a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Abrir historial</a>
-                </td>
-            </tr>";
-            };
-        ?>
+        <?php foreach ($hoy as $row): ?>
+        <tr>
+            <td><?=html_escape($row['codigo'])?></td>
+            <td><?=html_escape($row['ci'])?></td>
+            <td><?=html_escape($row['nombre'])?></td>
+            <td><?=html_escape($row['apellido_paterno'])?></td>
+            <td><?=html_escape($row['apellido_materno'])?></td>
+            <td><?=html_escape($row['tipo'])?></td>
+            <td><a class="btn btn-outline-info" href="<?=base_url('Menu/datosPaciente/'.(int)$row['id_historial'])?>">Abrir historial</a></td>
+        </tr>
+        <?php endforeach; ?>
   </tbody>
 </table>
   </div>
@@ -55,17 +44,17 @@
   <div class="card-header  ">
     <div class="directory-actions"><a class="btn btn-primary" href="<?=base_url('Paciente/nuevoAsegurado')?>"><i class="fas fa-user-plus" aria-hidden="true"></i> Registrar nuevo asegurado</a>
     <button type="button" class="btn btn-light" data-toggle="modal" data-target="#exampleModal">Abrir historial de personal ya registrado</button></div>
-  <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModal-title" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="exampleModalLabel">Abrir historial de un asegurado</h5>
+          <h5 class="modal-title" id="exampleModal-title">Abrir historial de un asegurado</h5>
           <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
         <div class="modal-body">
-          <table id="example3" class="display" style="width:100%">
+          <table id="example3" data-tabla="pendientes_asegurados" class="display" style="width:100%">
             <thead>
               <tr>
                 <th>CI</th>
@@ -76,34 +65,8 @@
                 <th>Opcion</th>
               </tr>
             </thead>
-            <tbody>
-              <?php
-            $query=$this->db->query("SELECT p.id as id,ci,grado,nombre,apellido_paterno,apellido_materno
-             FROM public.personal p where p.id not in (select h1.fk_id_paciente from medic.historial h1 where h1.tipo='ASEGURADO')");
-            foreach ($query->result() as $row){
-            echo "<tr>
-                <td>".html_escape($row->ci)."</td>
-                <td>".html_escape($row->grado)."</td>
-                <td>".html_escape($row->nombre)."</td>
-                <td>".html_escape($row->apellido_paterno)."</td>
-                <td>".html_escape($row->apellido_materno)."</td>
-                <td><form method='post' action='".base_url()."Paciente/crearAsegurado/".html_escape($row->id)."'>".poli_csrf_field()."<button type='submit' class='btn reg btn-outline-warning'>Registrar</button></form></td>
-            </tr>";
-            };
-              ?>
-            </tbody>
+            <tbody></tbody>
           </table>
-          <script>
-                var reg=document.getElementsByClassName('reg');
-                for(var i=0;i<reg.length;i++){
-                    reg[i].addEventListener('click',function(e){
-                        if(!confirm('¿Crear el historial clínico de este paciente?')){
-                            e.preventDefault();
-                        }
-                    });
-                }
-
-          </script>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
@@ -115,7 +78,7 @@
   <div class="card-body">
     <h5 class="card-title">Directorio de asegurados</h5>
     <p class="section-hint">Busca por nombre, cédula de identidad o número de historial.</p>
-    <table id="example2" class="display" style="width:100%">
+    <table id="example2" data-tabla="asegurados" class="display" style="width:100%">
   <thead class="thead-dark">
     <tr>
       <th scope="col">Historial</th>
@@ -127,38 +90,16 @@
       <th scope="col">Acciones</th>
     </tr>
   </thead>
-  <tbody>
-
-    <?php
-     $rol=$this->session->userdata('rol');
-            $query=$this->db->query("SELECT h.id_historial, p.id as id,h.codigo,ci,grado,nombre,apellido_paterno,apellido_materno
-             FROM public.personal p, medic.historial h where p.id=h.fk_id_paciente and tipo='ASEGURADO' and h.anulado_at is null");
-            foreach ($query->result() as $row){
-            echo "<tr>
-                <td>".html_escape($row->codigo)."</td>
-                <td>".html_escape($row->ci)."</td>
-                <td>".html_escape($row->grado)."</td>
-                <td>".html_escape($row->nombre)."</td>
-                <td>".html_escape($row->apellido_paterno)."</td>
-                <td>".html_escape($row->apellido_materno)."</td>
-                <td>";
-                if(!in_array($rol,array('Psicologo','Recepcion'),true))
-                echo "<a class='btn btn-outline-warning' data-idhistorial='".html_escape($row->id_historial)."' data-toggle='modal' data-target='#exampleconsulta'>Nueva consulta</a>";
-                echo "<a class='btn btn-outline-info' href='".base_url()."Menu/datosPaciente/".html_escape($row->id_historial)."'>Abrir historial</a>
-                </td>
-            </tr>";
-            };
-        ?>
-  </tbody>
+  <tbody></tbody>
 </table>
   </div>
 </div>
 <?php if(!$recepcion): ?>
-<div class="modal fade" id="exampleconsulta" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal fade" id="exampleconsulta" tabindex="-1" role="dialog" aria-labelledby="exampleconsulta-title" aria-hidden="true">
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Nueva consulta · Signos vitales</h5>
+            <h5 class="modal-title" id="exampleconsulta-title">Nueva consulta · Signos vitales</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
               <span aria-hidden="true">&times;</span>
             </button>

@@ -45,7 +45,14 @@ class familiar_model extends CI_Model {
         return $familiar->result_array();
     }
 
-    public function update_fam(){
+    public function update_fam()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('familiar',function() { return $this->update_fam_datos(); });
+    }
+
+    private function update_fam_datos()
+    {
         if($this->input->post('fechanac2')=='')
             $fec= NULL;
         else

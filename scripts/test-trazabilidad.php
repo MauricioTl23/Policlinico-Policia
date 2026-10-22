@@ -1,7 +1,8 @@
 <?php
 if(PHP_SAPI!=='cli'){exit(1);}require __DIR__.'/environment.php';
 if(getenv('POLI_TEST_MODE')!=='1'){exit("Usa ./scripts/dev.sh test para una base aislada.\n");}
-$db=new PDO('pgsql:host='.getenv('DB_HOST').';port='.getenv('DB_PORT').';dbname='.getenv('DB_NAME'),getenv('DB_USER'),getenv('DB_PASSWORD'),array(PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION));
+require_once __DIR__.'/test-database-maintenance.php';
+$db=poli_pruebas_mantenimiento();
 $checks=[];$check=function($name,$ok)use(&$checks){$checks[]=['name'=>$name,'passed'=>(bool)$ok];echo($ok?'OK  ':'FAIL ').$name."\n";};
 $reject=function($name,$statement,$state='42501')use($db,$check){$db->exec('SAVEPOINT protegido');try{$db->exec($statement);$check($name,false);}catch(PDOException $e){$check($name,$e->getCode()===$state);}$db->exec('ROLLBACK TO SAVEPOINT protegido');};
 $before=(int)$db->query('SELECT count(*) FROM medic.bitacora')->fetchColumn();

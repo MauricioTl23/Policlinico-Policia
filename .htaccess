@@ -8,7 +8,7 @@ DirectoryIndex index.php
 
     # Archivos y carpetas privadas: código, configuración, scripts, migraciones, datos locales y respaldos.
     RewriteRule ^(.*/)?\.(?!well-known(/|$))[^/]* - [F,L]
-    RewriteRule ^(application|system|scripts|migrations|user_guide|vendor|tests)(/|$) - [F,L,NC]
+    RewriteRule ^(application|system|scripts|migrations|database|user_guide|vendor|tests)(/|$) - [F,L,NC]
     RewriteRule ^[^/]+\.(md|json|lock|sql|ps1|py|sh|command|rst|txt|ini|ya?ml|log|bak|backup|dump|pbackup|key|env)$ - [F,L,NC]
     RewriteRule \.(sql|bak|backup|dump|pbackup|key|log|ini|env|ps1|py|sh|command)$ - [F,L,NC]
 

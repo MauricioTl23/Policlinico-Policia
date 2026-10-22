@@ -1,8 +1,12 @@
 <?php
 if(PHP_SAPI!=='cli'){exit(1);}require __DIR__.'/environment.php';
-if(getenv('DB_NAME')!=='pconsultorio_dev'||!in_array(getenv('DB_HOST'),array('127.0.0.1','localhost'),true)){throw new RuntimeException('Este migrador está limitado a la base local de desarrollo.');}
+if(!getenv('DB_NAME')||!getenv('DB_HOST')){throw new RuntimeException('Falta la configuración de la base de destino.');}
 $mode=$argv[1]??'--plan';if(!in_array($mode,array('--plan','--apply'),true)){exit('Usa --plan o --apply.');}
-$db=new PDO('pgsql:host='.getenv('DB_HOST').';port='.getenv('DB_PORT').';dbname='.getenv('DB_NAME'),getenv('DB_USER'),getenv('DB_PASSWORD'),array(PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION));
+$maintenance=$mode==='--apply';
+if($maintenance&&!getenv('MAINTENANCE_DB_USER')){fwrite(STDERR,"Para aplicar migraciones usa una conexión de mantenimiento exclusiva del proceso CLI.\n");exit(1);}
+$db=new PDO('pgsql:host='.($maintenance?(getenv('MAINTENANCE_DB_HOST')?:getenv('DB_HOST')):getenv('DB_HOST')).';port='.getenv('DB_PORT').';dbname='.getenv('DB_NAME'),
+ $maintenance?getenv('MAINTENANCE_DB_USER'):getenv('DB_USER'),$maintenance?(getenv('MAINTENANCE_DB_PASSWORD')?:''):getenv('DB_PASSWORD'),array(PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION));
+if($maintenance&&getenv('MAINTENANCE_DB_ROLE')){$db->exec('SET ROLE "'.str_replace('"','""',getenv('MAINTENANCE_DB_ROLE')).'"');}
 $files=glob(dirname(__DIR__).'/migrations/*.sql');sort($files);
 if($mode==='--plan'){
  $exists=$db->query("SELECT to_regclass('medic.schema_versions') IS NOT NULL")->fetchColumn();

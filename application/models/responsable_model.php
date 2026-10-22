@@ -31,7 +31,14 @@ class responsable_model extends CI_Model {
         }
     }
 
-    public function update_resp(){
+    public function update_resp()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('responsable',function() { return $this->update_resp_datos(); });
+    }
+
+    private function update_resp_datos()
+    {
         $resp=[
             'nombre_completo'=>$this->input->post('nombre'),
             'domicilio'=>strtoupper($this->input->post('domicilio')),

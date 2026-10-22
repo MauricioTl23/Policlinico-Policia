@@ -77,7 +77,7 @@ code,body,_=req(admin,'Paciente/guardarBeneficiario',dict(bform,ci=ci));check('C
 nobci=dict(bform,ci='',nombre='Bebe',paterno='Sin Ci',fechanac='2025-01-01',parentesco='HIJO(A)')
 code,body,_=req(reception,'Paciente/guardarBeneficiario',nobci);check('Recepción registra beneficiario sin CI',code==200 and count("SELECT count(*) FROM public.grupo_familiar WHERE nombre='Bebe' AND ci IS NULL")=='1')
 code,body,_=req(reception,'Paciente/guardarBeneficiario',nobci);check('Mismo titular, nombre y nacimiento no se duplica',code==422 and count("SELECT count(*) FROM public.grupo_familiar WHERE nombre='Bebe'")=='1')
-check('Directorios muestran los nuevos historiales',all(t.encode() in req(admin,p)[1] for p,t in (('Paciente/listasegurado',code_h),('Paciente/listabeneficiario',sql(cfg,'SELECT codigo FROM medic.historial WHERE id_historial='+bh)))))
+check('Directorios muestran los nuevos historiales',all(t.encode() in req(admin,'Paciente/tabla/'+p,{'search[value]':t,'length':'10'})[1] for p,t in (('asegurados',code_h),('beneficiarios',sql(cfg,'SELECT codigo FROM medic.historial WHERE id_historial='+bh)))))
 # Otros roles clínicos no pierden acceso a la lista, pero Recepción sigue sin las rutas clínicas.
 code,_,_=req(reception,'Usuarios');check('Recepción conserva sus restricciones',code==403)
 failed=[c for c in checks if not c['passed']]

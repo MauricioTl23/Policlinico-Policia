@@ -18,7 +18,10 @@ class ConsultaM extends MY_Controller {
             $permiso=false;
         if($this->session->userdata('login')==1){
             if($permiso){
+                $this->load->model('catalogo_model');
                 $med['med']=$this->consultam_model->dato_med();
+                $med['pendientes']=$this->consultam_model->pendientes_medicina((int)$this->session->userdata('historial')[0]);
+                $med['cie10']=$this->catalogo_model->cie10();
                 $this->load->view('templete/menu');
                 $this->load->view('consultam',$med);
 
@@ -41,7 +44,10 @@ class ConsultaM extends MY_Controller {
             $permiso=false;
         if($this->session->userdata('login')==1){
             if($permiso){
+            $this->load->model('catalogo_model');
             $med['med']=$this->consultam_model->dato_ped();
+            $med['pendientes']=$this->consultam_model->pendientes_pediatria((int)$this->session->userdata('historial')[0]);
+            $med['cie10']=$this->catalogo_model->cie10();
             $this->load->view('templete/menu');
             $this->load->view('consultaped',$med);
 

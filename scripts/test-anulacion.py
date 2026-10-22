@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Anulación y restauración de historiales abiertos por error (base aislada)."""
 from pathlib import Path
-import runpy,urllib.request,urllib.error,http.cookiejar,re
+import runpy,urllib.request,urllib.error,http.cookiejar,re,json
 ROOT=Path(__file__).resolve().parent.parent
 m=runpy.run_path(str(ROOT/'scripts/dev.py'),run_name='dev_module');cfg=m['settings']();sql=m['sql'];base=cfg['APP_BASE_URL'];request=m['request']
 checks=[]
@@ -39,7 +39,7 @@ code,body,_=req(admin,'Paciente/guardarAnulacion',{'motivo':'Se abrió el histor
 code,body,_=req(admin,'Paciente/guardarAnulacion',{'motivo':'Se abrió el historial de otra persona por error','confirmar':'SI'})
 check('Anular vuelve al directorio con aviso',code==200 and codigo.encode() in body and 'se anuló'.encode() in body and clean(body))
 check('El historial queda anulado con motivo y responsable',q("SELECT (anulado_at IS NOT NULL)||'|'||anulado_motivo||'|'||(anulado_por IS NOT NULL) FROM medic.historial WHERE id_historial="+hid)=='true|Se abrió el historial de otra persona por error|true' or q("SELECT (anulado_at IS NOT NULL)||'|'||anulado_motivo||'|'||(anulado_por IS NOT NULL) FROM medic.historial WHERE id_historial="+hid)=='t|Se abrió el historial de otra persona por error|t')
-code,body,_=req(admin,'Paciente/listaparticular');tabla=body.split(b'patient-directory')[-1]
+code,body,_=req(admin,'Paciente/tabla/particulares',{'search[value]':codigo});tabla=body
 check('El historial anulado sale de los directorios',codigo.encode() not in tabla)
 code,body,_=abrir(admin);check('El administrador es llevado a la lista de anulados al intentar abrirlo',code==200 and 'fue anulado'.encode() in body and b'Historiales anulados' in body)
 code,body,_=abrir(recep);check('Recepción recibe el aviso y vuelve al directorio',code==200 and 'fue anulado'.encode() in body and b'restaurarlo' not in body)
@@ -54,7 +54,7 @@ code,body,_=req(admin,'Estadisticas');check('Estadísticas siguen funcionando',c
 code,body,_=req(admin,'Paciente/restaurarHistorial/'+hid);check('Restaurar exige POST',code==405)
 code,body,_=req(recep,'Paciente/restaurarHistorial/'+hid,{});check('Recepción no puede restaurar',code==403)
 code,body,_=req(admin,'Paciente/restaurarHistorial/'+hid,{});check('Restaurar devuelve el historial',code==200 and 'se restauró'.encode() in body and q("SELECT anulado_at IS NULL AND anulado_motivo IS NULL AND anulado_por IS NULL FROM medic.historial WHERE id_historial="+hid) in ('t','true'))
-code,body,_=req(admin,'Paciente/listaparticular');check('El historial restaurado vuelve al directorio',codigo.encode() in body.split(b'patient-directory')[-1])
+code,body,_=req(admin,'Paciente/tabla/particulares',{'search[value]':codigo});check('El historial restaurado vuelve al directorio',json.loads(body)['recordsFiltered']==1)
 code,body,_=abrir(admin);check('El historial restaurado se abre otra vez',code==200 and ci.encode() in body)
 code,body,_=req(admin,'Paciente/restaurarHistorial/'+hid,{});check('Restaurar un historial no anulado avisa',code==200 and 'no está anulado'.encode() in body)
 code,body,_=req(admin,'Paciente/restaurarHistorial/abc',{});check('Identificador inválido da 404',code==404)

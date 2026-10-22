@@ -13,7 +13,7 @@ def attempt(user,password,c=None):
 def ok_login(body):return b'data-app-shell' in body
 def locked(code,body):return code==429 and 'bloqueó temporalmente'.encode() in body
 def rows(where='true'):return sql(cfg,"SELECT count(*) FROM public.accesos WHERE "+where)
-def reset():sql(cfg,'TRUNCATE public.accesos')
+def reset():m['maintenance_sql'](cfg,'TRUNCATE public.accesos')
 PW=cfg['DEV_PASSWORD'];ENF='enfermera@pconsultorio.test';MED='medico@pconsultorio.test'
 check('Los fallos del resto de la suite no se acercan al límite por equipo',int(rows("resultado='fallido'"))<40)
 reset()

@@ -4,6 +4,17 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 /** Server-side access rules matching the existing clinical navigation. */
 class MY_Controller extends CI_Controller
 {
+    public $edicion_versiones = null;
+
+    protected function capturar_edicion()
+    {
+        // Una validación fallida vuelve a mostrar la versión ORIGINAL, nunca autoriza datos viejos con una firma nueva.
+        if ($this->input->method()==='post') {
+            $value=$this->input->post('poli_edicion');$this->edicion_versiones=is_string($value)&&strlen($value)<=8192?$value:'';
+        } else {
+            $this->load->library('Edicion_segura');$this->edicion_versiones=$this->edicion_segura->versiones();
+        }
+    }
     public function __construct()
     {
         parent::__construct();
@@ -57,6 +68,22 @@ class MY_Controller extends CI_Controller
                 if (!in_array($history[1],array('PARTICULAR','ESTUDIANTE'),true)) { show_error('Este registro proviene del personal asegurado y no se edita desde este formulario.',403); }
             }
             if ($controller==='responsable'&&$method==='update'&&$history[1]==='ASEGURADO') { show_error('El contacto del asegurado proviene de su registro de personal.',403); }
+            // Nunca interpretar el formulario de otra pestaña usando la ficha actual de la sesión.
+            $post=$this->input->method()==='post';
+            $token=$post?$this->input->post('poli_historial'):$this->input->get('poli_historial');
+            if (!$post && $this->input->is_ajax_request()) { $token=$this->input->get_request_header('X-Poli-Historial'); }
+            $required=$post || $this->input->is_ajax_request() || ($controller==='impresion' && $method!=='index');
+            if (($required || $token!==null) && (!is_string($token) || $token==='' || !hash_equals(poli_contexto_historial(),$token))) {
+                $message='Cambió el paciente abierto o el formulario ya no es válido. No se guardaron cambios ni se generó el documento. Vuelve a abrir el historial del paciente que quieres atender.';
+                $this->output->set_header('Cache-Control: no-store, private');
+                if ($this->input->is_ajax_request()) {
+                    $this->output->set_status_header(409)->set_content_type('application/json')
+                        ->set_output(json_encode(array('error'=>'historial_cambiado','message'=>$message),JSON_UNESCAPED_UNICODE));
+                    $this->output->_display();exit;
+                }
+                show_error($message,409,'Revisa el paciente antes de continuar');
+            }
+            $this->capturar_edicion();
 
         }
     }

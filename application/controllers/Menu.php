@@ -23,6 +23,7 @@ class Menu extends MY_Controller {
 		$paciente=$historial->result_array()[0]['fk_id_paciente'];
         $this->session->unset_userdata('historial');
 		$this->session->set_userdata('historial',array($id,$tipo,$paciente));
+        $this->capturar_edicion();
     }
 
     public function datosPaciente($id){

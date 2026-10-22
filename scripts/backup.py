@@ -100,7 +100,8 @@ def canonical_constraints(items):
  # Restrict normalization to exact known arrays; changed roles or constraints still fail.
  known={
   ('medic','historial','historial_persona_coherente'):['PARTICULAR','ESTUDIANTE'],
-  ('public','users','users_rol_check'):['Administrador','Comandante','Registro','Revista','Medico General','Pediatra','Odontologo','Psicologo','Enfermera','Administrador Consultorio','Recepcion']
+  ('public','users','users_rol_check'):['Administrador','Comandante','Registro','Revista','Medico General','Pediatra','Odontologo','Psicologo','Enfermera','Administrador Consultorio','Recepcion'],
+  ('public','accesos','accesos_resultado_check'):['correcto','fallido','bloqueado','salida','desbloqueado']
  }
  result=[]
  for constraint in items:
@@ -116,15 +117,19 @@ def verify(c,cfg,archive):
  folder=Path(tempfile.mkdtemp(prefix='restore-',dir=LOCAL/'backup-work'));db='pconsultorio_restaura_'+secrets.token_hex(8);created=False
  admin=dict(cfg,DB_USER=c['verify_admin_user'],DB_HOST=c['verify_admin_host'],DB_NAME='postgres',DB_PASSWORD=os.environ.get('BACKUP_ADMIN_PASSWORD',cfg.get('BACKUP_ADMIN_PASSWORD','')))
  pg=Path(c['pg_bin'])
- def command(sql):return call([pg/'psql',*conn(admin),'-X','-v','ON_ERROR_STOP=1','-At','-d','postgres','-c',sql],env_for(admin))
+ def command(sql,database='postgres'):return call([pg/'psql',*conn(admin),'-X','-v','ON_ERROR_STOP=1','-At','-d',database,'-c',sql],env_for(admin))
  try:
   crypto(c,'decrypt',archive,folder/'package.tar');safe_unpack(folder/'package.tar',folder)
   manifest=read_json(folder/'manifest.json')
   if manifest.get('format')!=1 or sha(folder/'database.dump')!=manifest.get('dump_sha256'):raise BackupError('El contenido del respaldo no coincide con su manifiesto.')
   call([pg/'pg_restore','--list',folder/'database.dump'])
-  owner='"'+cfg['DB_USER'].replace('"','""')+'"';command('CREATE DATABASE "'+db+'" OWNER '+owner+' TEMPLATE template0');created=True
+  owner_name=manifest.get('database_owner',cfg['DB_USER'])
+  if not isinstance(owner_name,str) or not re.fullmatch(r'[a-zA-Z_][a-zA-Z0-9_]{0,62}',owner_name):raise BackupError('Propietario de la base de respaldo no válido.')
+  owner='"'+owner_name+'"';command('CREATE DATABASE "'+db+'" OWNER '+owner+' TEMPLATE template0');created=True
   target=dict(cfg,DB_NAME=db)
-  call([pg/'pg_restore',*conn(target),'-d',db,'--no-owner','--no-privileges','--single-transaction','--exit-on-error',folder/'database.dump'],env_for(target))
+  call([pg/'pg_restore',*conn(admin),'--role='+owner_name,'-d',db,'--no-owner','--no-privileges','--single-transaction','--exit-on-error',folder/'database.dump'],env_for(admin))
+  reader='"'+cfg['DB_USER'].replace('"','""')+'"'
+  command('REVOKE ALL ON DATABASE "'+db+'" FROM PUBLIC; GRANT CONNECT ON DATABASE "'+db+'" TO '+reader+'; GRANT USAGE ON SCHEMA public,medic TO '+reader+'; GRANT SELECT ON ALL TABLES IN SCHEMA public,medic TO '+reader+'; GRANT SELECT ON ALL SEQUENCES IN SCHEMA public,medic TO '+reader,db)
   if manifest.get('source_commit'):
    commit=manifest['source_commit']
    if not isinstance(commit,str) or not re.fullmatch(r'[a-f0-9]{40,64}',commit) or not (folder/'source.bundle').is_file() or sha(folder/'source.bundle')!=manifest.get('source_sha256'):raise BackupError('La copia del código no coincide con su manifiesto.')

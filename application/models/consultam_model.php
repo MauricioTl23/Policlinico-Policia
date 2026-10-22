@@ -34,7 +34,14 @@ class consultam_model extends CI_Model {
         return $res->result_array();
     }
 
-    public function update_med(){
+    public function update_med()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('consulta_m',function() { return $this->update_med_datos(); });
+    }
+
+    private function update_med_datos()
+    {
         $med=[
             'subjetivo'=>$this->input->post('subjet2'),
             'objetivo' =>$this->input->post('objet2'),
@@ -47,7 +54,14 @@ class consultam_model extends CI_Model {
             return $this->db->update('medic.consulta_m',$med);
     }
 
-    public function update_ped(){
+    public function update_ped()
+    {
+        $this->load->library('Edicion_segura');
+        return $this->edicion_segura->guardar('consulta_m',function() { return $this->update_ped_datos(); });
+    }
+
+    private function update_ped_datos()
+    {
         $med=[
             'subjetivo'=>$this->input->post('subjet2'),
             'objetivo' =>$this->input->post('objet2'),
@@ -135,5 +149,20 @@ class consultam_model extends CI_Model {
         //$row=$query->row();
         $res=$this->db->query($query,array($idh,$fec));
         return $res->result_array();
+    }
+
+    /** Signos vitales de los últimos 30 días que aún no tienen consulta de medicina. */
+    public function pendientes_medicina($idh){
+        return $this->db->query("SELECT id_signo,sv.fecha,talla,peso,temperatura,fc,fr,pa
+        FROM medic.consulta_signo_vital sv left join medic.consulta_m m on (sv.id_signo= m.fk_id_consulta_sv)
+        where m.fk_id_consulta_sv is null and date(sv.fecha)>= now() - '30 days'::interval
+         and sv.fk_id_historial=?",array((int)$idh))->result();
+    }
+    /** Signos vitales de hoy que aún no tienen consulta de pediatría. */
+    public function pendientes_pediatria($idh){
+        return $this->db->query('SELECT id_signo,sv.fecha,talla,peso,temperatura,fc,fr,pa
+        FROM medic.consulta_signo_vital sv left join medic.consulta_m m on (sv.id_signo= m.fk_id_consulta_sv)
+        where m.fk_id_consulta_sv is null and date(sv.fecha)=DATE(now()) and
+          sv.fk_id_historial=?',array((int)$idh))->result();
     }
 }

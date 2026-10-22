@@ -4,9 +4,9 @@ $method = strtolower($this->uri->segment(2) ?: 'index');
 $role = (string) $this->session->userdata('rol');
 $name = (string) $this->session->userdata('completo');
 $firstName = trim((string) $this->session->userdata('nombre'));
-$titles = ['bitacora'=>'Bitácora de actividad','respaldos'=>'Respaldos','usuarios'=>'Usuarios','cuenta'=>'Mi contraseña','estadisticas'=>'Estadísticas','login'=>'Resumen de hoy','paciente'=>'Directorio de pacientes','informe'=>'Informes de atención','menu'=>'Datos del paciente','responsable'=>'Persona responsable','antecedente'=>'Antecedentes clínicos','familiar'=>'Grupo familiar','fisico'=>'Examen físico','consultam'=>'Consulta médica','bucal'=>'Examen bucal','odontograma'=>'Odontograma','consultao'=>'Consulta odontológica','hpsicologia'=>'Evaluación psicológica','consultap'=>'Consulta psicológica','impresion'=>'Imprimir historial'];
+$titles = ['bitacora'=>'Bitácora de actividad','respaldos'=>'Respaldos','usuarios'=>'Usuarios','cuenta'=>'Mi contraseña','ayuda'=>'Ayuda','estadisticas'=>'Estadísticas','login'=>'Resumen de hoy','paciente'=>'Directorio de pacientes','informe'=>'Informes de atención','menu'=>'Datos del paciente','responsable'=>'Persona responsable','antecedente'=>'Antecedentes clínicos','familiar'=>'Grupo familiar','fisico'=>'Examen físico','consultam'=>'Consulta médica','bucal'=>'Examen bucal','odontograma'=>'Odontograma','consultao'=>'Consulta odontológica','hpsicologia'=>'Evaluación psicológica','consultap'=>'Consulta psicológica','impresion'=>'Imprimir historial'];
 $title = $titles[$controller] ?? 'Atención clínica';
-$descriptions = ['bitacora'=>'Consulta quién realizó cada cambio, cuándo y en qué registro.','respaldos'=>'Revisa las copias automáticas y guarda una copia externa cuando lo necesites.','usuarios'=>'Administra las cuentas y los permisos del equipo de salud.','cuenta'=>'Mantén tu acceso seguro con una contraseña personal.','estadisticas'=>'Una visión clara de la actividad clínica para apoyar la gestión del policonsultorio.','login'=>'Tu espacio de trabajo para una atención más cercana.','paciente'=>'Encuentra un paciente, abre su historial o registra una nueva atención.','informe'=>'Consulta la actividad de tu especialidad y prepara tus reportes.','menu'=>'Consulta la identificación y los datos de contacto del paciente.','responsable'=>'Mantén a mano el contacto de la persona responsable.','antecedente'=>'Toda la información relevante para la atención del paciente.','familiar'=>'Consulta y registra la información del entorno familiar.','impresion'=>'Elige las secciones que quieres incluir en el documento.'];
+$descriptions = ['bitacora'=>'Consulta quién realizó cada cambio, cuándo y en qué registro.','respaldos'=>'Revisa las copias automáticas y guarda una copia externa cuando lo necesites.','usuarios'=>'Administra las cuentas y los permisos del equipo de salud.','cuenta'=>'Mantén tu acceso seguro con una contraseña personal.','ayuda'=>'Pasos cortos para las tareas de cada día, según tu rol.','estadisticas'=>'Una visión clara de la actividad clínica para apoyar la gestión del policonsultorio.','login'=>'Tu espacio de trabajo para una atención más cercana.','paciente'=>'Encuentra un paciente, abre su historial o registra una nueva atención.','informe'=>'Consulta la actividad de tu especialidad y prepara tus reportes.','menu'=>'Consulta la identificación y los datos de contacto del paciente.','responsable'=>'Mantén a mano el contacto de la persona responsable.','antecedente'=>'Toda la información relevante para la atención del paciente.','familiar'=>'Consulta y registra la información del entorno familiar.','impresion'=>'Elige las secciones que quieres incluir en el documento.'];
 $description = $descriptions[$controller] ?? 'Registra la atención y consulta la información del historial seleccionado.';
 $patientList = ['listasegurado'=>'Asegurados','listabeneficiario'=>'Beneficiarios','listaparticular'=>'Particulares y estudiantes'];
 if ($controller === 'paciente') { $title = $patientList[$method] ?? $title; }
@@ -24,13 +24,12 @@ if(in_array($role,['Psicologo','Administrador Consultorio'],true)) { $reports['i
 $history = $this->session->userdata('historial');
 $record = null; $patient = null;
 if ($clinical_context && is_array($history) && isset($history[0],$history[1],$history[2])) {
-    $record = $this->db->where('id_historial',(int)$history[0])->get('medic.historial')->row_array();
-    $table = $history[1]==='ASEGURADO' ? 'public.personal' : ($history[1]==='BENEFICIARIO' ? 'public.grupo_familiar' : 'medic.paciente');
-    $key = $table==='medic.paciente' ? 'id_paciente' : 'id';
-    $patient = $this->db->where($key,(int)$history[2])->get($table)->row_array();
+    $CI =& get_instance();
+    $CI->load->model('paciente_model');
+    list($record, $patient) = $CI->paciente_model->contexto($history);
 }
 $nav = function($label,$path,$icon,$active=false) {
-    echo '<a class="side-link'.($active?' is-active':'').'" href="'.html_escape(base_url($path)).'"'.($active?' aria-current="page"':'').'><i class="fas fa-'.$icon.'" aria-hidden="true"></i><span>'.html_escape($label).'</span>'.($active?'<span class="nav-dot" aria-hidden="true"></span>':'').'</a>';
+    echo '<a class="side-link'.($active?' is-active':'').'" href="'.html_escape(poli_historial_url($path)).'"'.($active?' aria-current="page"':'').'><i class="fas fa-'.$icon.'" aria-hidden="true"></i><span>'.html_escape($label).'</span>'.($active?'<span class="nav-dot" aria-hidden="true"></span>':'').'</a>';
 };
 $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 ?>
@@ -40,6 +39,8 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
     <meta charset="utf-8">
     <meta name="poli-csrf-name" content="<?=html_escape($this->security->get_csrf_token_name())?>">
     <meta name="poli-csrf-token" content="<?=html_escape($this->security->get_csrf_hash())?>">
+    <meta name="poli-edicion" content="<?=html_escape(poli_versiones_edicion())?>">
+    <meta name="poli-historial" content="<?=html_escape(poli_contexto_historial())?>">
     <meta name="poli-session-minutes" content="<?=(int)($this->config->item('sess_expiration')/60)?>">
     <meta name="poli-base-url" content="<?=html_escape(base_url())?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -57,7 +58,7 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
     <link rel="stylesheet" href="<?=asset_url('assets/css/historial.css')?>">
 <?php if(in_array($controller,array('usuarios','cuenta'),true)): ?><link rel="stylesheet" href="<?=asset_url('assets/css/usuarios.css')?>"><?php endif; ?>
 <?php if($controller==='estadisticas'): ?><link rel="stylesheet" href="<?=asset_url('assets/css/estadisticas.css')?>"><?php endif; ?>
-<?php if($isAlta || $controller==='impresion'): ?><link rel="stylesheet" href="<?=asset_url('assets/css/alta.css')?>"><?php endif; ?>
+<?php if($isAlta || in_array($controller,array('impresion','ayuda'),true)): ?><link rel="stylesheet" href="<?=asset_url('assets/css/alta.css')?>"><?php endif; ?>
 <link rel="stylesheet" href="<?=asset_url('assets/css/identidad.css')?>">
 </head>
 <body class="clinical-app" data-app-shell>
@@ -78,6 +79,7 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
         <?php if($role==='Administrador Consultorio') { $nav('Respaldos','Respaldos','database',$controller==='respaldos'); } ?>
         <?php if($role==='Administrador Consultorio') { $nav('Bitácora','Bitacora','history',$controller==='bitacora'); } ?>
         <?php $nav('Mi contraseña','Cuenta','key',$controller==='cuenta'); ?>
+        <?php $nav('Ayuda','Ayuda','life-ring',$controller==='ayuda'); ?>
         <div class="nav-label nav-label-spaced">PACIENTES</div>
         <?php $nav('Asegurados','Paciente/listasegurado','id-card',$controller==='paciente' && in_array($method,['listasegurado','nuevoasegurado','guardarasegurado'],true)); ?>
         <?php $nav('Beneficiarios','Paciente/listabeneficiario','users',$controller==='paciente' && in_array($method,['listabeneficiario','nuevobeneficiario','guardarbeneficiario'],true)); ?>
@@ -122,6 +124,15 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
 <div class="app-body">
     <header class="app-topbar">
         <div class="topbar-location"><button class="icon-button nav-toggle" type="button" aria-label="Abrir menú" aria-controls="app-navigation" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button><span>Atención clínica <i class="fas fa-chevron-right" aria-hidden="true"></i> <strong><?=html_escape($clinical_context?'Historial clínico':($controller==='informe'?'Informes':'Espacio de trabajo'))?></strong></span></div>
+        <div class="global-search" role="search">
+            <label for="buscador-global" class="sr-only">Buscar paciente por nombre, CI o número de historial</label>
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input type="search" id="buscador-global" class="form-control" placeholder="Buscar paciente…" autocomplete="off" spellcheck="false" maxlength="100" role="combobox" aria-expanded="false" aria-controls="buscador-lista" aria-autocomplete="list" aria-describedby="buscador-ayuda">
+            <kbd class="search-key" aria-hidden="true">/</kbd>
+            <span id="buscador-ayuda" class="sr-only">Escribe al menos dos caracteres (nombre, CI o historial). Usa las flechas para elegir un resultado y Enter para abrir su historial. Pulsa la tecla barra diagonal para llegar a este campo.</span>
+            <ul id="buscador-lista" class="search-results" role="listbox" aria-label="Resultados de la búsqueda" hidden></ul>
+            <div class="sr-only" role="status" aria-live="polite" id="buscador-estado"></div>
+        </div>
         <div class="topbar-user"><button type="button" class="icon-button theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro" title="Modo oscuro"><i class="fas fa-moon theme-moon" aria-hidden="true"></i><i class="fas fa-sun theme-sun" aria-hidden="true"></i></button><span class="avatar" aria-hidden="true"><?=html_escape(mb_strtoupper(mb_substr($firstName ?: $name,0,1)))?></span><span class="user-details"><strong><?=html_escape(trim($this->session->userdata('nombre').' '.$this->session->userdata('paterno')))?></strong><small><?=html_escape($role==='Recepcion'?'Recepción':$role)?></small></span><form method="post" action="<?=base_url('Login/salir')?>" style="display:inline;margin:0"><?=poli_csrf_field()?><button type="submit" class="icon-button sign-out" aria-label="Cerrar sesión" title="Cerrar sesión"><i class="fas fa-sign-out-alt" aria-hidden="true"></i></button></form></div>
     </header>
     <main id="main-content" class="app-main" tabindex="-1">
