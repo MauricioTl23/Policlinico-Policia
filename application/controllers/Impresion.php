@@ -74,6 +74,8 @@ class Impresion extends MY_Controller {
             $this->fisico($pdf);
         if($this->input->post('bucal'))
             $this->bucal($pdf);
+        if($this->input->post('odontograma'))
+            $this->odonto($pdf);
 
         $pdf->Output('D','Historial.pdf');
     }
@@ -104,6 +106,13 @@ class Impresion extends MY_Controller {
             'Abdomen'=>'abdomen','Genitourinario'=>'genitour','Extremidades'=>'extremidad','Estado de conciencia'=>'conciencia','Otros (especificar)'=>'otro');
         $pares=array();foreach($campos as $etiqueta=>$clave){ $pares[$etiqueta]=$fis[$clave]; }
         $pdf->campos($pares,2);
+        return $pdf;
+    }
+
+    private function odonto($pdf){
+        $pdf->AddPage();
+        $pdf->seccion('Odontograma');
+        $pdf->odontograma($this->odontograma_model->datos_od());
         return $pdf;
     }
 

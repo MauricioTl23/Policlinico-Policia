@@ -83,3 +83,6 @@
   .modal-body,.modal-header,.modal-footer{padding-left:18px;padding-right:18px}
 }
 @media (max-width:1250px){.odonto-board{zoom:.86}}
+
+.print-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.print-options .alta-choice{margin:0}

@@ -202,6 +202,109 @@ class PdfPoli extends FPDF
         $volcar();
     }
 
+    /** Polígono relleno con borde fino (FPDF no lo trae). $pts: array(array(x,y), ...) en milímetros. */
+    function poligono($pts, $relleno = true)
+    {
+        $ops = '';
+        foreach ($pts as $i => $pt) {
+            $ops .= sprintf('%.2F %.2F %s ', $pt[0] * $this->k, ($this->h - $pt[1]) * $this->k, $i === 0 ? 'm' : 'l');
+        }
+        $this->_out($ops.($relleno ? 'b' : 's'));
+    }
+
+    /** Pieza dental de cinco zonas: centro y cuatro caras, coloreadas según su estado. */
+    protected function pieza($x, $y, $s, $d)
+    {
+        $i = $s / 3;
+        $colores = array('white' => array(255,255,255), 'red' => $this->rojo, 'blue' => array(31,100,200));
+        $cara = function ($clave) use ($d, $colores) { return $colores[isset($d[$clave]) && isset($colores[$d[$clave]]) ? $d[$clave] : 'white']; };
+        $this->color($this->gris, 'draw'); $this->SetLineWidth(0.15);
+        $zonas = array(
+            'ar' => array(array($x,$y), array($x+$s,$y), array($x+$s-$i,$y+$i), array($x+$i,$y+$i)),
+            'de' => array(array($x+$s,$y), array($x+$s,$y+$s), array($x+$s-$i,$y+$s-$i), array($x+$s-$i,$y+$i)),
+            'ab' => array(array($x+$s,$y+$s), array($x,$y+$s), array($x+$i,$y+$s-$i), array($x+$s-$i,$y+$s-$i)),
+            'iz' => array(array($x,$y+$s), array($x,$y), array($x+$i,$y+$i), array($x+$i,$y+$s-$i)),
+            'sup' => array(array($x+$i,$y+$i), array($x+$s-$i,$y+$i), array($x+$s-$i,$y+$s-$i), array($x+$i,$y+$s-$i)),
+        );
+        foreach ($zonas as $clave => $pts) { $this->color($cara($clave), 'fill'); $this->poligono($pts); }
+    }
+
+    /** Odontograma completo (dientes permanentes y de leche) con leyenda y tabla de hallazgos. */
+    function odontograma($piezas)
+    {
+        $por = array(); foreach ($piezas as $p) { $por[(string)$p['diente']] = $p; }
+        $codigos = array('CORONA NECESARIA'=>'CN','CORONA REALIZADA'=>'CR','EXTRACCION NECESARIA'=>'XN','EXTRACCION REALIZADA'=>'XR','ENDODONCIA NECESARIA'=>'EN','ENDODONCIA REALIZADA'=>'ER',
+            'SELLANTE REALIZADO'=>'SR','SELLANTE NECESARIO'=>'SN','PROTESIS TOTAL NECESARIA'=>'PTN','PROTESIS TOTAL REALIZADA'=>'PTR','PROTESIS FIJA REALIZADA I'=>'PFR-I',
+            'PROTESIS FIJA REALIZADA F'=>'PFR-F','PROTESIS REALIZADA'=>'PR','PROTESIS REMOVIBLE REALIZADA I'=>'PRR-I','PROTESIS REMOVIBLE REALIZADA F'=>'PRR-F',
+            'PROTESIS FIJA NECESARIA I'=>'PFN-I','PROTESIS FIJA NECESARIA F'=>'PFN-F','PROTESIS REMOVIBLE NECESARIA I'=>'PRN-I','PROTESIS REMOVIBLE NECESARIA F'=>'PRN-F','PROTESIS NECESARIA'=>'PN');
+        $grupos = array(
+            array(array(18,17,16,15,14,13,12,11), array(21,22,23,24,25,26,27,28)),
+            array(array(55,54,53,52,51), array(61,62,63,64,65)),
+            array(array(85,84,83,82,81), array(71,72,73,74,75)),
+            array(array(48,47,46,45,44,43,42,41), array(31,32,33,34,35,36,37,38)),
+        );
+        $cw = 11; $s = 8; $hueco = 8; $presentes = array();
+        $this->espacio(110);
+        $this->Ln(1);
+        foreach ($grupos as $g) {
+            $ancho = (count($g[0]) + count($g[1])) * $cw + $hueco;
+            $x0 = $this->lMargin + ($this->areaUtil() - $ancho) / 2; $y = $this->GetY();
+            $x = $x0;
+            foreach (array($g[0], $g[1]) as $mitad => $dientes) {
+                foreach ($dientes as $n) {
+                    $d = isset($por[(string)$n]) ? $por[(string)$n] : array();
+                    $this->SetXY($x, $y); $this->color($this->gris); $this->SetFont('Arial', 'B', 6.5);
+                    $this->Cell($cw, 3.5, (string)$n, 0, 0, 'C');
+                    $this->pieza($x + ($cw - $s) / 2, $y + 4, $s, $d);
+                    $estado = isset($d['estado']) ? mb_strtoupper(trim($d['estado']), 'UTF-8') : 'NORMAL';
+                    if ($estado !== 'NORMAL' && $estado !== '') {
+                        $cod = isset($codigos[$estado]) ? $codigos[$estado] : '*'; $presentes[$cod] = $estado;
+                        $this->color($this->rojo); $this->SetFont('Arial', 'B', 5.5);
+                        $this->SetXY($x, $y + 12.4); $this->Cell($cw, 3, $cod, 0, 0, 'C');
+                    }
+                    $x += $cw;
+                }
+                $x += $hueco;
+            }
+            $this->SetY($y + 18);
+        }
+        $this->Ln(1);
+        // Leyenda de colores
+        $x = $this->lMargin; $y = $this->GetY();
+        $leyenda = array(array(array(255,255,255), 'Sano'), array($this->rojo, 'Requiere tratamiento'), array(array(31,100,200), 'Tratamiento realizado'));
+        $this->SetFont('Arial', '', 7.5);
+        foreach ($leyenda as $l) {
+            $this->color($l[0], 'fill'); $this->color($this->gris, 'draw'); $this->Rect($x, $y + 0.6, 4, 4, 'DF');
+            $this->SetXY($x + 5.5, $y); $this->color($this->texto);
+            $w = $this->GetStringWidth($this->t($l[1])) + 3; $this->Cell($w, 5.2, $this->t($l[1]), 0, 0, 'L');
+            $x += 5.5 + $w + 6;
+        }
+        $this->SetXY($this->lMargin, $y + 8);
+        // Hallazgos
+        $nombres = array('sup' => 'Centro', 'ar' => 'Arriba', 'ab' => 'Abajo', 'iz' => 'Izquierda', 'de' => 'Derecha');
+        $filas = array();
+        foreach ($piezas as $p) {
+            $caras = array();
+            foreach ($nombres as $k => $nombre) {
+                if (isset($p[$k]) && $p[$k] === 'red') { $caras[] = $nombre.': requiere'; }
+                elseif (isset($p[$k]) && $p[$k] === 'blue') { $caras[] = $nombre.': realizado'; }
+            }
+            $estado = mb_strtoupper(trim((string)$p['estado']), 'UTF-8');
+            if ($caras || ($estado !== 'NORMAL' && $estado !== '')) {
+                $filas[] = array('diente' => $p['diente'], 'estado' => ($estado === 'NORMAL' ? '' : str_replace(array('Extraccion','Protesis'), array('Extracción','Prótesis'), mb_convert_case(mb_strtolower($estado, 'UTF-8'), MB_CASE_TITLE, 'UTF-8'))),
+                    'codigo' => isset($codigos[$estado]) ? $codigos[$estado] : '', 'caras' => implode(' · ', $caras));
+            }
+        }
+        usort($filas, function ($a, $b) { return (int)$a['diente'] <=> (int)$b['diente']; });
+        $this->seccion('Hallazgos por pieza');
+        $this->tabla(array(
+            array('t' => 'Pieza', 'w' => 12, 'k' => 'diente'),
+            array('t' => 'Estado', 'w' => 52, 'k' => 'estado'),
+            array('t' => 'Código', 'w' => 16, 'k' => 'codigo'),
+            array('t' => 'Caras marcadas', 'w' => 70, 'k' => 'caras'),
+        ), $filas, array('vacio' => 'Sin hallazgos: todas las piezas están registradas como sanas.'));
+    }
+
     /** Aviso de lista vacía. */
     function aviso($texto)
     {

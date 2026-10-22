@@ -60,6 +60,13 @@ code,body,h=pdf(admin,'Impresion/consulta_Pediat',{'fecini':'2020-01-01'});t=tex
 check('Pediatría sin consultas muestra aviso y no falla',valid(code,body) and b'No hay consultas' in t)
 code,body,h=pdf(admin,'Impresion/consulta_medica',{'fecini':'no-es-fecha'});check('Fecha inválida se rechaza sin generar un PDF roto',code==422 and not body.startswith(b'%PDF'))
 code,body,h=pdf(admin,'Impresion/consulta_medica',{'fecini':'2999-01-01'});check('Fecha futura se rechaza',code==422)
+# Odontograma en el historial
+abrir(odonto);code,body,h=req(odonto,'Odontograma/update',{'idodont':tooth,'estado':'EXTRACCION NECESARIA','centro':'REQUIERE','arriba':'NORMAL','abajo':'REALIZADO','izquierda':'NORMAL','derecha':'NORMAL'})
+code,body,h=pdf(admin,'Impresion/prueba',{'odontograma':'on'});t=text_of(body)
+check('Odontograma: PDF válido con la rejilla de piezas y sus hallazgos',valid(code,body) and b'ODONTOGRAMA' in t and b'HALLAZGOS POR PIEZA' in t and b'Extracci\xf3n Necesaria' in t and b' XN' in t.replace(b'(XN)',b' XN'))
+check('Odontograma: dibuja las 52 piezas con su numeración',all((b'('+n+b')') in t for n in (b'18',b'11',b'28',b'48',b'38',b'55',b'65',b'85',b'75')))
+check('Odontograma: incluye la leyenda de colores',b'Requiere tratamiento' in t and b'Tratamiento realizado' in t)
+code,body,h=pdf(admin,'Impresion/prueba',{});check('Sin marcar odontograma no se incluye',b'ODONTOGRAMA' not in text_of(body))
 # Hoja de psicología
 pid_psi=q("SELECT id_psicologia FROM medic.historial_psi WHERE fk_id_historial="+hid+" LIMIT 1")
 code,body,h=pdf(psico,'Impresion/hojapsi/'+pid_psi);t=text_of(body)
