@@ -53,9 +53,8 @@
 <hr>
 <div class="card directory-card" id="patient-directory">
   <div class="card-header  ">
-  <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-  Registrar paciente
-</button>
+  <div class="directory-actions"><a class="btn btn-primary" href="<?=base_url('Paciente/nuevoBeneficiario')?>"><i class="fas fa-user-plus" aria-hidden="true"></i> Registrar nuevo beneficiario</a>
+    <button type="button" class="btn btn-light" data-toggle="modal" data-target="#exampleModal">Abrir historial de un beneficiario ya registrado</button></div>
 <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
@@ -96,7 +95,7 @@
                 var reg=document.getElementsByClassName('reg');
                 for(var i=0;i<reg.length;i++){
                     reg[i].addEventListener('click',function(e){
-                        if(!confirm('seguro de Crear Historial')){
+                        if(!confirm('¿Crear el historial clínico de este paciente?')){
                             e.preventDefault();
                         }
                     });
@@ -170,31 +169,31 @@
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="talla">Talla[cm]:</label>
+                  <label for="talla">Talla (cm)</label>
                   <input type="number" class="form-control" id="talla" name="talla" required placeholder="centimetros" min=0 max=400 value=0>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="peso">Peso[kg]:</label>
+                  <label for="peso">Peso (kg)</label>
                   <input type="number" class="form-control" id="peso" name="peso" required placeholder="Kilogramos" min=0.00 max=300.00 step=0.01 value=0>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="tempt">Temperatura[*C]:</label>
+                  <label for="tempt">Temperatura (°C)</label>
                   <input type="number" class="form-control" id="tempt" name="tempt" required placeholder="°C" min=0.0 max=100.0 step=0.1 value=0>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fc">Frecuencia Cardiaca:</label>
+                  <label for="fc">Frecuencia cardíaca (lpm)</label>
                   <input type="number" class="form-control" id="fc" name="fc" required placeholder="lpm" min=0 max=200  value=0>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="pa">Presion Arterial(00/00):</label>
+                  <label for="pa">Presión arterial (mmHg)</label>
                   <input type="text" class="form-control" id="pa" name="pa" required placeholder="00/00 mmHg"  value='00/00' pattern='[0-9]{2,3}/[0-9]{2,3}'>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fr">Frecuencia Respiratoria:</label>
+                  <label for="fr">Frecuencia respiratoria (rpm)</label>
                   <input type="number" class="form-control" id="fr" name="fr" required placeholder="rpm" min=0 max=100  value=0>
                 </div>
               </div>

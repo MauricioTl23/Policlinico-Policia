@@ -10,6 +10,9 @@ $descriptions = ['bitacora'=>'Consulta quién realizó cada cambio, cuándo y en
 $description = $descriptions[$controller] ?? 'Registra la atención y consulta la información del historial seleccionado.';
 $patientList = ['listasegurado'=>'Asegurados','listabeneficiario'=>'Beneficiarios','listaparticular'=>'Particulares y estudiantes'];
 if ($controller === 'paciente') { $title = $patientList[$method] ?? $title; }
+$altaMethods = ['nuevoasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'guardarasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'nuevobeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.'],'guardarbeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.']];
+$isAlta = $controller === 'paciente' && isset($altaMethods[$method]);
+if ($isAlta) { list($title, $description) = $altaMethods[$method]; }
 $reports=[];
 if(in_array($role,['Medico General','Administrador Consultorio'],true)) { $reports['informe_med']='Medicina general'; $reports['informe_est']='Estudiantes'; }
 if(in_array($role,['Pediatra','Administrador Consultorio'],true)) { $reports['informe_ped']='Pediatría'; }
@@ -42,9 +45,10 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
     <link rel="stylesheet" href="<?=base_url('assets/css/all.css')?>">
     <link rel="stylesheet" href="<?=base_url('assets/css/jquery.dataTables.min.css')?>">
     <link rel="stylesheet" href="<?=base_url('assets/css/odonto.css')?>">
-    <link rel="stylesheet" href="<?=base_url('assets/css/clinico.css')?>?v=2">
+    <link rel="stylesheet" href="<?=base_url('assets/css/clinico.css')?>?v=3">
 <?php if(in_array($controller,array('usuarios','cuenta'),true)): ?><link rel="stylesheet" href="<?=base_url('assets/css/usuarios.css')?>"><?php endif; ?>
 <?php if($controller==='estadisticas'): ?><link rel="stylesheet" href="<?=base_url('assets/css/estadisticas.css')?>?v=1"><?php endif; ?>
+<?php if($isAlta): ?><link rel="stylesheet" href="<?=base_url('assets/css/alta.css')?>?v=1"><?php endif; ?>
 </head>
 <body class="clinical-app" data-app-shell>
 <a class="skip-link" href="#main-content">Ir al contenido</a>
@@ -65,8 +69,8 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
         <?php if($role==='Administrador Consultorio') { $nav('Bitácora','Bitacora','history',$controller==='bitacora'); } ?>
         <?php $nav('Mi contraseña','Cuenta','key',$controller==='cuenta'); ?>
         <div class="nav-label nav-label-spaced">PACIENTES</div>
-        <?php $nav('Asegurados','Paciente/listasegurado','id-card',$controller==='paciente' && $method==='listasegurado'); ?>
-        <?php $nav('Beneficiarios','Paciente/listabeneficiario','users',$controller==='paciente' && $method==='listabeneficiario'); ?>
+        <?php $nav('Asegurados','Paciente/listasegurado','id-card',$controller==='paciente' && in_array($method,['listasegurado','nuevoasegurado','guardarasegurado'],true)); ?>
+        <?php $nav('Beneficiarios','Paciente/listabeneficiario','users',$controller==='paciente' && in_array($method,['listabeneficiario','nuevobeneficiario','guardarbeneficiario'],true)); ?>
         <?php $nav('Particulares y estudiantes','Paciente/listaparticular','user-friends',$controller==='paciente' && $method==='listaparticular'); ?>
         <?php if($reports): ?>
         <details class="nav-group" <?=$controller==='informe'?'open':''?>>

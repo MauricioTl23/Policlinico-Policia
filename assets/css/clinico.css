@@ -2026,3 +2026,5 @@ the table alone scrolls on phones. */
 .entrada-feedback[hidden]{display:none}
 .entrada-hint{display:block;color:#657571;font-size:12px;margin-top:6px}
 .workspace-content .entrada-invalid{border-color:#b44747;box-shadow:0 0 0 2px #b4474712}
+
+.directory-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}

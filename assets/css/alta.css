@@ -1,0 +1,33 @@
+/* Formularios de alta de asegurados y beneficiarios; usa los colores de clinico.css. */
+.alta-form{max-width:1040px}
+.alta-back{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;font-weight:650;font-size:14px;color:var(--teal)}
+.alta-back:hover{color:var(--teal-hover);text-decoration:none}
+.alta-section{margin-bottom:20px}
+.alta-title{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:19px;font-weight:700;color:var(--ink)}
+.alta-step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--nav);font-size:14px;font-weight:700;flex:none}
+.alta-optional{margin-left:auto;padding:3px 10px;border-radius:999px;background:var(--canvas);color:var(--muted);font-size:12px;font-weight:600}
+.alta-hint{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.55}
+.alta-hint b{color:var(--teal)}
+.alta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 22px}
+.alta-grid label,.alta-search label{display:block;margin:0 0 7px;font-size:13px;font-weight:650;color:var(--ink)}
+.alta-grid small{display:block;margin-top:6px;color:var(--muted);font-size:12.5px}
+.alta-wide{grid-column:1/-1}
+.alta-form .form-control{height:44px;border-radius:10px;border:1px solid var(--line);font-size:15px}
+.alta-form .form-control:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(33,109,101,.15)}
+.alta-form .form-control.is-invalid{border-color:#c25252;background-image:none}
+.alta-error{display:block;margin-top:6px;color:#a13535;font-size:13px;font-weight:600}
+.alta-actions{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 30px}
+.alta-actions .btn{padding:12px 22px;font-size:14px}
+.alta-search{display:flex;flex-wrap:wrap;align-items:stretch;gap:12px}
+.alta-search .form-control{flex:1 1 260px;max-width:420px}
+.alta-search .btn{height:44px}
+.alta-empty{margin:18px 0 0;padding:14px 16px;border-radius:12px;background:#fdf6e8;color:#7a5a12;font-size:14px}
+.alta-choices{border:0;padding:0;margin:14px 0 0}
+.alta-choice{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:#f7faf8;cursor:pointer}
+.alta-choice:hover{border-color:var(--teal)}
+.alta-choice input{width:18px;height:18px;accent-color:var(--teal);flex:none}
+.alta-choice strong{display:block;color:var(--ink)}
+.alta-choice small{color:var(--muted)}
+.alta-choice:has(input:checked){border-color:var(--teal);background:#edf5f0}
+@media (max-width:1000px){.alta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.alta-grid{grid-template-columns:1fr}.alta-search .form-control,.alta-search .btn{flex:1 1 100%;max-width:none}.alta-actions .btn{flex:1 1 100%;text-align:center}}

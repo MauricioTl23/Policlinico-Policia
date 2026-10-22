@@ -249,6 +249,7 @@ def tests():
     run([sys.executable,ROOT/'scripts/test-integridad.py'])
     run([sys.executable,ROOT/'scripts/test-integridad-concurrencia.py'])
     run([sys.executable,ROOT/'scripts/test-seguridad.py'])
+    run([sys.executable,ROOT/'scripts/test-altas.py'])
     run([PHP,ROOT/'scripts/audit-integridad.php'])
     phpfiles=list((ROOT/'system').rglob('*.php'))+list((ROOT/'application').rglob('*.php'))+[ROOT/'index.php',ROOT/'dev-router.php']+list((ROOT/'scripts').glob('*.php'))
     for file in phpfiles: run([PHP,'-l',file],stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)

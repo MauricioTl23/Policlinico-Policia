@@ -31,7 +31,7 @@ class Validar_acceso
             $routes=array(
                 'login'=>array('principal'),
                 'cuenta'=>array('index'),
-                'paciente'=>array('listasegurado','listabeneficiario','listaparticular','crearasegurado','crearbeneficiario','crearparticular','updatepart','validaci','infopaciente'),
+                'paciente'=>array('listasegurado','listabeneficiario','listaparticular','crearasegurado','crearbeneficiario','crearparticular','nuevoasegurado','guardarasegurado','nuevobeneficiario','guardarbeneficiario','updatepart','validaci','infopaciente'),
                 'menu'=>array('datospaciente'),
                 'responsable'=>array('index','update'),
                 'familiar'=>array('index','store','update','dato_fm')

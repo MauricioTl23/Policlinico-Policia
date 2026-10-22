@@ -25,6 +25,16 @@ El administrador inicial usa la marca técnica TEMP-ADMIN; no representa una ide
 
 La aplicación impide desactivar o degradar la propia cuenta administrativa desde su formulario; realiza el último paso desde el administrador oficial. No se crearon identidades de funcionarios ni contraseñas oficiales sin los datos de sus titulares.
 
+## Registrar asegurados y beneficiarios
+
+Con la base vacía, el personal y sus familiares se registran desde la aplicación; no hace falta importarlos.
+
+- **Asegurados → Registrar nuevo asegurado:** formulario en tres pasos (datos personales, contacto y domicilio, contacto de emergencia opcional). Al guardar se crea el registro del funcionario y su historial clínico. Solo CI, nombres, un apellido, fecha de nacimiento, género y estado civil son obligatorios.
+- **Beneficiarios → Registrar nuevo beneficiario:** primero se busca al titular por CI o nombre; luego se completan los datos del familiar y su parentesco. El CI es opcional para menores sin documento.
+- **Abrir historial de personal ya registrado** sigue disponible para quien ya existe como personal (por ejemplo, quien recibió una cuenta desde Usuarios).
+- Un CI no se repite entre asegurados, beneficiarios y particulares. Si un dato es incorrecto, el formulario conserva lo escrito y marca el campo.
+- Administración y Recepción pueden registrar; cada alta queda en la bitácora. Las pruebas están en `scripts/test-altas.py` (48 comprobaciones).
+
 ## Evitar que reaparezcan datos de prueba
 
 `.local/inicializacion.json` registra la inicialización y hace que el arranque y `seed.php` no creen las cuentas de demostración. No elimines este archivo para intentar resolver problemas del servidor. Un segundo intento de inicialización se bloquea, evitando borrar los usuarios/pacientes que registres después.

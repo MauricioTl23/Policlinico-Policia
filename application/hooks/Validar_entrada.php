@@ -10,6 +10,8 @@ class Validar_entrada
         $app->load->library('validacion_entrada');$profiles=$app->validacion_entrada->perfiles();
         if (in_array($route,array('paciente/crearasegurado','paciente/crearbeneficiario','login/consultar','login/salir'),true) && $app->input->method()!=='post') { show_error('Usa el formulario para realizar esta acción.',405); }
         if (!isset($profiles[$route])) { return; }
+        // Formularios largos que vuelven a mostrarse con los datos escritos: el controlador aplica las mismas reglas.
+        if (!empty($profiles[$route]['manual'])) { if ($app->input->method()!=='post') { show_error('Usa el formulario para guardar los datos.',405); } return; }
         if ($app->input->method()!=='post') {
             if (preg_match('~/(?:dato_\w+|dato|validaci|store\w*|update\w*|guardar|crearparticular)$~',$route)) { show_error('Usa el formulario para guardar los datos.',405); }
             return;

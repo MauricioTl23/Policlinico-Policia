@@ -106,6 +106,104 @@ class paciente_model extends CI_Model {
     }
     public function storeAsegurado($id) { return $this->registrar_existente($id,'ASEGURADO','public.personal'); }
     public function storeBeneficiario($id) { return $this->registrar_existente($id,'BENEFICIARIO','public.grupo_familiar'); }
+    private function texto($value,$upper=false)
+    {
+        $value=trim((string)$value);
+        if ($value==='') { return null; }
+        return $upper?mb_strtoupper($value,'UTF-8'):$value;
+    }
+    private function codigo_historial($id,$tipo)
+    {
+        $row=$this->db->query('SELECT codigo FROM medic.historial WHERE fk_id_paciente=? AND tipo=?',array($id,$tipo))->row_array();
+        return $row?$row['codigo']:'';
+    }
+    public function grados()
+    {
+        return array_column($this->db->query('SELECT descripcion FROM public.grado GROUP BY descripcion ORDER BY min(id)')->result_array(),'descripcion');
+    }
+    public function persona_por_id($id)
+    {
+        return $this->db->query('SELECT id,ci,grado,nombre,apellido_paterno,apellido_materno FROM public.personal WHERE id=?',array((int)$id))->row_array();
+    }
+    public function buscar_titular($term)
+    {
+        $term=trim($term);
+        if (mb_strlen($term,'UTF-8')<3) { return array(); }
+        $like='%'.$this->db->escape_like_str(mb_strtoupper($term,'UTF-8')).'%';
+        return $this->db->query("SELECT id,ci,grado,nombre,apellido_paterno,apellido_materno FROM public.personal
+            WHERE upper(btrim(ci))=upper(btrim(?)) OR upper(concat_ws(' ',nombre,apellido_paterno,apellido_materno)) LIKE ?
+            ORDER BY apellido_paterno,nombre LIMIT 15",array($term,$like))->result_array();
+    }
+    private function ci_en_uso($ci)
+    {
+        $person=$this->db->query("SELECT id,nombre,apellido_paterno FROM public.personal WHERE upper(btrim(ci))=? ORDER BY id LIMIT 1",array($ci))->row_array();
+        if ($person) { return array('asegurado',$person); }
+        $relative=$this->db->query("SELECT id,nombre,apellido_paterno FROM public.grupo_familiar WHERE upper(btrim(ci))=? ORDER BY id LIMIT 1",array($ci))->row_array();
+        if ($relative) { return array('beneficiario',$relative); }
+        $patient=$this->db->query("SELECT id_paciente id,nombre,apellido_paterno FROM medic.paciente WHERE upper(btrim(ci))=? ORDER BY id_paciente LIMIT 1",array($ci))->row_array();
+        return $patient?array('particular',$patient):null;
+    }
+    /** Registra al funcionario y abre su historial en una sola operación. Devuelve array(ok, mensaje). */
+    public function altaAsegurado($d)
+    {
+        $result=array(false,'No se pudo registrar al asegurado. No se guardaron cambios.');
+        $this->transaccion(function()use($d,&$result){
+            $this->db->query('LOCK TABLE public.personal,public.grupo_familiar,public.domicilio,public.emergencia IN SHARE ROW EXCLUSIVE MODE');
+            $used=$this->ci_en_uso($d['ci']);
+            if ($used) {
+                $result=array(false,$used[0]==='asegurado'
+                    ?'Ese CI ya está registrado como personal. Búscalo con «Abrir historial de personal ya registrado» en la lista de asegurados.'
+                    :'Ese CI ya pertenece a otro paciente registrado. Verifica el número antes de continuar.');
+                return false;
+            }
+            $now=date('Y-m-d H:i:s');
+            if (!$this->db->insert('public.personal',array('formulario'=>'CONSULTORIO','numero_escalafon'=>'SIN REGISTRO',
+                'apellido_paterno'=>$this->texto($d['paterno']),'apellido_materno'=>$this->texto($d['materno']),'nombre'=>$d['nombre'],
+                'genero'=>$d['genero'],'grado'=>$this->texto($d['grado']),'lugar_nacimiento'=>$this->texto($d['lugarnac'],true)?:'SIN REGISTRO',
+                'fecha_nacimiento'=>$d['fechanac'],'ci'=>$d['ci'],'serie'=>'SIN REGISTRO','seccion'=>'SIN REGISTRO','estado_civil'=>$d['civil'],
+                'profesion'=>$this->texto($d['profesion'],true),'telefono'=>$this->texto($d['telefono']),'celular'=>$this->texto($d['celular']),
+                'grupo_sanguineo'=>$this->texto($d['sangre']),'estado'=>'ACTIVO','created_at'=>$now,'updated_at'=>$now))) { return false; }
+            $id=(int)$this->db->insert_id('public.personal_id_seq');
+            if ($this->texto($d['direc'])!==null && !$this->db->insert('public.domicilio',array('direccion'=>$this->texto($d['direc'],true),
+                'zona'=>'SIN REGISTRO','personal_id'=>$id,'created_at'=>$now,'updated_at'=>$now))) { return false; }
+            if ($this->texto($d['contacto'])!==null && !$this->db->insert('public.emergencia',array('nombre_completo'=>$d['contacto'],
+                'parentesco'=>$this->texto($d['contacto_parentesco'],true),'celular'=>$this->texto($d['contacto_celular']),
+                'domicilio'=>$this->texto($d['contacto_domicilio'],true),'personal_id'=>$id,'created_at'=>$now,'updated_at'=>$now))) { return false; }
+            if (!$this->crear_historial($id,'ASEGURADO',$d['nombre'],$d['paterno']?:'')) { return false; }
+            $result=array(true,$this->codigo_historial($id,'ASEGURADO'));
+            return true;
+        });
+        return $result;
+    }
+    /** Registra al familiar del titular y abre su historial. Devuelve array(ok, mensaje). */
+    public function altaBeneficiario($d)
+    {
+        $result=array(false,'No se pudo registrar al beneficiario. No se guardaron cambios.');
+        $this->transaccion(function()use($d,&$result){
+            $this->db->query('LOCK TABLE public.personal,public.grupo_familiar IN SHARE ROW EXCLUSIVE MODE');
+            if (!$this->db->query('SELECT 1 FROM public.personal WHERE id=? FOR KEY SHARE',array((int)$d['titular']))->num_rows()) {
+                $result=array(false,'El titular seleccionado ya no está disponible. Búscalo nuevamente.');return false;
+            }
+            if ($d['ci']!=='') {
+                if ($this->ci_en_uso($d['ci'])) { $result=array(false,'Ese CI ya está registrado en el sistema. Verifica el número antes de continuar.');return false; }
+            }
+            $same=$this->db->query("SELECT 1 FROM public.grupo_familiar WHERE personal_id=? AND upper(btrim(nombre))=upper(?) AND upper(btrim(coalesce(apellido_paterno,'')))=upper(?) AND date(fecha_nacimiento)=?",
+                array((int)$d['titular'],$d['nombre'],(string)$d['paterno'],$d['fechanac']))->num_rows();
+            if ($same) { $result=array(false,'Este beneficiario ya está registrado con el mismo titular, nombre y fecha de nacimiento.');return false; }
+            $now=date('Y-m-d H:i:s');
+            if (!$this->db->insert('public.grupo_familiar',array('ci'=>$this->texto($d['ci']),'nombre'=>$d['nombre'],
+                'apellido_paterno'=>$this->texto($d['paterno']),'apellido_materno'=>$this->texto($d['materno']),'fecha_nacimiento'=>$d['fechanac'],
+                'lugar_nacimiento'=>$this->texto($d['lugarnac'],true),'telefono'=>$this->texto($d['telefono']),'direccion'=>$this->texto($d['direc'],true),
+                'genero'=>$d['genero'],'parentesco'=>$d['parentesco'],'grupo_sanguineo'=>$this->texto($d['sangre']),
+                'grado_instruccion'=>$this->texto($d['instruccion'],true),'ocupacion'=>$this->texto($d['ocupacion'],true),
+                'personal_id'=>(int)$d['titular'],'created_at'=>$now,'updated_at'=>$now))) { return false; }
+            $id=(int)$this->db->insert_id('public.grupo_familiar_id_seq');
+            if (!$this->crear_historial($id,'BENEFICIARIO',$d['nombre'],$d['paterno']?:'')) { return false; }
+            $result=array(true,$this->codigo_historial($id,'BENEFICIARIO'));
+            return true;
+        });
+        return $result;
+    }
     public function storeParticular()
     {
 		$particular= [

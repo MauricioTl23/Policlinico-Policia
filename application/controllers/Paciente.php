@@ -54,6 +54,65 @@ class Paciente extends MY_Controller {
         if (!$this->paciente_model->storeAsegurado((int)$id)) { $this->session->set_flashdata('ui_error','No se pudo completar el historial. No se guardaron cambios.'); }
         header('Location: '.base_url().'Paciente/listasegurado');
 	}
+    private function pagina_alta($view,$data){
+        $this->load->view('templete/header');
+        $this->load->view($view,$data);
+        $this->load->view('templete/footer');
+    }
+    /** Reúne los valores del formulario, validados por las reglas compartidas, sin perder lo que escribió la persona. */
+    private function datos_alta($route){
+        $this->load->library('validacion_entrada');
+        $input=array();foreach(array_keys($this->validacion_entrada->perfiles()[$route]['fields']) as $key){ $v=$this->input->post($key);$input[$key]=is_string($v)?$v:''; }
+        list($normalized,$errors)=$this->validacion_entrada->validar($route,$input);
+        return array($normalized,$errors);
+    }
+    private function solo_post(){
+        if ($this->input->method()!=='post') { show_error('Usa el formulario para guardar los datos.',405); }
+    }
+
+    public function nuevoAsegurado(){
+        $this->pagina_alta('asegurado_form',array('v'=>array(),'errors'=>array(),'grados'=>$this->paciente_model->grados()));
+    }
+    public function guardarAsegurado(){
+        $this->solo_post();
+        list($d,$errors)=$this->datos_alta('paciente/guardarasegurado');
+        $grados=$this->paciente_model->grados();
+        if (!isset($errors['paterno'],$errors['materno']) && trim($d['paterno'].$d['materno'])==='') { $errors['paterno']='Apellido paterno: escribe al menos un apellido.'; }
+        if ($d['grado']!=='' && !in_array($d['grado'],$grados,true)) { $errors['grado']='Grado: selecciona una de las opciones disponibles.'; }
+        if (!$errors) {
+            list($ok,$message)=$this->paciente_model->altaAsegurado($d);
+            if ($ok) {
+                $this->session->set_flashdata('ui_success','El asegurado se registró y su historial clínico '.$message.' ya está disponible. Búscalo en el directorio.');
+                redirect('Paciente/listasegurado');
+            }
+            $errors['ci']=$message;
+        }
+        $this->output->set_status_header(422);
+        $this->pagina_alta('asegurado_form',array('v'=>$d,'errors'=>$errors,'grados'=>$grados));
+    }
+    public function nuevoBeneficiario(){
+        $q=$this->input->get('q');$q=is_string($q)?trim($q):'';
+        $selected=$this->input->get('titular');$selected=is_string($selected)&&ctype_digit($selected)?(int)$selected:0;
+        $found=$selected?array_filter(array($this->paciente_model->persona_por_id($selected))):$this->paciente_model->buscar_titular($q);
+        $this->pagina_alta('beneficiario_form',array('v'=>array('titular'=>$selected?:''),'errors'=>array(),'q'=>$q,'titulares'=>array_values($found)));
+    }
+    public function guardarBeneficiario(){
+        $this->solo_post();
+        list($d,$errors)=$this->datos_alta('paciente/guardarbeneficiario');
+        $titular=ctype_digit((string)$d['titular'])?$this->paciente_model->persona_por_id((int)$d['titular']):null;
+        if (!isset($errors['titular']) && !$titular) { $errors['titular']='Titular: busca y selecciona al funcionario.'; }
+        if (!$errors) {
+            list($ok,$message)=$this->paciente_model->altaBeneficiario($d);
+            if ($ok) {
+                $this->session->set_flashdata('ui_success','El beneficiario se registró y su historial clínico '.$message.' ya está disponible. Búscalo en el directorio.');
+                redirect('Paciente/listabeneficiario');
+            }
+            $errors[strpos($message,'CI')!==false?'ci':'titular']=$message;
+        }
+        $this->output->set_status_header(422);
+        $this->pagina_alta('beneficiario_form',array('v'=>$d,'errors'=>$errors,'q'=>'','titulares'=>$titular?array($titular):array()));
+    }
+
     public function crearParticular(){
         if ($this->paciente_model->storeParticular()) {
             $this->session->set_flashdata('ui_success', 'El paciente y su historial clínico se registraron correctamente. Puedes buscarlo en el directorio.');
