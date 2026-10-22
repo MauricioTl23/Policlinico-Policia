@@ -11,7 +11,7 @@
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Nueva Consulta en Psicologia</h5>
+              <h5 class="modal-title" id="exampleModalLabel">Nueva consulta de psicología</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -122,7 +122,7 @@
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Modificar Consulta</h5>
+              <h5 class="modal-title" id="exampleModalLabel">Editar consulta</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>

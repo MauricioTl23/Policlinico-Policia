@@ -53,7 +53,7 @@
         <div class="modal-dialog modal-lg" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Nueva Consulta en Medicina General</h5>
+              <h5 class="modal-title" id="exampleModalLabel">Nueva consulta de medicina general</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -204,7 +204,7 @@
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Modificar Consulta Medica</h5>
+              <h5 class="modal-title" id="exampleModalLabel">Editar consulta médica</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -311,7 +311,7 @@
       <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title" id="exampleModalLabel">Modificar Datos de Signos Vitales</h5>
+            <h5 class="modal-title" id="exampleModalLabel">Editar signos vitales</h5>
             <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
               <span aria-hidden="true">&times;</span>
             </button>

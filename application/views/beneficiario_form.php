@@ -4,11 +4,13 @@ $error=function($key)use($errors){return isset($errors[$key])?'<span class="alta
 $state=function($key)use($errors){return isset($errors[$key])?' is-invalid" aria-invalid="true" aria-describedby="error-'.$key.'':'';};
 $choice=function($key,$options,$empty)use($v){$html='<option value="">'.html_escape($empty).'</option>';foreach($options as $option){$html.='<option value="'.html_escape($option).'"'.(($v[$key]??'')===$option?' selected':'').'>'.html_escape($option).'</option>';}return $html;};
 $name=function($p){return html_escape(trim(($p['grado']?$p['grado'].' ':'').$p['nombre'].' '.$p['apellido_paterno'].' '.$p['apellido_materno']));};
-$showForm=!empty($titulares);
+$edit=(($modo??'crear')==='editar');
+$showForm=$edit||!empty($titulares);
 ?>
 <div class="alta-form">
-<a href="<?=base_url('Paciente/listabeneficiario')?>" class="alta-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver a beneficiarios</a>
+<a href="<?=$edit?base_url('Menu/datosPaciente/'.(int)$historial):base_url('Paciente/listabeneficiario')?>" class="alta-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> <?=$edit?'Volver a datos del paciente':'Volver a beneficiarios'?></a>
 <?php if($errors): ?><div class="feedback-message feedback-error" role="alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span>No se guardó el registro. Revisa los campos marcados y vuelve a intentarlo; lo que escribiste se conservó.</span></div><?php endif; ?>
+<?php if(!$edit): ?>
 <section class="card alta-section">
   <div class="card-body">
     <h2 class="alta-title"><span class="alta-step">1</span> Busca al titular</h2>
@@ -21,12 +23,16 @@ $showForm=!empty($titulares);
     <?php if(!$showForm && $q!==''): ?><p class="alta-empty" role="status"><i class="fas fa-info-circle" aria-hidden="true"></i> No encontramos un funcionario con «<?=html_escape($q)?>». Revisa el CI o el nombre, o <a href="<?=base_url('Paciente/nuevoAsegurado')?>">registra primero al titular</a>.</p><?php endif; ?>
   </div>
 </section>
+<?php endif; ?>
 <?php if($showForm): ?>
-<form action="<?=base_url('Paciente/guardarBeneficiario')?>" method="post" autocomplete="off" novalidate>
+<form action="<?=base_url($edit?'Paciente/actualizarBeneficiario':'Paciente/guardarBeneficiario')?>" method="post" autocomplete="off" novalidate>
 <?=poli_csrf_field()?>
 <section class="card alta-section">
   <div class="card-body">
-    <h2 class="alta-title"><span class="alta-step">2</span> Confirma al titular</h2>
+    <h2 class="alta-title"><span class="alta-step"><?=$edit?1:2?></span> <?=$edit?'Titular':'Confirma al titular'?></h2>
+<?php if($edit): ?>
+    <div class="alta-choice" style="cursor:default"><span><strong><?=$titular_actual?$name($titular_actual):'Titular no disponible'?></strong><small><?=$titular_actual?'CI '.html_escape($titular_actual['ci']):''?> · El titular no se cambia desde este formulario.</small></span></div>
+<?php else: ?>
     <fieldset class="alta-choices" aria-describedby="<?=isset($errors['titular'])?'error-titular':''?>">
       <legend class="sr-only">Titular</legend>
       <?php foreach($titulares as $p): ?>
@@ -34,12 +40,13 @@ $showForm=!empty($titulares);
       <?php endforeach; ?>
     </fieldset>
     <?=$error('titular')?>
+<?php endif; ?>
   </div>
 </section>
 <section class="card alta-section">
   <div class="card-body">
-    <h2 class="alta-title"><span class="alta-step">3</span> Datos del beneficiario</h2>
-    <p class="alta-hint">Los campos con <b>*</b> son obligatorios. El historial clínico se crea automáticamente al guardar.</p>
+    <h2 class="alta-title"><span class="alta-step"><?=$edit?2:3?></span> Datos del beneficiario</h2>
+    <p class="alta-hint">Los campos con <b>*</b> son obligatorios. <?=$edit?'Corrige lo necesario; cada cambio queda registrado en la bitácora.':'El historial clínico se crea automáticamente al guardar.'?></p>
     <div class="alta-grid">
       <div><label for="parentesco">Parentesco con el titular</label><select class="form-control<?=$state('parentesco')?>" id="parentesco" name="parentesco" required><?=$choice('parentesco',array('CÓNYUGE','HIJO(A)','PADRE','MADRE','HERMANO(A)','OTRO'),'Selecciona…')?></select><?=$error('parentesco')?></div>
       <div><label for="ci">Cédula de identidad (CI)</label><input class="form-control<?=$state('ci')?>" id="ci" name="ci" value="<?=$val('ci')?>" maxlength="20" inputmode="numeric" placeholder="Ej. 1234567"><?=$error('ci')?><small>Déjalo vacío si es menor y aún no tiene CI.</small></div>
@@ -57,7 +64,7 @@ $showForm=!empty($titulares);
     </div>
   </div>
 </section>
-<div class="alta-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-user-plus" aria-hidden="true"></i> Registrar beneficiario</button><a class="btn btn-light" href="<?=base_url('Paciente/listabeneficiario')?>">Cancelar</a></div>
+<div class="alta-actions"><button class="btn btn-primary" type="submit"><i class="fas <?=$edit?'fa-save':'fa-user-plus'?>" aria-hidden="true"></i> <?=$edit?'Guardar cambios':'Registrar beneficiario'?></button><a class="btn btn-light" href="<?=$edit?base_url('Menu/datosPaciente/'.(int)$historial):base_url('Paciente/listabeneficiario')?>">Cancelar</a></div>
 </form>
 <?php endif; ?>
 </div>

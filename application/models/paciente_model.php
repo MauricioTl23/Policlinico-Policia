@@ -54,10 +54,10 @@ class paciente_model extends CI_Model {
 			  lugar_nacimiento,
 			  fecha_nacimiento,
 			  ci,
-			  genero as estado_civil,
+			  '' as estado_civil,
 			  ocupacion as profesion,
 			  telefono,
-			  '0' as celular,
+			  '' as celular,
 			  grupo_sanguineo,
 			   'INTERNO' as lugar,
 			  direccion ,age(fecha_nacimiento) as edad
@@ -134,11 +134,11 @@ class paciente_model extends CI_Model {
             WHERE upper(btrim(ci))=upper(btrim(?)) OR upper(concat_ws(' ',nombre,apellido_paterno,apellido_materno)) LIKE ?
             ORDER BY apellido_paterno,nombre LIMIT 15",array($term,$like))->result_array();
     }
-    private function ci_en_uso($ci)
+    private function ci_en_uso($ci,$excluirTipo='',$excluirId=0)
     {
-        $person=$this->db->query("SELECT id,nombre,apellido_paterno FROM public.personal WHERE upper(btrim(ci))=? ORDER BY id LIMIT 1",array($ci))->row_array();
+        $person=$this->db->query("SELECT id,nombre,apellido_paterno FROM public.personal WHERE upper(btrim(ci))=? AND NOT (?='asegurado' AND id=?) ORDER BY id LIMIT 1",array($ci,$excluirTipo,(int)$excluirId))->row_array();
         if ($person) { return array('asegurado',$person); }
-        $relative=$this->db->query("SELECT id,nombre,apellido_paterno FROM public.grupo_familiar WHERE upper(btrim(ci))=? ORDER BY id LIMIT 1",array($ci))->row_array();
+        $relative=$this->db->query("SELECT id,nombre,apellido_paterno FROM public.grupo_familiar WHERE upper(btrim(ci))=? AND NOT (?='beneficiario' AND id=?) ORDER BY id LIMIT 1",array($ci,$excluirTipo,(int)$excluirId))->row_array();
         if ($relative) { return array('beneficiario',$relative); }
         $patient=$this->db->query("SELECT id_paciente id,nombre,apellido_paterno FROM medic.paciente WHERE upper(btrim(ci))=? ORDER BY id_paciente LIMIT 1",array($ci))->row_array();
         return $patient?array('particular',$patient):null;
@@ -200,6 +200,91 @@ class paciente_model extends CI_Model {
             $id=(int)$this->db->insert_id('public.grupo_familiar_id_seq');
             if (!$this->crear_historial($id,'BENEFICIARIO',$d['nombre'],$d['paterno']?:'')) { return false; }
             $result=array(true,$this->codigo_historial($id,'BENEFICIARIO'));
+            return true;
+        });
+        return $result;
+    }
+    private function opcion($valor,$mapa=array())
+    {
+        $valor=mb_strtoupper(trim((string)$valor),'UTF-8');
+        return $mapa[$valor]??$valor;
+    }
+    /** Datos actuales del asegurado con los nombres de campo del formulario; null si no existe. */
+    public function datosAsegurado($id)
+    {
+        $p=$this->db->query("SELECT ci,grado,nombre,apellido_paterno,apellido_materno,genero,estado_civil,lugar_nacimiento,
+            to_char(fecha_nacimiento,'YYYY-MM-DD') fechanac,grupo_sanguineo,profesion,telefono,celular FROM public.personal WHERE id=?",array((int)$id))->row_array();
+        if (!$p) { return null; }
+        $dom=$this->db->query('SELECT direccion FROM public.domicilio WHERE personal_id=? ORDER BY id DESC LIMIT 1',array((int)$id))->row_array();
+        $em=$this->db->query('SELECT nombre_completo,parentesco,celular,domicilio FROM public.emergencia WHERE personal_id=? ORDER BY id LIMIT 1',array((int)$id))->row_array();
+        $lugar=trim((string)$p['lugar_nacimiento']);
+        return array('ci'=>trim((string)$p['ci']),'grado'=>(string)$p['grado'],'nombre'=>(string)$p['nombre'],'paterno'=>(string)$p['apellido_paterno'],
+            'materno'=>(string)$p['apellido_materno'],'fechanac'=>(string)$p['fechanac'],'lugarnac'=>$lugar==='SIN REGISTRO'?'':$lugar,
+            'genero'=>$this->opcion($p['genero']),'civil'=>$this->opcion($p['estado_civil'],array('CONCUVINO'=>'CONCUBINO')),'sangre'=>$this->opcion($p['grupo_sanguineo']),
+            'profesion'=>(string)$p['profesion'],'telefono'=>(string)$p['telefono'],'celular'=>(string)$p['celular'],'direc'=>(string)($dom['direccion']??''),
+            'contacto'=>(string)($em['nombre_completo']??''),'contacto_parentesco'=>(string)($em['parentesco']??''),
+            'contacto_celular'=>(string)($em['celular']??''),'contacto_domicilio'=>(string)($em['domicilio']??''));
+    }
+    public function datosBeneficiario($id)
+    {
+        $p=$this->db->query("SELECT ci,nombre,apellido_paterno,apellido_materno,to_char(fecha_nacimiento,'YYYY-MM-DD') fechanac,lugar_nacimiento,genero,parentesco,
+            grupo_sanguineo,telefono,direccion,grado_instruccion,ocupacion,personal_id FROM public.grupo_familiar WHERE id=?",array((int)$id))->row_array();
+        if (!$p) { return null; }
+        return array('ci'=>trim((string)$p['ci']),'nombre'=>(string)$p['nombre'],'paterno'=>(string)$p['apellido_paterno'],'materno'=>(string)$p['apellido_materno'],
+            'fechanac'=>(string)$p['fechanac'],'lugarnac'=>(string)$p['lugar_nacimiento'],'genero'=>$this->opcion($p['genero']),'parentesco'=>$this->opcion($p['parentesco']),
+            'sangre'=>$this->opcion($p['grupo_sanguineo']),'telefono'=>(string)$p['telefono'],'direc'=>(string)$p['direccion'],'instruccion'=>(string)$p['grado_instruccion'],
+            'ocupacion'=>(string)$p['ocupacion'],'titular'=>(int)$p['personal_id']);
+    }
+    /** Corrige los datos de un asegurado ya registrado. Devuelve array(ok, mensaje). */
+    public function actualizarAsegurado($id,$d)
+    {
+        $result=array(false,'No se pudieron guardar los cambios. Revisa los datos e inténtalo nuevamente.');
+        $this->transaccion(function()use($id,$d,&$result){
+            $this->db->query('LOCK TABLE public.personal,public.grupo_familiar,public.domicilio,public.emergencia IN SHARE ROW EXCLUSIVE MODE');
+            if (!$this->db->query('SELECT 1 FROM public.personal WHERE id=?',array((int)$id))->num_rows()) { $result=array(false,'El registro ya no está disponible.');return false; }
+            if ($this->ci_en_uso($d['ci'],'asegurado',$id)) { $result=array(false,'Ese CI ya pertenece a otra persona registrada. Verifica el número antes de continuar.');return false; }
+            $now=date('Y-m-d H:i:s');
+            if (!$this->db->where('id',(int)$id)->update('public.personal',array('apellido_paterno'=>$this->texto($d['paterno']),'apellido_materno'=>$this->texto($d['materno']),
+                'nombre'=>$d['nombre'],'genero'=>$d['genero'],'grado'=>$this->texto($d['grado']),'lugar_nacimiento'=>$this->texto($d['lugarnac'],true)?:'SIN REGISTRO',
+                'fecha_nacimiento'=>$d['fechanac'],'ci'=>$d['ci'],'estado_civil'=>$d['civil'],'profesion'=>$this->texto($d['profesion'],true),'telefono'=>$this->texto($d['telefono']),
+                'celular'=>$this->texto($d['celular']),'grupo_sanguineo'=>$this->texto($d['sangre']),'updated_at'=>$now))) { return false; }
+            $dom=$this->db->query('SELECT id FROM public.domicilio WHERE personal_id=? ORDER BY id DESC LIMIT 1',array((int)$id))->row_array();
+            $address=$this->texto($d['direc'],true);
+            if ($address!==null) {
+                $ok=$dom?$this->db->where('id',(int)$dom['id'])->update('public.domicilio',array('direccion'=>$address,'updated_at'=>$now))
+                        :$this->db->insert('public.domicilio',array('direccion'=>$address,'zona'=>'SIN REGISTRO','personal_id'=>(int)$id,'created_at'=>$now,'updated_at'=>$now));
+                if (!$ok) { return false; }
+            } elseif ($dom && !$this->db->where('id',(int)$dom['id'])->delete('public.domicilio')) { return false; }
+            $em=$this->db->query('SELECT id FROM public.emergencia WHERE personal_id=? ORDER BY id LIMIT 1',array((int)$id))->row_array();
+            if ($this->texto($d['contacto'])!==null) {
+                $row=array('nombre_completo'=>$d['contacto'],'parentesco'=>$this->texto($d['contacto_parentesco'],true),'celular'=>$this->texto($d['contacto_celular']),
+                    'domicilio'=>$this->texto($d['contacto_domicilio'],true),'updated_at'=>$now);
+                $ok=$em?$this->db->where('id',(int)$em['id'])->update('public.emergencia',$row)
+                       :$this->db->insert('public.emergencia',$row+array('personal_id'=>(int)$id,'created_at'=>$now));
+                if (!$ok) { return false; }
+            } elseif ($em && !$this->db->where('id',(int)$em['id'])->delete('public.emergencia')) { return false; }
+            $result=array(true,'');
+            return true;
+        });
+        return $result;
+    }
+    /** Corrige los datos de un beneficiario; su titular no cambia. Devuelve array(ok, mensaje). */
+    public function actualizarBeneficiario($id,$d)
+    {
+        $result=array(false,'No se pudieron guardar los cambios. Revisa los datos e inténtalo nuevamente.');
+        $this->transaccion(function()use($id,$d,&$result){
+            $this->db->query('LOCK TABLE public.personal,public.grupo_familiar IN SHARE ROW EXCLUSIVE MODE');
+            $current=$this->db->query('SELECT personal_id FROM public.grupo_familiar WHERE id=?',array((int)$id))->row_array();
+            if (!$current) { $result=array(false,'El registro ya no está disponible.');return false; }
+            if ($d['ci']!=='' && $this->ci_en_uso($d['ci'],'beneficiario',$id)) { $result=array(false,'Ese CI ya pertenece a otra persona registrada. Verifica el número antes de continuar.');return false; }
+            $same=$this->db->query("SELECT 1 FROM public.grupo_familiar WHERE id<>? AND personal_id=? AND upper(btrim(nombre))=upper(?) AND upper(btrim(coalesce(apellido_paterno,'')))=upper(?) AND date(fecha_nacimiento)=?",
+                array((int)$id,(int)$current['personal_id'],$d['nombre'],(string)$d['paterno'],$d['fechanac']))->num_rows();
+            if ($same) { $result=array(false,'Este titular ya tiene otro beneficiario con el mismo nombre y fecha de nacimiento.');return false; }
+            if (!$this->db->where('id',(int)$id)->update('public.grupo_familiar',array('ci'=>$this->texto($d['ci']),'nombre'=>$d['nombre'],'apellido_paterno'=>$this->texto($d['paterno']),
+                'apellido_materno'=>$this->texto($d['materno']),'fecha_nacimiento'=>$d['fechanac'],'lugar_nacimiento'=>$this->texto($d['lugarnac'],true),'telefono'=>$this->texto($d['telefono']),
+                'direccion'=>$this->texto($d['direc'],true),'genero'=>$d['genero'],'parentesco'=>$d['parentesco'],'grupo_sanguineo'=>$this->texto($d['sangre']),
+                'grado_instruccion'=>$this->texto($d['instruccion'],true),'ocupacion'=>$this->texto($d['ocupacion'],true),'updated_at'=>date('Y-m-d H:i:s')))) { return false; }
+            $result=array(true,'');
             return true;
         });
         return $result;

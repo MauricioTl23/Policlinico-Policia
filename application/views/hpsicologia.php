@@ -3,7 +3,7 @@
         <div class="record-intro"><h2 class="record-heading">Evaluaciones psicológicas</h2><p class="record-hint">Crea la hoja de evaluación del paciente y consulta las anteriores.</p></div>
         <br>
         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
-        Nuevo Hoja Psicologia
+        Nueva hoja de psicología
       </button>
 
       <!-- Modal -->
@@ -11,7 +11,7 @@
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Nuevo Hoja Psicologia</h5>
+              <h5 class="modal-title" id="exampleModalLabel">Nueva hoja de psicología</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>
@@ -130,7 +130,7 @@
         <div class="modal-dialog" role="document">
           <div class="modal-content">
             <div class="modal-header">
-              <h5 class="modal-title" id="exampleModalLabel">Modificar Hoja Psicologia</h5>
+              <h5 class="modal-title" id="exampleModalLabel">Editar hoja de psicología</h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar ventana">
                 <span aria-hidden="true">&times;</span>
               </button>

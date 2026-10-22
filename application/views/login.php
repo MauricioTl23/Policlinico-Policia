@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#123a24">
     <meta name="color-scheme" content="light dark">
-    <script src="<?=base_url('assets/js/tema.js')?>?v=1"></script>
+    <script src="<?=asset_url('assets/js/tema.js')?>"></script>
     <title>Ingreso al Sistema · POLI Salud</title>
     <link rel="icon" href="<?=base_url('assets/img/polisalud.ico')?>">
-    <link rel="stylesheet" href="<?=base_url('assets/css/bootstrap.min.css')?>">
-    <link rel="stylesheet" href="<?=base_url('assets/css/all.css')?>">
-        <link rel="stylesheet" href="<?=base_url('assets/css/tema-colores.css')?>?v=1">
-    <link rel="stylesheet" href="<?=base_url('assets/css/clinico.css')?>?v=3">
-    <link rel="stylesheet" href="<?=base_url('assets/css/identidad.css')?>?v=1">
+    <link rel="stylesheet" href="<?=asset_url('assets/css/bootstrap.min.css')?>">
+    <link rel="stylesheet" href="<?=asset_url('assets/css/all.css')?>">
+        <link rel="stylesheet" href="<?=asset_url('assets/css/tema-colores.css')?>">
+    <link rel="stylesheet" href="<?=asset_url('assets/css/clinico.css')?>">
+    <link rel="stylesheet" href="<?=asset_url('assets/css/identidad.css')?>">
 </head>
 <body class="login-page">
 <button type="button" class="icon-button theme-toggle login-theme" data-theme-toggle aria-pressed="false" aria-label="Cambiar a modo oscuro" title="Modo oscuro"><i class="fas fa-moon theme-moon" aria-hidden="true"></i><i class="fas fa-sun theme-sun" aria-hidden="true"></i></button>
@@ -37,6 +37,6 @@
         <div class="login-panel-footer">Policonsultorio Policial “Virgen de Copacabana”<span>Oruro · Bolivia</span></div>
     </section>
 </main>
-<script src="<?=base_url('assets/js/login-ui.js')?>?v=2"></script>
+<script src="<?=asset_url('assets/js/login-ui.js')?>"></script>
 </body>
 </html>

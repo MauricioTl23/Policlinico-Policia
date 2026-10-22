@@ -54,8 +54,8 @@ class Paciente extends MY_Controller {
         if (!$this->paciente_model->storeAsegurado((int)$id)) { $this->session->set_flashdata('ui_error','No se pudo completar el historial. No se guardaron cambios.'); }
         header('Location: '.base_url().'Paciente/listasegurado');
 	}
-    private function pagina_alta($view,$data){
-        $this->load->view('templete/header');
+    private function pagina_alta($view,$data,$clinico=false){
+        $this->load->view($clinico?'templete/menu':'templete/header');
         $this->load->view($view,$data);
         $this->load->view('templete/footer');
     }
@@ -113,6 +113,70 @@ class Paciente extends MY_Controller {
         $this->pagina_alta('beneficiario_form',array('v'=>$d,'errors'=>$errors,'q'=>'','titulares'=>$titular?array($titular):array()));
     }
 
+    /** Historial abierto del asegurado o beneficiario cuyos datos se corrigen. */
+    private function persona_abierta(){
+        $h=$this->session->userdata('historial');
+        if (!in_array($h[1],array('ASEGURADO','BENEFICIARIO'),true)) {
+            $this->session->set_flashdata('ui_error','Los datos de pacientes particulares se editan desde «Datos del paciente».');
+            redirect('Menu/datosPaciente/'.(int)$h[0]);
+        }
+        return array((int)$h[0],$h[1],(int)$h[2]);
+    }
+    private function grados_con($actual){
+        $grados=$this->paciente_model->grados();
+        if ($actual!=='' && !in_array($actual,$grados,true)) { $grados[]=$actual; }
+        return $grados;
+    }
+    public function editarPersona(){
+        list($idh,$tipo,$id)=$this->persona_abierta();
+        if ($tipo==='ASEGURADO') {
+            $v=$this->paciente_model->datosAsegurado($id);if (!$v) { show_404(); }
+            $this->pagina_alta('asegurado_form',array('v'=>$v,'errors'=>array(),'grados'=>$this->grados_con($v['grado']),'modo'=>'editar','historial'=>$idh),true);
+        } else {
+            $v=$this->paciente_model->datosBeneficiario($id);if (!$v) { show_404(); }
+            $this->pagina_alta('beneficiario_form',array('v'=>$v,'errors'=>array(),'q'=>'','titulares'=>array(),'modo'=>'editar','historial'=>$idh,
+                'titular_actual'=>$this->paciente_model->persona_por_id($v['titular'])),true);
+        }
+    }
+    public function actualizarAsegurado(){
+        $this->solo_post();
+        list($idh,$tipo,$id)=$this->persona_abierta();
+        if ($tipo!=='ASEGURADO') { show_error('Este historial no corresponde a un asegurado.',403); }
+        list($d,$errors)=$this->datos_alta('paciente/actualizarasegurado');
+        $actual=$this->paciente_model->datosAsegurado($id);if (!$actual) { show_404(); }
+        $grados=$this->grados_con($actual['grado']);
+        if (!isset($errors['paterno'],$errors['materno']) && trim($d['paterno'].$d['materno'])==='') { $errors['paterno']='Apellido paterno: escribe al menos un apellido.'; }
+        if ($d['grado']!=='' && !in_array($d['grado'],$grados,true)) { $errors['grado']='Grado: selecciona una de las opciones disponibles.'; }
+        if (!$errors) {
+            list($ok,$message)=$this->paciente_model->actualizarAsegurado($id,$d);
+            if ($ok) {
+                $this->session->set_flashdata('ui_success','Los datos del asegurado se actualizaron correctamente.');
+                redirect('Menu/datosPaciente/'.$idh);
+            }
+            $errors['ci']=$message;
+        }
+        $this->output->set_status_header(422);
+        $this->pagina_alta('asegurado_form',array('v'=>$d,'errors'=>$errors,'grados'=>$grados,'modo'=>'editar','historial'=>$idh),true);
+    }
+    public function actualizarBeneficiario(){
+        $this->solo_post();
+        list($idh,$tipo,$id)=$this->persona_abierta();
+        if ($tipo!=='BENEFICIARIO') { show_error('Este historial no corresponde a un beneficiario.',403); }
+        list($d,$errors)=$this->datos_alta('paciente/actualizarbeneficiario');
+        $actual=$this->paciente_model->datosBeneficiario($id);if (!$actual) { show_404(); }
+        if (!$errors) {
+            list($ok,$message)=$this->paciente_model->actualizarBeneficiario($id,$d);
+            if ($ok) {
+                $this->session->set_flashdata('ui_success','Los datos del beneficiario se actualizaron correctamente.');
+                redirect('Menu/datosPaciente/'.$idh);
+            }
+            $errors[strpos($message,'CI')!==false?'ci':'nombre']=$message;
+        }
+        $this->output->set_status_header(422);
+        $this->pagina_alta('beneficiario_form',array('v'=>$d,'errors'=>$errors,'q'=>'','titulares'=>array(),'modo'=>'editar','historial'=>$idh,
+            'titular_actual'=>$this->paciente_model->persona_por_id($actual['titular'])),true);
+    }
+
     public function crearParticular(){
         if ($this->paciente_model->storeParticular()) {
             $this->session->set_flashdata('ui_success', 'El paciente y su historial clínico se registraron correctamente. Puedes buscarlo en el directorio.');
@@ -158,7 +222,7 @@ class Paciente extends MY_Controller {
 			$query="SELECT h.codigo,date(fecha) as fecha ,h.tipo,p.id_paciente
 			,p.ci,p.nombre,p.apellido_paterno,
 			p.apellido_materno,p.genero,p.estado_civil,p.lugar_nacimiento,p.fecha_nacimiento,
-			p.telefono,p.celular,p.direccion,p.profesion,p.grupo_sanguineo,p.lugar,'SIN' as grado
+			p.telefono,p.celular,p.direccion,p.profesion,p.grupo_sanguineo,p.lugar,'' as grado
 			,age(p.fecha_nacimiento) as edad
 			FROM medic.historial h,medic.paciente p
 			where h.fk_id_paciente = p.id_paciente and h.tipo=?
@@ -200,14 +264,14 @@ class Paciente extends MY_Controller {
 			  apellido_materno,
 			  nombre,
 			  genero,
-			  'SIN' as grado,
+			  '' as grado,
 			  lugar_nacimiento,
 			  fecha_nacimiento,
 			  ci,
-			  genero as estado_civil,
+			  '' as estado_civil,
 			  ocupacion as profesion,
 			  telefono,
-			  '0' as celular,
+			  '' as celular,
 			  grupo_sanguineo,
 			   'INTERNO' as lugar,
 			  direccion ,age(fecha_nacimiento) as edad

@@ -2552,5 +2552,230 @@
       "genero",
       "parentesco"
     ]
+  },
+  "paciente/actualizarasegurado": {
+    "manual": true,
+    "fields": {
+      "ci": {
+        "type": "ci",
+        "max": 255,
+        "label": "CI"
+      },
+      "grado": {
+        "type": "text",
+        "max": 255,
+        "label": "Grado"
+      },
+      "paterno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido paterno"
+      },
+      "materno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido materno"
+      },
+      "nombre": {
+        "type": "name",
+        "max": 100,
+        "label": "Nombres"
+      },
+      "fechanac": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha de nacimiento",
+        "past": true
+      },
+      "lugarnac": {
+        "type": "text",
+        "max": 255,
+        "label": "Lugar de nacimiento"
+      },
+      "genero": {
+        "type": "choice",
+        "max": 255,
+        "label": "Género",
+        "options": [
+          "MASCULINO",
+          "FEMENINO",
+          "SIN DEFINIR"
+        ]
+      },
+      "civil": {
+        "type": "choice",
+        "max": 100,
+        "label": "Estado civil",
+        "options": [
+          "SOLTERO",
+          "CASADO",
+          "DIVORCIADO",
+          "VIUDO",
+          "CONCUBINO"
+        ]
+      },
+      "sangre": {
+        "type": "choice",
+        "max": 20,
+        "label": "Grupo sanguíneo",
+        "options": [
+          "O+",
+          "O-",
+          "A+",
+          "A-",
+          "B+",
+          "B-",
+          "AB+",
+          "AB-"
+        ]
+      },
+      "profesion": {
+        "type": "text",
+        "max": 150,
+        "label": "Profesión u ocupación"
+      },
+      "telefono": {
+        "type": "phone",
+        "max": 30,
+        "label": "Teléfono"
+      },
+      "celular": {
+        "type": "phone",
+        "max": 30,
+        "label": "Celular"
+      },
+      "direc": {
+        "type": "text",
+        "max": 500,
+        "label": "Domicilio"
+      },
+      "contacto": {
+        "type": "name",
+        "max": 150,
+        "label": "Nombre del contacto de emergencia"
+      },
+      "contacto_parentesco": {
+        "type": "text",
+        "max": 100,
+        "label": "Parentesco del contacto"
+      },
+      "contacto_celular": {
+        "type": "phone",
+        "max": 30,
+        "label": "Celular del contacto"
+      },
+      "contacto_domicilio": {
+        "type": "text",
+        "max": 255,
+        "label": "Domicilio del contacto"
+      }
+    },
+    "required": [
+      "ci",
+      "nombre",
+      "fechanac",
+      "genero",
+      "civil"
+    ]
+  },
+  "paciente/actualizarbeneficiario": {
+    "manual": true,
+    "fields": {
+      "ci": {
+        "type": "ci",
+        "max": 20,
+        "label": "CI"
+      },
+      "paterno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido paterno"
+      },
+      "materno": {
+        "type": "name",
+        "max": 50,
+        "label": "Apellido materno"
+      },
+      "nombre": {
+        "type": "name",
+        "max": 50,
+        "label": "Nombres"
+      },
+      "fechanac": {
+        "type": "date",
+        "max": 10,
+        "label": "Fecha de nacimiento",
+        "past": true
+      },
+      "lugarnac": {
+        "type": "text",
+        "max": 255,
+        "label": "Lugar de nacimiento"
+      },
+      "genero": {
+        "type": "choice",
+        "max": 255,
+        "label": "Género",
+        "options": [
+          "MASCULINO",
+          "FEMENINO",
+          "SIN DEFINIR"
+        ]
+      },
+      "parentesco": {
+        "type": "choice",
+        "max": 100,
+        "label": "Parentesco",
+        "options": [
+          "CÓNYUGE",
+          "HIJO(A)",
+          "PADRE",
+          "MADRE",
+          "HERMANO(A)",
+          "OTRO"
+        ]
+      },
+      "sangre": {
+        "type": "choice",
+        "max": 5,
+        "label": "Grupo sanguíneo",
+        "options": [
+          "O+",
+          "O-",
+          "A+",
+          "A-",
+          "B+",
+          "B-",
+          "AB+",
+          "AB-"
+        ]
+      },
+      "telefono": {
+        "type": "phone",
+        "max": 30,
+        "label": "Teléfono"
+      },
+      "direc": {
+        "type": "text",
+        "max": 255,
+        "label": "Domicilio"
+      },
+      "instruccion": {
+        "type": "text",
+        "max": 100,
+        "label": "Grado de instrucción"
+      },
+      "ocupacion": {
+        "type": "text",
+        "max": 100,
+        "label": "Ocupación"
+      }
+    },
+    "required": [
+      "nombre",
+      "fechanac",
+      "genero",
+      "parentesco"
+    ]
   }
 }

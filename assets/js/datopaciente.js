@@ -18,7 +18,7 @@ $(document).ready(function (e) {
 			$('#materno').prop('value',datos.apellido_materno);
 			$('#genero').prop('value',datos.genero);
 			$('#civil').prop('value',datos.estado_civil);
-			$('#fechanac').prop('value',datos.fecha_nacimiento);
+			$('#fechanac').prop('value',String(datos.fecha_nacimiento||'').substring(0,10));
 			$('#lugarnac').prop('value',datos.lugar_nacimiento);
 			$('#profesion').prop('value',datos.profesion);
 			$('#telefono').prop('value',datos.telefono);

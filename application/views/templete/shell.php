@@ -6,11 +6,11 @@ $name = (string) $this->session->userdata('completo');
 $firstName = trim((string) $this->session->userdata('nombre'));
 $titles = ['bitacora'=>'Bitácora de actividad','respaldos'=>'Respaldos','usuarios'=>'Usuarios','cuenta'=>'Mi contraseña','estadisticas'=>'Estadísticas','login'=>'Resumen de hoy','paciente'=>'Directorio de pacientes','informe'=>'Informes de atención','menu'=>'Datos del paciente','responsable'=>'Persona responsable','antecedente'=>'Antecedentes clínicos','familiar'=>'Grupo familiar','fisico'=>'Examen físico','consultam'=>'Consulta médica','bucal'=>'Examen bucal','odontograma'=>'Odontograma','consultao'=>'Consulta odontológica','hpsicologia'=>'Evaluación psicológica','consultap'=>'Consulta psicológica','impresion'=>'Imprimir historial'];
 $title = $titles[$controller] ?? 'Atención clínica';
-$descriptions = ['bitacora'=>'Consulta quién realizó cada cambio, cuándo y en qué registro.','respaldos'=>'Revisa las copias automáticas y guarda una copia externa cuando lo necesites.','usuarios'=>'Administra las cuentas y los permisos del equipo de salud.','cuenta'=>'Mantén tu acceso seguro con una contraseña personal.','estadisticas'=>'Una visión clara de la actividad clínica para apoyar la gestión del policonsultorio.','login'=>'Tu espacio de trabajo para una atención más cercana.','paciente'=>'Encuentra un paciente, abre su historial o registra una nueva atención.','informe'=>'Consulta la actividad de tu especialidad y prepara tus reportes.','menu'=>'Consulta y actualiza la información de identificación y contacto.','responsable'=>'Mantén a mano el contacto de la persona responsable.','antecedente'=>'Toda la información relevante para la atención del paciente.','familiar'=>'Consulta y registra la información del entorno familiar.','impresion'=>'Elige las secciones que quieres incluir en el documento.'];
+$descriptions = ['bitacora'=>'Consulta quién realizó cada cambio, cuándo y en qué registro.','respaldos'=>'Revisa las copias automáticas y guarda una copia externa cuando lo necesites.','usuarios'=>'Administra las cuentas y los permisos del equipo de salud.','cuenta'=>'Mantén tu acceso seguro con una contraseña personal.','estadisticas'=>'Una visión clara de la actividad clínica para apoyar la gestión del policonsultorio.','login'=>'Tu espacio de trabajo para una atención más cercana.','paciente'=>'Encuentra un paciente, abre su historial o registra una nueva atención.','informe'=>'Consulta la actividad de tu especialidad y prepara tus reportes.','menu'=>'Consulta la identificación y los datos de contacto del paciente.','responsable'=>'Mantén a mano el contacto de la persona responsable.','antecedente'=>'Toda la información relevante para la atención del paciente.','familiar'=>'Consulta y registra la información del entorno familiar.','impresion'=>'Elige las secciones que quieres incluir en el documento.'];
 $description = $descriptions[$controller] ?? 'Registra la atención y consulta la información del historial seleccionado.';
 $patientList = ['listasegurado'=>'Asegurados','listabeneficiario'=>'Beneficiarios','listaparticular'=>'Particulares y estudiantes'];
 if ($controller === 'paciente') { $title = $patientList[$method] ?? $title; }
-$altaMethods = ['nuevoasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'guardarasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'nuevobeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.'],'guardarbeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.']];
+$altaMethods = ['nuevoasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'guardarasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'nuevobeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.'],'guardarbeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.'],'editarpersona'=>['Editar datos del paciente','Corrige la información de identificación y contacto. Los cambios quedan en la bitácora.'],'actualizarasegurado'=>['Editar datos del paciente','Corrige la información de identificación y contacto. Los cambios quedan en la bitácora.'],'actualizarbeneficiario'=>['Editar datos del paciente','Corrige la información de identificación y contacto. Los cambios quedan en la bitácora.']];
 if ($controller === 'bitacora' && $method === 'accesos') { $title = 'Accesos al sistema'; $description = 'Consulta quién ingresó al sistema, cuándo y si hubo intentos fallidos.'; }
 $isAlta = $controller === 'paciente' && isset($altaMethods[$method]);
 if ($isAlta) { list($title, $description) = $altaMethods[$method]; }
@@ -41,20 +41,20 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#123a24">
     <meta name="color-scheme" content="light dark">
-    <script src="<?=base_url('assets/js/tema.js')?>?v=1"></script>
+    <script src="<?=asset_url('assets/js/tema.js')?>"></script>
     <title><?=html_escape($title)?> · POLI Salud</title>
     <link rel="icon" href="<?=base_url('assets/img/polisalud.ico')?>">
-    <link rel="stylesheet" href="<?=base_url('assets/css/bootstrap.min.css')?>">
-    <link rel="stylesheet" href="<?=base_url('assets/css/all.css')?>">
-    <link rel="stylesheet" href="<?=base_url('assets/css/jquery.dataTables.min.css')?>">
-    <link rel="stylesheet" href="<?=base_url('assets/css/odonto.css')?>">
-        <link rel="stylesheet" href="<?=base_url('assets/css/tema-colores.css')?>?v=1">
-<link rel="stylesheet" href="<?=base_url('assets/css/clinico.css')?>?v=3">
-    <link rel="stylesheet" href="<?=base_url('assets/css/historial.css')?>?v=1">
-<?php if(in_array($controller,array('usuarios','cuenta'),true)): ?><link rel="stylesheet" href="<?=base_url('assets/css/usuarios.css')?>"><?php endif; ?>
-<?php if($controller==='estadisticas'): ?><link rel="stylesheet" href="<?=base_url('assets/css/estadisticas.css')?>?v=1"><?php endif; ?>
-<?php if($isAlta): ?><link rel="stylesheet" href="<?=base_url('assets/css/alta.css')?>?v=1"><?php endif; ?>
-<link rel="stylesheet" href="<?=base_url('assets/css/identidad.css')?>?v=1">
+    <link rel="stylesheet" href="<?=asset_url('assets/css/bootstrap.min.css')?>">
+    <link rel="stylesheet" href="<?=asset_url('assets/css/all.css')?>">
+    <link rel="stylesheet" href="<?=asset_url('assets/css/jquery.dataTables.min.css')?>">
+    <link rel="stylesheet" href="<?=asset_url('assets/css/odonto.css')?>">
+        <link rel="stylesheet" href="<?=asset_url('assets/css/tema-colores.css')?>">
+<link rel="stylesheet" href="<?=asset_url('assets/css/clinico.css')?>">
+    <link rel="stylesheet" href="<?=asset_url('assets/css/historial.css')?>">
+<?php if(in_array($controller,array('usuarios','cuenta'),true)): ?><link rel="stylesheet" href="<?=asset_url('assets/css/usuarios.css')?>"><?php endif; ?>
+<?php if($controller==='estadisticas'): ?><link rel="stylesheet" href="<?=asset_url('assets/css/estadisticas.css')?>"><?php endif; ?>
+<?php if($isAlta): ?><link rel="stylesheet" href="<?=asset_url('assets/css/alta.css')?>"><?php endif; ?>
+<link rel="stylesheet" href="<?=asset_url('assets/css/identidad.css')?>">
 </head>
 <body class="clinical-app" data-app-shell>
 <a class="skip-link" href="#main-content">Ir al contenido</a>
@@ -87,7 +87,7 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
         <?php if($clinical_context && $record): ?>
         <div class="nav-record-label"><span class="nav-label">HISTORIAL ABIERTO</span><span><?=html_escape($record['codigo'])?></span></div>
         <div class="nav-record">
-        <?php $nav('Datos del paciente','Menu/datosPaciente/'.(int)$history[0],'address-card',$controller==='menu'); ?>
+        <?php $nav('Datos del paciente','Menu/datosPaciente/'.(int)$history[0],'address-card',$controller==='menu' || ($controller==='paciente' && in_array($method,['editarpersona','actualizarasegurado','actualizarbeneficiario'],true))); ?>
         <?php $nav('Responsable','Responsable','user-shield',$controller==='responsable'); ?>
         <?php if($role!=='Recepcion') { $nav('Antecedentes','Antecedente','notes-medical',$controller==='antecedente'); } ?>
         <?php $nav('Familiares','Familiar','users',$controller==='familiar'); ?>

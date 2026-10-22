@@ -32,6 +32,7 @@ Con la base vacía, el personal y sus familiares se registran desde la aplicaci�
 - **Asegurados → Registrar nuevo asegurado:** formulario en tres pasos (datos personales, contacto y domicilio, contacto de emergencia opcional). Al guardar se crea el registro del funcionario y su historial clínico. Solo CI, nombres, un apellido, fecha de nacimiento, género y estado civil son obligatorios.
 - **Beneficiarios → Registrar nuevo beneficiario:** primero se busca al titular por CI o nombre; luego se completan los datos del familiar y su parentesco. El CI es opcional para menores sin documento.
 - **Abrir historial de personal ya registrado** sigue disponible para quien ya existe como personal (por ejemplo, quien recibió una cuenta desde Usuarios).
+- **Corregir datos:** en la ficha de un asegurado o beneficiario, **Editar datos** (solo Administración y Recepción) abre el mismo formulario con los datos actuales, incluidos el domicilio y el contacto de emergencia del asegurado. El titular de un beneficiario no cambia desde allí. Cada corrección queda en la bitácora. Pruebas: `scripts/test-edicion.py`.
 - Un CI no se repite entre asegurados, beneficiarios y particulares. Si un dato es incorrecto, el formulario conserva lo escrito y marca el campo.
 - Administración y Recepción pueden registrar; cada alta queda en la bitácora. Las pruebas están en `scripts/test-altas.py` (48 comprobaciones).
 

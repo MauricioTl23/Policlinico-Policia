@@ -21,6 +21,7 @@ class MY_Controller extends CI_Controller
             } elseif (in_array($method,array('index','updatem','updatesv','store'),true)) {
                 $allowed=array($admin,'Medico General');
             } else { $allowed=array($admin,'Medico General','Pediatra'); }
+        } elseif ($controller==='paciente' && in_array($method,array('editarpersona','actualizarasegurado','actualizarbeneficiario'),true)) { $allowed=array($admin,'Recepcion');
         } elseif ($controller==='fisico') { $allowed=array($admin,'Medico General','Pediatra');
         } elseif (in_array($controller,array('bucal','odontograma','consultao'),true)) { $allowed=array($admin,'Odontologo');
         } elseif (in_array($controller,array('consultap','hpsicologia'),true)) { $allowed=array('Psicologo');
@@ -41,7 +42,7 @@ class MY_Controller extends CI_Controller
         }
         $needsHistory=in_array($controller,array('antecedente','bucal','consultam','consultao','consultap','familiar','fisico','hpsicologia','impresion','odontograma','responsable'),true)
             || ($controller==='signo' && $method==='update')
-            || ($controller==='paciente' && in_array($method,array('infopaciente','updatepart'),true));
+            || ($controller==='paciente' && in_array($method,array('infopaciente','updatepart','editarpersona','actualizarasegurado','actualizarbeneficiario'),true));
         if ($needsHistory) {
             $history=$this->session->userdata('historial');
             $record=is_array($history)&&isset($history[0])?$this->db->where('id_historial',(int)$history[0])->get('medic.historial')->row_array():null;
