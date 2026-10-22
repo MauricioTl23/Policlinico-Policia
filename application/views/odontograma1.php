@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="<?=base_url('assets/css');?>/all.css">
     <link rel="stylesheet" href="<?=base_url('assets/css');?>/jquery.dataTables.min.css">
     <link rel="stylesheet" href="<?=base_url('assets/css');?>/odonto.css">
-    <link rel="icon" href="<?=base_url('assets/img')?>/logodirec.ico" type="image/ico">
+    <link rel="icon" href="<?=base_url('assets/img')?>/polisalud.ico" type="image/ico">
     <title>Consultorio Policial</title>
 </head>
 <body>

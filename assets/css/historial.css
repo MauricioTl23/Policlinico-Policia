@@ -14,12 +14,12 @@
 .record-view textarea.form-control{min-height:92px}
 .record-view .btn{padding:10px 18px;border-radius:10px;font-size:13px;font-weight:650}
 .record-view .btn i,.modal .btn i{margin-right:7px;font-size:12px}
-.record-view .btn-info,.record-view .btn-outline-info{background:#eaf4f1;border:1px solid #c7e0d9;color:var(--teal)}
-.record-view .btn-info:hover{background:#dcede8;color:var(--teal-hover)}
-.record-view .btn-warning{background:#fbf4e4;border:1px solid #efddb0;color:#7a5a12}
-.record-view .btn-warning:hover{background:#f7ecd0;color:#6a4c0d}
-.record-view .btn-light,.record-view .btn-secondary,.modal .btn-secondary{background:#fff;border:1px solid var(--line);color:var(--text)}
-.record-view .btn-light:hover,.record-view .btn-secondary:hover,.modal .btn-secondary:hover{background:#f4f8f6;color:var(--ink)}
+.record-view .btn-info,.record-view .btn-outline-info{background:var(--b-eaf4f1);border:1px solid var(--l-c7e0d9);color:var(--teal)}
+.record-view .btn-info:hover{background:var(--b-dcede8);color:var(--teal-hover)}
+.record-view .btn-warning{background:var(--b-fbf4e4);border:1px solid var(--l-efddb0);color:var(--t-7a5a12)}
+.record-view .btn-warning:hover{background:var(--b-f7ecd0);color:var(--t-6a4c0d)}
+.record-view .btn-light,.record-view .btn-secondary,.modal .btn-secondary{background:var(--b-ffffff);border:1px solid var(--line);color:var(--text)}
+.record-view .btn-light:hover,.record-view .btn-secondary:hover,.modal .btn-secondary:hover{background:var(--b-f4f8f6);color:var(--ink)}
 .record-view .btn:focus-visible,.modal .btn:focus-visible{outline:3px solid rgba(33,109,101,.35);outline-offset:2px}
 
 /* Tablas */
@@ -29,14 +29,14 @@
 .record-view table:not(.table-sm) tbody .btn{font-size:12px;padding:8px 12px}
 .record-view table:not(.table-sm) tbody td:last-child{white-space:nowrap}
 .record-view table:not(.table-sm) tbody td:last-child .btn+.btn{margin-left:6px}
-.record-view .record-empty td{padding:34px 14px!important;text-align:center;color:var(--muted);background:#fafcfb!important}
+.record-view .record-empty td{padding:34px 14px!important;text-align:center;color:var(--muted);background:var(--b-fafcfb)!important}
 .record-view .dataTables_empty{font-size:14px}
 
 /* Barra de impresión */
-.print-bar{margin-top:26px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#f4f8f6}
+.print-bar{margin-top:26px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--b-f4f8f6)}
 .print-bar form{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .print-bar label{margin:0}
-.print-bar input[type=date]{height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
+.print-bar input[type=date]{height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--b-ffffff)}
 
 /* Formularios largos en rejilla: 2 columnas (3 en antecedentes) */
 .record-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
@@ -52,12 +52,12 @@
 .odonto-legend{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}
 .odonto-legend span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--canvas);color:var(--muted);font-size:12.5px;font-weight:600}
 .odonto-legend i{color:var(--teal)}
-.odonto-scroll{overflow-x:auto;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fbfdfc;-webkit-overflow-scrolling:touch}
+.odonto-scroll{overflow-x:auto;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--b-fbfdfc);-webkit-overflow-scrolling:touch}
 .odonto-board{width:auto!important;margin:0 auto!important;min-width:880px;border-collapse:separate;border-spacing:2px}
 .odonto-board td{padding:2px!important;border:0!important;background:transparent!important}
 .odonto-board td:not(.borde){text-align:center;font-size:13px;font-weight:700;color:var(--muted);height:26px;vertical-align:bottom}
 .odonto-board td.borde{border-radius:10px!important}
-.odonto-board td.borde:hover{background:#edf5f0!important}
+.odonto-board td.borde:hover{background:var(--b-edf5f0)!important}
 .odonto-board .otodo{cursor:pointer}
 
 /* Ventanas emergentes */

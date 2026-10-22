@@ -14,7 +14,7 @@ $totalWeek=array_sum(array_column($visits,'total'));
 <?php endif;endif; ?>
 <section class="welcome-banner">
     <div class="welcome-copy"><span class="hero-kicker"><span class="unit-dot"></span> LISTOS PARA CUIDAR</span><h2><?=html_escape($greeting)?><?= $name ? ', '.html_escape(mb_convert_case(mb_strtolower($name),MB_CASE_TITLE)) : ''?>.</h2><p>Cada atención cuenta.<br>Encuentra un paciente y continúa con su historia de salud.</p><a class="btn hero-action" href="<?=base_url('Paciente/listaparticular')?>"><i class="fas fa-search" aria-hidden="true"></i> Buscar un paciente <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
-    <div class="hero-emblem" aria-hidden="true"><span class="emblem-orbit"></span><span class="emblem-orbit second"></span><i class="fas fa-heartbeat"></i><span class="emblem-caption">SALUD Y BIENESTAR</span></div>
+    <div class="hero-emblem" aria-hidden="true"><span class="emblem-orbit"></span><span class="emblem-orbit second"></span><span class="hero-shield"><img src="<?=base_url('assets/img/polisalud-escudo-sm.png')?>" alt="" width="86" height="107"></span><span class="emblem-caption">SALUD Y BIENESTAR</span></div>
 </section>
 <section class="stats-grid" aria-label="Resumen de actividad">
     <article class="stat-card"><div class="stat-top"><span>Pacientes atendidos hoy</span><span class="stat-icon teal"><i class="fas fa-stethoscope" aria-hidden="true"></i></span></div><strong><?=number_format((int)$today['total'],0,',','.')?></strong><small>Con signos vitales registrados</small></article>

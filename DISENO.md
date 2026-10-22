@@ -52,3 +52,12 @@ Las secciones del historial (consultas, examen físico y bucal, antecedentes, fa
 - Botones de fila: «Editar» o «Editar consulta» (teal suave), «Editar signos» (arena) e «Imprimir». «Cerrar» sustituye a «Close».
 - El odontograma conserva su marcado y scripts; se envuelve en `odonto-scroll` para desplazarse en pantallas estrechas.
 - Para una pantalla nueva del historial, usa `<div class="card record-card">` con `record-intro` y las clases anteriores; `shell.php` agrega `record-view` automáticamente.
+
+## Identidad visual y modo oscuro
+
+- **Marca:** el escudo institucional está en `assets/img/polisalud-escudo.png` (grande), `polisalud-escudo-sm.png` (menú y encabezados) y `polisalud.ico` (pestaña del navegador). Se muestra sobre un fondo claro para que se lea en ambos modos. No hay logos en SVG ni íconos que lo reemplacen.
+- **Colores:** verde policial para la navegación y las acciones, dorado para lo seleccionado y los llamados a la acción, rojo para alertas y una franja tricolor (rojo, amarillo, verde) en la barra lateral y el acceso. El turquesa de la cruz junto a los títulos recuerda la salud.
+- **Modo claro/oscuro:** el botón con luna y sol está en la barra superior y en la pantalla de acceso. Se recuerda en el navegador (`poli-tema`); si no se eligió, sigue la preferencia del equipo. `assets/js/tema.js` lo aplica antes de pintar la página, así que no hay parpadeo. Al imprimir siempre se usa el modo claro.
+- **Cómo funciona:** los colores fijos de las hojas de estilo se reemplazaron por variables (`--t-`, `--b-`, `--l-` para texto, fondos y bordes). `assets/css/tema-colores.css` las define para claro y oscuro y se genera con `python3 scripts/generar-tema.py`. Si agregas un color nuevo en `clinico.css`, `historial.css`, `alta.css`, `estadisticas.css`, `usuarios.css` o `identidad.css`, escribe el hex y vuelve a ejecutar el script. Los colores de marca y el modo oscuro de la paleta base se ajustan en `assets/css/identidad.css`.
+- **Superficies doradas:** usa texto oscuro fijo (`rgb(43 33 0)`); no uses variables de texto sobre dorado.
+- **Legibilidad:** los textos de menos de 12 px se aumentaron en esta renovación.
