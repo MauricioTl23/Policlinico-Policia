@@ -41,3 +41,14 @@ La interfaz anterior se conservó en `.local/diseno-anterior-20261015-175710/`. 
 Las capturas están en `.local/capturas/` y el detalle de la revisión visual en `.local/revision-visual.json`. La revisión visual incluyó registro y edición de un paciente ficticio, una consulta con signos vitales, teclado, navegación móvil y odontograma; ese paciente y su consulta se retiraron al finalizar.
 
 La ampliación de Estadísticas incorpora además 19 comprobaciones de cálculo con datos revertidos; sus estilos están en `assets/css/estadisticas.css`.
+
+## Pantallas del historial clínico
+
+Las secciones del historial (consultas, examen físico y bucal, antecedentes, familiares, odontograma, psicología, responsable e impresión) comparten el mismo encabezado y componentes. Sus estilos están en `assets/css/historial.css`, que también da formato a todas las ventanas emergentes.
+
+- Cada sección abre con `record-intro`: título, una línea que explica qué hacer y, si hace falta, subtítulos `record-subheading`.
+- Los formularios largos usan `record-form` (2 columnas) o `record-form record-form-3` (3 columnas) y pasan a una columna en el móvil.
+- Las consultas separan «Atenciones recientes sin consulta» (con un mensaje cuando no hay ninguna) de «Consultas realizadas». El botón principal es «Nueva consulta».
+- Botones de fila: «Editar» o «Editar consulta» (teal suave), «Editar signos» (arena) e «Imprimir». «Cerrar» sustituye a «Close».
+- El odontograma conserva su marcado y scripts; se envuelve en `odonto-scroll` para desplazarse en pantallas estrechas.
+- Para una pantalla nueva del historial, usa `<div class="card record-card">` con `record-intro` y las clases anteriores; `shell.php` agrega `record-view` automáticamente.

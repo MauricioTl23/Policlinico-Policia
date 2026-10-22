@@ -1,10 +1,6 @@
-<hr>
-<div class="card">
-    <div class="card-header bg-success">
-         Historial Psicologia
-    </div>
+<div class="card record-card">
     <div class="card-body">
-        <h3 style='text-align:center;'><p>Lista de Historial Psicologia</p></h3>
+        <div class="record-intro"><h2 class="record-heading">Evaluaciones psicológicas</h2><p class="record-hint">Crea la hoja de evaluación del paciente y consulta las anteriores.</p></div>
         <br>
         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
         Nuevo Hoja Psicologia
@@ -26,7 +22,7 @@
 <?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="resumen">Resumen Clinico Psicologico</label>
+                <label for="resumen">Resumen Clínico Psicológico</label>
                 <input type="text" class="form-control" id="resumen" name="resumen" required>
               </div>
             </div>
@@ -47,7 +43,7 @@
 
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="depre">Depresion</label>
+                <label for="depre">Depresión</label>
                 <input type="text" class="form-control" id="depre" name="depre">
               </div>
             </div>
@@ -96,7 +92,7 @@
 
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
               <button type="submit" class="btn btn-primary">Crear</button>
           </form>
             </div>
@@ -107,9 +103,9 @@
         <table id="example" class="display" style="width:100%">
         <thead>
             <tr>
-                <th>Fecha </th>
+                <th>Fecha</th>
                 <th>Resumen</th>
-                <th>Opcion</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -119,8 +115,8 @@
                 echo '<td>'.html_escape($row['fecha']).'</td>';
                 echo '<td>'.html_escape($row['resumen']).'</td>';
                 echo '<td>';
-                echo '<button class="btn btn-warning" data-toggle="modal" data-idhpsi="'.html_escape($row['id_psicologia']).'" data-target="#exampleModal2">Guardar cambios</button>';
-                echo "<a class='btn btn-info' href='".base_url()."Impresion/hojapsi/".html_escape($row['id_psicologia'])."'>Imprimir</a>";
+                echo '<button class="btn btn-warning" data-toggle="modal" data-idhpsi="'.html_escape($row['id_psicologia']).'" data-target="#exampleModal2"><i class="fas fa-pen" aria-hidden="true"></i> Editar</button>';
+                echo "<a class='btn btn-info' href='".base_url()."Impresion/hojapsi/".html_escape($row['id_psicologia'])."'><i class='fas fa-print' aria-hidden='true'></i> Imprimir</a>";
                 echo '</td>';
                 echo '</tr>';
             }
@@ -145,7 +141,7 @@
 <?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="resumen2">Resumen Clinico Psicologico</label>
+                <label for="resumen2">Resumen Clínico Psicológico</label>
                 <input type="hidden" id="idhpsi" name="idhpsi" required>
                 <input type="text" class="form-control" id="resumen2" name="resumen2" required>
               </div>
@@ -167,7 +163,7 @@
 
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="depre2">Depresion</label>
+                <label for="depre2">Depresión</label>
                 <input type="text" class="form-control" id="depre2" name="depre2">
               </div>
             </div>
@@ -216,7 +212,7 @@
 
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
               <button type="submit" class="btn btn-primary">Guardar cambios</button>
           </form>
             </div>

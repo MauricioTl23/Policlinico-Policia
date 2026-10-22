@@ -46,6 +46,7 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
     <link rel="stylesheet" href="<?=base_url('assets/css/jquery.dataTables.min.css')?>">
     <link rel="stylesheet" href="<?=base_url('assets/css/odonto.css')?>">
     <link rel="stylesheet" href="<?=base_url('assets/css/clinico.css')?>?v=3">
+    <link rel="stylesheet" href="<?=base_url('assets/css/historial.css')?>?v=1">
 <?php if(in_array($controller,array('usuarios','cuenta'),true)): ?><link rel="stylesheet" href="<?=base_url('assets/css/usuarios.css')?>"><?php endif; ?>
 <?php if($controller==='estadisticas'): ?><link rel="stylesheet" href="<?=base_url('assets/css/estadisticas.css')?>?v=1"><?php endif; ?>
 <?php if($isAlta): ?><link rel="stylesheet" href="<?=base_url('assets/css/alta.css')?>?v=1"><?php endif; ?>
@@ -118,6 +119,6 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
         <?php if($clinical_context && $record): ?>
         <section class="patient-context" aria-label="Paciente seleccionado"><span class="context-icon"><i class="fas fa-user" aria-hidden="true"></i></span><div><span class="eyebrow">HISTORIAL <?=html_escape($record['codigo'])?></span><strong><?=html_escape(trim(($patient['nombre']??'Paciente').' '.($patient['apellido_paterno']??'').' '.($patient['apellido_materno']??'')))?></strong><small>CI: <?=html_escape($patient['ci']??'Sin registro')?> <span>·</span> <?=html_escape(ucfirst(strtolower($history[1])))?></small></div><a href="<?=base_url($history[1]==='ASEGURADO'?'Paciente/listasegurado':($history[1]==='BENEFICIARIO'?'Paciente/listabeneficiario':'Paciente/listaparticular'))?>" class="btn btn-light"><i class="fas fa-exchange-alt" aria-hidden="true"></i> Cambiar paciente</a></section>
         <?php endif; ?>
-        <div class="workspace-content">
+        <div class="workspace-content<?=$clinical_context?' record-view':''?>">
         <?php if($message=$this->session->flashdata('ui_success')): ?><div class="feedback-message feedback-success" role="status"><i class="fas fa-check-circle" aria-hidden="true"></i><span><?=html_escape($message)?></span><button type="button" aria-label="Cerrar aviso" data-dismiss-feedback><i class="fas fa-times" aria-hidden="true"></i></button></div><?php endif; ?>
         <?php if($message=$this->session->flashdata('ui_error')): ?><div class="feedback-message feedback-error" role="alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span><?=html_escape($message)?></span><button type="button" aria-label="Cerrar aviso" data-dismiss-feedback><i class="fas fa-times" aria-hidden="true"></i></button></div><?php endif; ?>

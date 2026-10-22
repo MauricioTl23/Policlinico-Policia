@@ -1,26 +1,22 @@
 <?php $rol = $this->session->userdata('rol'); ?>
 <hr>
-<div class="card">
-    <div class="card-header bg-success">
-        Consulta en Pediatria
-    </div>
+<div class="card record-card">
     <div class="card-body">
-        <h3 style='text-align:center;'><p>Lista Consultas Realizadas</p></h3>
-        <br>
-        <a class='btn btn-outline-warning' data-idhistorial='<?php echo html_escape($this->session->userdata('historial')[0]);?>' data-toggle='modal' data-target='#exampleconsulta'>Nueva Consulta</a>
-        <br>
-        <br>
-        <table class="table">
+        <div class="record-intro"><h2 class="record-heading">Consultas de pediatría</h2><p class="record-hint">Registra los signos vitales de la atención y después completa la consulta del pediatra.</p></div>
+        <button type="button" class="btn btn-primary" data-idhistorial='<?php echo html_escape($this->session->userdata('historial')[0]);?>' data-toggle="modal" data-target="#exampleconsulta"><i class="fas fa-plus" aria-hidden="true"></i> Nueva consulta</button>
+        <h3 class="record-subheading">Atenciones recientes sin consulta</h3>
+        <p class="record-hint">Signos vitales de los últimos 30 días. Registra la consulta desde cada fila.</p>
+        <div class="record-table"><table class="table">
         <thead>
             <tr>
-                <th>Fecha </th>
+                <th>Fecha</th>
                 <th>Talla</th>
                 <th>Peso</th>
                 <th>Temperatura</th>
                 <th>FC</th>
                 <th>PA</th>
                 <th>FR</th>
-                <th>Opcion</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -46,11 +42,12 @@
                 echo"    </td>
             </tr>";
             };
+            if(!$query->num_rows()){ echo "<tr class='record-empty'><td colspan='8'>No hay atenciones pendientes. Usa «Nueva consulta» para registrar signos vitales.</td></tr>"; }
         ?>
 
 
         </tbody>
-        </table>
+        </table></div>
 
       <!-- Modal -->
       <div class="modal fade " id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -68,11 +65,11 @@
 <?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-3">
-                <label for="talla">Talla(cm)</label>
+                <label for="talla">Talla (cm)</label>
                 <input type="text" class="form-control" id="talla" name="talla">
               </div>
               <div class="form-group col-md-3">
-                <label for="peso">Peso(kg)</label>
+                <label for="peso">Peso (kg)</label>
                 <input type="text" class="form-control" id="peso" name="peso">
               </div>
               <div class="form-group col-md-3">
@@ -86,7 +83,7 @@
             </div>
             <div class="form-row">
               <div class="form-group col-md-3">
-                <label for="temp">temperatura</label>
+                <label for="temp">Temperatura</label>
                 <input type="text" class="form-control" id="temp" name="temp">
               </div>
               <div class="form-group col-md-3">
@@ -112,14 +109,14 @@
             </div>
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="objet">Diagnostico</label>
+                <label for="objet">Diagnóstico</label>
                 <textarea class="form-control" id="objet" name="objet"></textarea>
               </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group col-md-8">
-                    <label for="cie10">Diagnostico Cie10</label>
+                    <label for="cie10">Diagnóstico CIE-10</label>
                     <select id="cie10" name="cie10" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
@@ -132,7 +129,7 @@
                     </select>
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="cod">Codigo</label>
+                    <label for="cod">Código</label>
                     <input type="text" class="form-control" id="cod" name="cod">
               </div>
             </div>
@@ -146,7 +143,7 @@
 
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="resumen">Resumen(Informe)</label>
+                <label for="resumen">Resumen (informe)</label>
                 <input type="text" class="form-control" id="resumen" name="resumen" required>
               </div>
             </div>
@@ -160,17 +157,17 @@
         </div>
       </div>
 
-        <hr>
+        <h3 class="record-subheading">Consultas realizadas</h3>
         <table id="example" class="display" style="width:100%">
         <thead>
             <tr>
-                <th>Fecha </th>
+                <th>Fecha</th>
                 <th>Motivo</th>
-                <th>Diagnostico</th>
-                <th>Cie10</th>
+                <th>Diagnóstico</th>
+                <th>CIE-10</th>
                 <th>Tratamiento</th>
                 <th>Resumen</th>
-                <th>Opcion</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -187,9 +184,9 @@
                 if($rol=='Pediatra'){
 
                 if(date('Y-m-d',strtotime($row['fecha']))==date('Y-m-d'))
-                {echo '<button class="btn btn-info" data-toggle="modal" data-idmed="'.html_escape($row['id_con_m']).'" data-target="#exampleModal2">Actualiza-Ped</button>
+                {echo '<button class="btn btn-info" data-toggle="modal" data-idmed="'.html_escape($row['id_con_m']).'" data-target="#exampleModal2"><i class="fas fa-pen" aria-hidden="true"></i> Editar consulta</button>
                 ';
-                echo '<button class="btn btn-warning" data-toggle="modal" data-idsigno="'.html_escape($row['fk_id_consulta_sv']).'" data-target="#examplesigno3">Actualiza-Signo</button>';
+                echo '<button class="btn btn-warning" data-toggle="modal" data-idsigno="'.html_escape($row['fk_id_consulta_sv']).'" data-target="#examplesigno3"><i class="fas fa-heartbeat" aria-hidden="true"></i> Editar signos</button>';
                 }}
                 echo '</td>';
                 echo '</tr>';
@@ -197,12 +194,12 @@
             ?>
         </tbody>
         </table>
-        <div>
+        <div class="print-bar">
             <form action="<?php echo base_url();?>Impresion/consulta_Pediat" method="post">
 <?=poli_csrf_field()?>
-                <label for="">Seleccione Desde:</label>
+                <label for="fecini">Imprimir consultas desde</label>
                 <input type="date" name="fecini" id="fecini" value='<?php echo date('Y-m-d');?>' max='<?php echo date('Y-m-d');?>'>
-                <button type="submit" class='btn btn-primary'>Imprimir</button>
+                <button type="submit" class='btn btn-primary'><i class="fas fa-print" aria-hidden="true"></i> Imprimir</button>
             </form>
         </div>
     </div>
@@ -222,11 +219,11 @@
 <?=poli_csrf_field()?>
             <div class="form-row">
               <div class="form-group col-md-3">
-                <label for="talla2">Talla(cm)</label>
+                <label for="talla2">Talla (cm)</label>
                 <input type="text" class="form-control" id="talla2" name="talla2">
               </div>
               <div class="form-group col-md-3">
-                <label for="peso2">Peso(kg)</label>
+                <label for="peso2">Peso (kg)</label>
                 <input type="text" class="form-control" id="peso2" name="peso2">
               </div>
               <div class="form-group col-md-3">
@@ -240,7 +237,7 @@
             </div>
             <div class="form-row">
               <div class="form-group col-md-3">
-                <label for="temp2">temperatura</label>
+                <label for="temp2">Temperatura</label>
                 <input type="text" class="form-control" id="temp2" name="temp2">
               </div>
               <div class="form-group col-md-3">
@@ -267,14 +264,14 @@
             </div>
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="objet2">Diagnostico</label>
+                <label for="objet2">Diagnóstico</label>
                 <textarea class="form-control" id="objet2" name="objet2"></textarea>
               </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group col-md-8">
-                    <label for="cie102">Diagnostico Cie10</label>
+                    <label for="cie102">Diagnóstico CIE-10</label>
                     <select id="cie102" name="cie102" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
@@ -287,7 +284,7 @@
                     </select>
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="cod2">Codigo</label>
+                    <label for="cod2">Código</label>
                     <input type="text" class="form-control" id="cod2" name="cod2">
               </div>
             </div>
@@ -301,12 +298,12 @@
 
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="resumen2">Resumen(Informe)</label>
+                <label for="resumen2">Resumen (informe)</label>
                 <input type="text" class="form-control" id="resumen2" name="resumen2">
               </div>
             </div>            </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
               <button type="submit" class="btn btn-primary">Guardar cambios</button>
           </form>
             </div>
@@ -328,42 +325,42 @@
 <?=poli_csrf_field()?>
               <div class="form-group ">
                 <input type="hidden" class="form-control" id="idsigno3" name="idsigno3">
-                <h4>Modificar de Signos Vitales</h4>
+                <p class="record-hint">Corrige los valores medidos durante la atención.</p>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="talla3">Talla(cm):</label>
+                  <label for="talla3">Talla (cm)</label>
                   <input type="number" class="form-control" id="talla3" name="talla3" required placeholder="centimetros" min=0 max=400>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="peso3">Peso(kg):</label>
+                  <label for="peso3">Peso (kg)</label>
                   <input type="number" class="form-control" id="peso3" name="peso3" required placeholder="Kilogramos" min=0.00 max=300.00 step=0.01>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="temp3">Temperatura(C):</label>
+                  <label for="temp3">Temperatura (°C)</label>
                   <input type="number" class="form-control" id="temp3" name="temp3" required placeholder="°C" min=0.0 max=100.0 step=0.1>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fc3">Frecuencia Cardiaca:</label>
+                  <label for="fc3">Frecuencia cardíaca (lpm)</label>
                   <input type="number" class="form-control" id="fc3" name="fc3" required placeholder="lpm" min=0 max=200 >
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="pa3">Presion Arterial(00/00):</label>
+                  <label for="pa3">Presión arterial (mmHg)</label>
                   <input type="text" class="form-control" id="pa3" name="pa3" required placeholder="mmHg"  pattern='[0-9]{2,3}/[0-9]{2,3}'>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fr3">Frecuencia Respiratoria:</label>
+                  <label for="fr3">Frecuencia respiratoria (rpm)</label>
                   <input type="number" class="form-control" id="fr3" name="fr3" required placeholder="rpm" min=0 max=100 >
                 </div>
               </div>
             </div>
             <div class="modal-footer">
               <button type="submit" class="btn btn-primary">Modificar Signos</button>
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
             </div>
           </form>
           </div>
@@ -384,53 +381,53 @@
 <?=poli_csrf_field()?>
               <div class="form-group ">
                 <input type="hidden" class="form-control" id="idhist" name="idhist">
-                <h4>Registro de Signos Vitales</h4>
+                <p class="record-hint">Anota los valores medidos durante la atención.</p>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="fechac">Fecha :</label>
+                  <label for="fechac">Fecha</label>
                   <input type="date" class="form-control" id="fechac" name="fechac" required value='<?php echo date('Y-m-d');?>'>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="horac">hora:</label>
+                  <label for="horac">Hora</label>
                   <input type="time" class="form-control" id="horac" name="horac" required value='<?php echo date('H:i');?>'>
                 </div>
 
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="talla">Talla[cm]:</label>
+                  <label for="talla">Talla (cm)</label>
                   <input type="number" class="form-control" id="talla" name="talla" required placeholder="centimetros" min=0 max=400 value=0>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="peso">Peso[kg]:</label>
+                  <label for="peso">Peso (kg)</label>
                   <input type="number" class="form-control" id="peso" name="peso" required placeholder="Kilogramos" min=0.00 max=300.00 step=0.01 value=0>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="tempt">Temperatura[*C]:</label>
+                  <label for="tempt">Temperatura (°C)</label>
                   <input type="number" class="form-control" id="tempt" name="tempt" required placeholder="°C" min=0.0 max=100.0 step=0.1 value=0>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fc">Frecuencia Cardiaca:</label>
+                  <label for="fc">Frecuencia cardíaca (lpm)</label>
                   <input type="number" class="form-control" id="fc" name="fc" required placeholder="lpm" min=0 max=200  value=0>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="pa">Presion Arterial(00/00):</label>
+                  <label for="pa">Presión arterial (mmHg)</label>
                   <input type="text" class="form-control" id="pa" name="pa" required placeholder="00/00 mmHg"  value='00/00' pattern='[0-9]{2,3}/[0-9]{2,3}'>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fr">Frecuencia Respiratoria:</label>
+                  <label for="fr">Frecuencia respiratoria (rpm)</label>
                   <input type="number" class="form-control" id="fr" name="fr" required placeholder="rpm" min=0 max=100  value=0>
                 </div>
               </div>
             </div>
             <div class="modal-footer">
-              <button type="submit" class="btn btn-primary">Crear Consulta</button>
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              <button type="submit" class="btn btn-primary">Registrar signos vitales</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
             </div>
           </form>
           </div>

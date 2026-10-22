@@ -1,10 +1,6 @@
-<hr>
-<div class="card">
-    <div class="card-header bg-success">
-        Datos de Familiares
-    </div>
+<div class="card record-card">
     <div class="card-body">
-        <h3 style='text-align:center;'><p>Lista de Familiares</p></h3>
+        <div class="record-intro"><h2 class="record-heading">Grupo familiar</h2><p class="record-hint">Registra a los familiares del paciente y mantén sus datos de contacto al día.</p></div>
         <br>
         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
         Agregar Familiar
@@ -61,11 +57,11 @@
 
             <div class="form-row">
               <div class="form-group col-md-6">
-                <label for="ocupacion">Ocupacion</label>
+                <label for="ocupacion">Ocupación</label>
                 <input type="text" class="form-control" id="ocupacion" name="ocupacion">
               </div>
               <div class="form-group col-md-6">
-                <label for="telefono">Telefono</label>
+                <label for="telefono">Teléfono</label>
                 <input type="number" class="form-control" id="telefono" name="telefono">
 
               </div>
@@ -73,13 +69,13 @@
             </div>
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="direccion">Direccion</label>
+                <label for="direccion">Dirección</label>
                 <input type="text" class="form-control" id="direccion" name="direccion">
               </div>
             </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
               <button type="submit" class="btn btn-primary">Agregar</button>
           </form>
             </div>
@@ -98,7 +94,7 @@
                 <th>Ocupacion</th>
                 <th>Telefono</th>
                 <th>Direccion</th>
-                <th>Opcion</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -113,7 +109,7 @@
                 echo '<td>'.html_escape($row['ocupacion']).'</td>';
                 echo '<td>'.html_escape($row['telefono']).'</td>';
                 echo '<td>'.html_escape($row['direccion']).'</td>';
-                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idfam="'.html_escape($row['id_familiar']).'" data-target="#exampleModal2">Guardar cambios</button></td>';
+                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idfam="'.html_escape($row['id_familiar']).'" data-target="#exampleModal2"><i class="fas fa-pen" aria-hidden="true"></i> Editar</button></td>';
                 echo '</tr>';
             }
             ?>
@@ -173,11 +169,11 @@
 
             <div class="form-row">
               <div class="form-group col-md-6">
-                <label for="ocupacion2">Ocupacion</label>
+                <label for="ocupacion2">Ocupación</label>
                 <input type="text" class="form-control" id="ocupacion2" name="ocupacion2">
               </div>
               <div class="form-group col-md-6">
-                <label for="telefono2">Telefono</label>
+                <label for="telefono2">Teléfono</label>
                 <input type="number" class="form-control" id="telefono2" name="telefono2">
 
               </div>
@@ -185,13 +181,13 @@
             </div>
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="direccion2">Direccion</label>
+                <label for="direccion2">Dirección</label>
                 <input type="text" class="form-control" id="direccion2" name="direccion2">
               </div>
             </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
               <button type="submit" class="btn btn-primary">Guardar cambios</button>
           </form>
             </div>

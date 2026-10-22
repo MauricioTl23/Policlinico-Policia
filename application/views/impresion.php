@@ -1,10 +1,6 @@
-<hr>
-<div class="card">
-    <div class="card-header bg-success">
-        IMPRESION DEL HISTORIAL CLINICO
-    </div>
+<div class="card record-card">
     <div class="card-body">
-        <h3 style='text-align:center;'><p>Impresion</p></h3>
+        <div class="record-intro"><h2 class="record-heading">Imprimir historial</h2><p class="record-hint">Elige las secciones del historial que quieres incluir en el documento.</p></div>
         <form action="<?=base_url()?>Impresion/prueba" method="post">
 <?=poli_csrf_field()?>
         <div class="form-group row">

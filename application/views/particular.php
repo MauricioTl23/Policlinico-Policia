@@ -67,19 +67,19 @@
 <?=poli_csrf_field()?>
               <div class="form-row">
                 <div class="form-group col-md-4">
-                  <label for="ci">CI:</label>
+                  <label for="ci">CI</label>
                   <input type="text" class="form-control" id="ci" name="ci" required placeholder="Cédula de identidad">
                   <span id='cierror' name='cierror' style='color:red;'></span>
                 </div>
                 <div class="form-group col-md-4">
-                  <label for="tipo">Tipo:</label>
+                  <label for="tipo">Tipo</label>
                   <select id="tipo" name="tipo" class="form-control">
                     <option selected value='PARTICULAR'>PARTICULAR</option>
                     <option value='ESTUDIANTE'>ESTUDIANTE</option>
                   </select>
                 </div>
                 <div class="form-group col-md-4">
-                  <label for="lugar">Lugar:</label>
+                  <label for="lugar">Lugar</label>
                   <select id="lugar" name="lugar" class="form-control">
                     <option selected value='EXTERNO'>EXTERNO</option>
                     <option value='ESBAPOL HUANUNI'>ESBAPOL HUANUNI</option>
@@ -90,29 +90,29 @@
 
               <div class="form-row">
                 <div class="form-group col-md-4">
-                  <label for="paterno">Apellido paterno:</label>
+                  <label for="paterno">Apellido paterno</label>
                   <input type="text" class="form-control" id="paterno" name="paterno" required placeholder="apellido paterno">
                 </div>
                 <div class="form-group col-md-4">
-                  <label for="materno">Apellido materno:</label>
+                  <label for="materno">Apellido materno</label>
                   <input type="text" class="form-control" id="materno" name="materno" required placeholder="apellido materno">
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="nombre">Nombres:</label>
+                    <label for="nombre">Nombres</label>
                     <input type="text" class="form-control" id="nombre" name="nombre" required placeholder="nombres">
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-4">
-                    <label for="lugarnac">Lugar de nacimiento:</label>
+                    <label for="lugarnac">Lugar de nacimiento</label>
                     <input type="text" class="form-control" id="lugarnac" name="lugarnac" value=''>
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="fechanac">Fecha de nacimiento:</label>
+                    <label for="fechanac">Fecha de nacimiento</label>
                     <input type="date" class="form-control" id="fechanac" required name="fechanac" value="" >
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="sangre">Grupo sanguíneo:</label>
+                    <label for="sangre">Grupo sanguíneo</label>
                     <select id="sangre" name="sangre" class="form-control">
                         <option selected value=''>Sin dato</option>
                         <option value='O+'>O+</option>
@@ -128,7 +128,7 @@
               </div>
               <div class="form-row">
                 <div class="form-group col-md-4">
-                  <label for="genero">Género:</label>
+                  <label for="genero">Género</label>
                   <select id="genero" name="genero" class="form-control">
                         <option value='MASCULINO'>MASCULINO</option>
                         <option value='FEMENINO'>FEMENINO</option>
@@ -136,7 +136,7 @@
                     </select>
                 </div>
                 <div class="form-group col-md-4">
-                  <label for="civil">Estado civil:</label>
+                  <label for="civil">Estado civil</label>
                   <select id="civil" name="civil" class="form-control">
                         <option selected value='SOLTERO'>SOLTERO</option>
                         <option value='CASADO'>CASADO</option>
@@ -146,22 +146,22 @@
                     </select>
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="profesion">Profesión:</label>
+                    <label for="profesion">Profesión</label>
                     <input type="text" class="form-control" id="profesion" name="profesion" value=''>
                 </div>
               </div>
 
               <div class="form-row">
                 <div class="form-group col-md-4">
-                  <label for="direc">Dirección:</label>
+                  <label for="direc">Dirección</label>
                     <input type="text" class="form-control" id="direc" name="direc" value='' placeholder='# calles'>
                 </div>
                 <div class="form-group col-md-4">
-                  <label for="telefono">Teléfono:</label>
+                  <label for="telefono">Teléfono</label>
                   <input type="number" class="form-control" id="telefono" name="telefono" min=0 value="">
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="celular">Celular:</label>
+                    <label for="celular">Celular</label>
                     <input type="number" class="form-control" id="celular" name="celular" min=0 value="">
                 </div>
               </div>
@@ -238,31 +238,31 @@
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="talla">Talla[cm]:</label>
+                  <label for="talla">Talla (cm)</label>
                   <input type="number" class="form-control" id="talla" name="talla" required placeholder="centimetros" min=0 max=400 value=0>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="peso">Peso[Kg]:</label>
+                  <label for="peso">Peso[Kg]</label>
                   <input type="number" class="form-control" id="peso" name="peso" required placeholder="Kilogramos" min=0.00 max=500.00 step=0.01 value=0>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="tempt">Temperatura[°C]:</label>
+                  <label for="tempt">Temperatura[°C]</label>
                   <input type="number" class="form-control" id="tempt" name="tempt" required placeholder="°C" min=0.0 max=100.0 step=0.1 value=0>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fc">Frecuencia Cardiaca:</label>
+                  <label for="fc">Frecuencia cardíaca (lpm)</label>
                   <input type="number" class="form-control" id="fc" name="fc" required placeholder="lpm" min=0 max=200  value=0>
                 </div>
               </div>
               <div class="form-row">
                 <div class="form-group col-md-6">
-                  <label for="pa">Presion Arterial(000/000):</label>
+                  <label for="pa">Presion Arterial(000/000)</label>
                   <input type="text" class="form-control" id="pa" name="pa" required placeholder="mmHg"  value='000/000' pattern='[0-9]{1,3}/[0-9]{1,3}'>
                 </div>
                 <div class="form-group col-md-6">
-                  <label for="fr">Frecuencia Respiratoria:</label>
+                  <label for="fr">Frecuencia respiratoria (rpm)</label>
                   <input type="number" class="form-control" id="fr" name="fr" required placeholder="rpm" min=0 max=100  value=0>
                 </div>
               </div>

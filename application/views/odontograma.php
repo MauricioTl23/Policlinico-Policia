@@ -1,11 +1,9 @@
-<div class="card">
-    <div class="card-header bg-success">
-        Odontograma
-    </div>
+<div class="card record-card">
     <div class="card-body">
-        <h3 style='text-align:center;'><p>ODONTOGRAMA</p></h3>
-        <button class="btn btn-info" id='impodonto' name='impodonto'>Imprimir</button>
-    <hr><table class="table table-sm">
+        <div class="record-intro"><h2 class="record-heading">Odontograma</h2><p class="record-hint">Toca una pieza dental para actualizar su estado y colorear sus caras.</p></div>
+        <button class="btn btn-light" id='impodonto' name='impodonto' type="button"><i class="fas fa-print" aria-hidden="true"></i> Imprimir odontograma</button>
+    <div class="odonto-legend" aria-label="Cómo leer el odontograma"><span><i class="far fa-hand-pointer" aria-hidden="true"></i> Toca una pieza para editarla</span><span>Arriba: maxilar superior</span><span>Abajo: mandíbula</span></div>
+    <div class="odonto-scroll"><table class="table table-sm odonto-board">
             <input type="hidden" name="base" id="base" value='<?=base_url()?>' enabled>
         <tbody >
             <tr>
@@ -842,7 +840,7 @@
                 <td></td>
             </tr>
         </tbody>
-    </table>
+    </table></div>
 
 </div>
 </div>

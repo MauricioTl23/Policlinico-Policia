@@ -1,0 +1,85 @@
+/* Pantallas del historial clínico y ventanas emergentes, alineadas con clinico.css. */
+
+/* Encabezado de cada sección */
+.record-view .record-card>.card-body{padding:28px}
+.record-intro{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.record-heading{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.2px;color:var(--ink)}
+.record-hint{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.55}
+.record-intro .record-hint{margin:0}
+.record-subheading{margin:32px 0 4px;font-size:17px;font-weight:700;color:var(--ink)}
+
+/* Texto legible y botones coherentes */
+.record-view label{display:block;margin-bottom:7px;font-size:13px;font-weight:650;color:var(--ink)}
+.record-view .form-control{min-height:44px;border-radius:10px;font-size:15px}
+.record-view textarea.form-control{min-height:92px}
+.record-view .btn{padding:10px 18px;border-radius:10px;font-size:13px;font-weight:650}
+.record-view .btn i,.modal .btn i{margin-right:7px;font-size:12px}
+.record-view .btn-info,.record-view .btn-outline-info{background:#eaf4f1;border:1px solid #c7e0d9;color:var(--teal)}
+.record-view .btn-info:hover{background:#dcede8;color:var(--teal-hover)}
+.record-view .btn-warning{background:#fbf4e4;border:1px solid #efddb0;color:#7a5a12}
+.record-view .btn-warning:hover{background:#f7ecd0;color:#6a4c0d}
+.record-view .btn-light,.record-view .btn-secondary,.modal .btn-secondary{background:#fff;border:1px solid var(--line);color:var(--text)}
+.record-view .btn-light:hover,.record-view .btn-secondary:hover,.modal .btn-secondary:hover{background:#f4f8f6;color:var(--ink)}
+.record-view .btn:focus-visible,.modal .btn:focus-visible{outline:3px solid rgba(33,109,101,.35);outline-offset:2px}
+
+/* Tablas */
+.record-view table:not(.table-sm){font-size:13.5px}
+.record-view table:not(.table-sm) thead th{font-size:11px;letter-spacing:.5px}
+.record-view table:not(.table-sm) tbody td{font-size:13.5px}
+.record-view table:not(.table-sm) tbody .btn{font-size:12px;padding:8px 12px}
+.record-view table:not(.table-sm) tbody td:last-child{white-space:nowrap}
+.record-view table:not(.table-sm) tbody td:last-child .btn+.btn{margin-left:6px}
+.record-view .record-empty td{padding:34px 14px!important;text-align:center;color:var(--muted);background:#fafcfb!important}
+.record-view .dataTables_empty{font-size:14px}
+
+/* Barra de impresión */
+.print-bar{margin-top:26px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#f4f8f6}
+.print-bar form{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.print-bar label{margin:0}
+.print-bar input[type=date]{height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
+
+/* Formularios largos en rejilla: 2 columnas (3 en antecedentes) */
+.record-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+.record-form-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.record-form .form-row{display:contents}
+.record-form .form-group{width:100%;max-width:none;flex:none;padding:0;margin-bottom:16px}
+.record-form>:not(.form-row),.record-form .form-group:has(textarea),.record-form .form-group:has(button){grid-column:1/-1}
+.record-form hr{margin:8px 0 16px}
+.record-form>button,.record-form>div:last-child{margin-top:8px}
+.record-view .record-form .btn-primary{padding:12px 26px}
+
+/* Odontograma */
+.odonto-legend{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}
+.odonto-legend span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--canvas);color:var(--muted);font-size:12.5px;font-weight:600}
+.odonto-legend i{color:var(--teal)}
+.odonto-scroll{overflow-x:auto;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fbfdfc;-webkit-overflow-scrolling:touch}
+.odonto-board{width:auto!important;margin:0 auto!important;min-width:880px;border-collapse:separate;border-spacing:2px}
+.odonto-board td{padding:2px!important;border:0!important;background:transparent!important}
+.odonto-board td:not(.borde){text-align:center;font-size:13px;font-weight:700;color:var(--muted);height:26px;vertical-align:bottom}
+.odonto-board td.borde{border-radius:10px!important}
+.odonto-board td.borde:hover{background:#edf5f0!important}
+.odonto-board .otodo{cursor:pointer}
+
+/* Ventanas emergentes */
+.modal-content{border:0;border-radius:18px;box-shadow:0 18px 60px rgba(17,43,40,.22)}
+.modal-header{align-items:center;padding:20px 24px;border-bottom:1px solid var(--line)}
+.modal-title{font-size:19px;font-weight:700;color:var(--ink)}
+.modal-header .close{padding:6px 12px;margin:-6px -8px -6px auto;font-size:26px;color:var(--muted);opacity:1;border-radius:10px}
+.modal-header .close:hover{background:var(--canvas);color:var(--ink)}
+.modal-body{padding:24px}
+.modal-body label{display:block;margin-bottom:7px;font-size:13px;font-weight:650;color:var(--ink)}
+.modal-body .form-control{min-height:44px;border-radius:10px;font-size:15px}
+.modal-body textarea.form-control{min-height:92px}
+.modal-body .record-hint{margin-bottom:16px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--line);gap:10px}
+.modal-footer .btn{padding:10px 20px;border-radius:10px;font-size:13px;font-weight:650;margin:0}
+.modal-footer form{display:contents}
+
+@media (max-width:900px){.record-form-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){
+  .record-form,.record-form-3{grid-template-columns:1fr}
+  .record-view .record-card>.card-body{padding:20px}
+  .print-bar form{flex-direction:column;align-items:stretch}
+  .modal-body,.modal-header,.modal-footer{padding-left:18px;padding-right:18px}
+}
+@media (max-width:1250px){.odonto-board{zoom:.86}}

@@ -1,10 +1,6 @@
-<hr>
-<div class="card">
-    <div class="card-header bg-success">
-        Consulta en Psicologia
-    </div>
+<div class="card record-card">
     <div class="card-body">
-        <h3 style='text-align:center;'><p>Lista Consultas Realizadas</p></h3>
+        <div class="record-intro"><h2 class="record-heading">Consultas de psicología</h2><p class="record-hint">Registra cada sesión y revisa las consultas anteriores del paciente.</p></div>
         <br>
         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">
         Nueva Consulta
@@ -37,7 +33,7 @@
             </div>
             <div class="form-row">
                 <div class="form-group col-md-8">
-                    <label for="cie10">Diagnostico Cie10</label>
+                    <label for="cie10">Diagnóstico CIE-10</label>
                     <select id="cie10" name="cie10" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
@@ -50,14 +46,14 @@
                     </select>
                 </div>
                 <div class="form-group col-md-4">
-                    <label for="cod">Codigo</label>
+                    <label for="cod">Código</label>
                     <input type="text" class="form-control" id="cod" name="cod">
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group col-md-6">
-                <label for="nivel">Nivel de Intervencion</label>
+                <label for="nivel">Nivel de Intervención</label>
                 <select id="nivel" name="nivel" class="form-control" required>
                         <option selected value="INDIVIDUAL">INDIVIDUAL</option>
                         <option value="PAREJA">PAREJA</option>
@@ -77,13 +73,13 @@
             </div>
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="obser">Observacion</label>
+                <label for="obser">Observación</label>
                 <input type="text" class="form-control" id="obser" name="obser">
               </div>
             </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
               <button type="submit" class="btn btn-primary">Agregar</button>
           </form>
             </div>
@@ -94,13 +90,13 @@
         <table id="example" class="display" style="width:100%">
         <thead>
             <tr>
-                <th>Fecha </th>
+                <th>Fecha</th>
                 <th>Codigo_cie10</th>
-                <th>Diagnostico</th>
+                <th>Diagnóstico</th>
                 <th>Nivel Int</th>
                 <th>Actividad</th>
                 <th>Observacion</th>
-                <th>Opcion</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -113,7 +109,7 @@
                 echo '<td>'.html_escape($row['nivel_int']).'</td>';
                 echo '<td>'.html_escape($row['actividad']).'</td>';
                 echo '<td>'.html_escape($row['observacion']).'</td>';
-                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idpsi="'.html_escape($row['id_cons_psi']).'" data-target="#exampleModal2">Guardar cambios</button></td>';
+                echo '<td><button class="btn btn-warning" data-toggle="modal" data-idpsi="'.html_escape($row['id_cons_psi']).'" data-target="#exampleModal2"><i class="fas fa-pen" aria-hidden="true"></i> Editar</button></td>';
                 echo '</tr>';
             }
             ?>
@@ -145,7 +141,7 @@
             </div>
             <div class="form-row">
                 <div class="form-group col-md-6">
-                    <label for="cie102">Diagnostico Cie10</label>
+                    <label for="cie102">Diagnóstico CIE-10</label>
                     <select id="cie102" name="cie102" class="form-control" required>
                         <option selected value="">Seleccione</option>
                         <?php
@@ -158,14 +154,14 @@
                     </select>
                 </div>
                 <div class="form-group col-md-6">
-                    <label for="cod2">Codigo</label>
+                    <label for="cod2">Código</label>
                     <input type="text" class="form-control" id="cod2" name="cod2"  required>
                 </div>
             </div>
 
             <div class="form-row">
               <div class="form-group col-md-6">
-                <label for="nivel2">Nivel de Intervencion</label>
+                <label for="nivel2">Nivel de Intervención</label>
                 <select id="nivel2" name="nivel2" class="form-control" required>
                         <option value="INDIVIDUAL">INDIVIDUAL</option>
                         <option value="PAREJA">PAREJA</option>
@@ -185,13 +181,13 @@
             </div>
             <div class="form-row">
               <div class="form-group col-md-12">
-                <label for="obser2">Observacion</label>
+                <label for="obser2">Observación</label>
                 <input type="text" class="form-control" id="obser2" name="obser2">
               </div>
             </div>
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
               <button type="submit" class="btn btn-primary">Guardar cambios</button>
           </form>
             </div>
