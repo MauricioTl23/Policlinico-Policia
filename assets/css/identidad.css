@@ -155,3 +155,21 @@ html{scroll-behavior:smooth}
 }
 @media (max-width:620px){.login-theme{top:14px;right:14px}.story-shield{height:250px}.shield-disc{width:196px;height:196px}.shield-disc img{height:156px}}
 @media print{.theme-toggle{display:none!important}}
+
+/* Acciones de riesgo (anular): rojo institucional, siempre con confirmación */
+.btn-outline-danger{background:transparent;border:1px solid var(--red);color:var(--red)}
+.btn-outline-danger:hover,.btn-outline-danger:focus{background:var(--red);border-color:var(--red);color:rgb(255 255 255)}
+.btn-danger{background:var(--red);border-color:var(--red);color:rgb(255 255 255)}
+.btn-danger:hover,.btn-danger:focus{background:rgb(160 12 37);border-color:rgb(160 12 37);color:rgb(255 255 255)}
+
+.account-state.locked{background:var(--b-fbe9ec);color:var(--t-a10f28);border-color:var(--l-f1c3cb);margin-top:6px;display:inline-block}
+
+/* Aviso de cierre por inactividad */
+.idle-overlay{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;background:rgba(8,22,13,.62);backdrop-filter:blur(3px)}
+.idle-box{width:100%;max-width:420px;padding:30px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.4);text-align:center}
+.idle-icon{display:inline-grid;place-items:center;width:56px;height:56px;margin-bottom:12px;border-radius:50%;background:var(--gold);color:rgb(43 33 0);font-size:24px}
+.idle-box h2{margin:0 0 8px;font-size:22px;color:var(--ink)}
+.idle-box p{margin:0 0 20px;color:var(--muted)}
+.idle-box strong{color:var(--ink)}
+.idle-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.idle-actions .btn{padding:11px 20px}

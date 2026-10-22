@@ -11,9 +11,11 @@ $description = $descriptions[$controller] ?? 'Registra la atención y consulta l
 $patientList = ['listasegurado'=>'Asegurados','listabeneficiario'=>'Beneficiarios','listaparticular'=>'Particulares y estudiantes'];
 if ($controller === 'paciente') { $title = $patientList[$method] ?? $title; }
 $altaMethods = ['nuevoasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'guardarasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'nuevobeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.'],'guardarbeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.'],'editarpersona'=>['Editar datos del paciente','Corrige la información de identificación y contacto. Los cambios quedan en la bitácora.'],'actualizarasegurado'=>['Editar datos del paciente','Corrige la información de identificación y contacto. Los cambios quedan en la bitácora.'],'actualizarbeneficiario'=>['Editar datos del paciente','Corrige la información de identificación y contacto. Los cambios quedan en la bitácora.']];
+if ($controller === 'paciente' && in_array($method, ['anularhistorial','guardaranulacion'], true)) { $title = 'Anular historial'; $description = 'Anula un historial abierto por error. Queda registrado y se puede restaurar.'; }
+if ($controller === 'paciente' && $method === 'anulados') { $title = 'Historiales anulados'; $description = 'Historiales abiertos por error. Puedes restaurarlos si hace falta.'; }
 if ($controller === 'bitacora' && $method === 'accesos') { $title = 'Accesos al sistema'; $description = 'Consulta quién ingresó al sistema, cuándo y si hubo intentos fallidos.'; }
-$isAlta = $controller === 'paciente' && isset($altaMethods[$method]);
-if ($isAlta) { list($title, $description) = $altaMethods[$method]; }
+$isAlta = $controller === 'paciente' && (isset($altaMethods[$method]) || in_array($method, ['anularhistorial','guardaranulacion','anulados'], true));
+if ($isAlta && isset($altaMethods[$method])) { list($title, $description) = $altaMethods[$method]; }
 $reports=[];
 if(in_array($role,['Medico General','Administrador Consultorio'],true)) { $reports['informe_med']='Medicina general'; $reports['informe_est']='Estudiantes'; }
 if(in_array($role,['Pediatra','Administrador Consultorio'],true)) { $reports['informe_ped']='Pediatría'; }
@@ -38,6 +40,8 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
     <meta charset="utf-8">
     <meta name="poli-csrf-name" content="<?=html_escape($this->security->get_csrf_token_name())?>">
     <meta name="poli-csrf-token" content="<?=html_escape($this->security->get_csrf_hash())?>">
+    <meta name="poli-session-minutes" content="<?=(int)($this->config->item('sess_expiration')/60)?>">
+    <meta name="poli-base-url" content="<?=html_escape(base_url())?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#123a24">
     <meta name="color-scheme" content="light dark">
@@ -53,7 +57,7 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
     <link rel="stylesheet" href="<?=asset_url('assets/css/historial.css')?>">
 <?php if(in_array($controller,array('usuarios','cuenta'),true)): ?><link rel="stylesheet" href="<?=asset_url('assets/css/usuarios.css')?>"><?php endif; ?>
 <?php if($controller==='estadisticas'): ?><link rel="stylesheet" href="<?=asset_url('assets/css/estadisticas.css')?>"><?php endif; ?>
-<?php if($isAlta): ?><link rel="stylesheet" href="<?=asset_url('assets/css/alta.css')?>"><?php endif; ?>
+<?php if($isAlta || $controller==='impresion'): ?><link rel="stylesheet" href="<?=asset_url('assets/css/alta.css')?>"><?php endif; ?>
 <link rel="stylesheet" href="<?=asset_url('assets/css/identidad.css')?>">
 </head>
 <body class="clinical-app" data-app-shell>
@@ -78,6 +82,7 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
         <?php $nav('Asegurados','Paciente/listasegurado','id-card',$controller==='paciente' && in_array($method,['listasegurado','nuevoasegurado','guardarasegurado'],true)); ?>
         <?php $nav('Beneficiarios','Paciente/listabeneficiario','users',$controller==='paciente' && in_array($method,['listabeneficiario','nuevobeneficiario','guardarbeneficiario'],true)); ?>
         <?php $nav('Particulares y estudiantes','Paciente/listaparticular','user-friends',$controller==='paciente' && $method==='listaparticular'); ?>
+        <?php if($role==='Administrador Consultorio') { $nav('Historiales anulados','Paciente/anulados','archive',$controller==='paciente' && $method==='anulados'); } ?>
         <?php if($reports): ?>
         <details class="nav-group" <?=$controller==='informe'?'open':''?>>
             <summary><i class="fas fa-chart-bar" aria-hidden="true"></i><span>Informes de atención</span><i class="fas fa-chevron-down disclosure-arrow" aria-hidden="true"></i></summary>
@@ -87,7 +92,7 @@ $months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','se
         <?php if($clinical_context && $record): ?>
         <div class="nav-record-label"><span class="nav-label">HISTORIAL ABIERTO</span><span><?=html_escape($record['codigo'])?></span></div>
         <div class="nav-record">
-        <?php $nav('Datos del paciente','Menu/datosPaciente/'.(int)$history[0],'address-card',$controller==='menu' || ($controller==='paciente' && in_array($method,['editarpersona','actualizarasegurado','actualizarbeneficiario'],true))); ?>
+        <?php $nav('Datos del paciente','Menu/datosPaciente/'.(int)$history[0],'address-card',$controller==='menu' || ($controller==='paciente' && in_array($method,['editarpersona','actualizarasegurado','actualizarbeneficiario','anularhistorial','guardaranulacion'],true))); ?>
         <?php $nav('Responsable','Responsable','user-shield',$controller==='responsable'); ?>
         <?php if($role!=='Recepcion') { $nav('Antecedentes','Antecedente','notes-medical',$controller==='antecedente'); } ?>
         <?php $nav('Familiares','Familiar','users',$controller==='familiar'); ?>

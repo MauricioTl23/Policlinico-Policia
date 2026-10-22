@@ -12,6 +12,7 @@
 <script src="<?=asset_url('assets/js/jquery.dataTables.min.js')?>"></script>
 <?php if(isset($js) && !preg_match('/src=[\'\"]\s*[\'\"]/', $js)) { echo preg_replace_callback('/(assets\/js\/[^\"\']+\.js)([\"\'])/', function($m){ return $m[1].(is_file(FCPATH.$m[1])?'?v='.filemtime(FCPATH.$m[1]):'').$m[2]; }, $js); } ?>
 <script src="<?=asset_url('assets/js/clinico.js')?>"></script>
+<script src="<?=asset_url('assets/js/inactividad.js')?>"></script>
 <?php $this->load->library('validacion_entrada'); ?>
 <script type="application/json" id="entrada-reglas"><?=json_encode($this->validacion_entrada->perfiles(),JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE)?></script>
 <script src="<?=asset_url('assets/js/validacion-entrada.js')?>"></script>

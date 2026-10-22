@@ -381,7 +381,8 @@ $config['encryption_key'] = getenv('APP_KEY') ?: '';
 */
 $config['sess_driver'] = 'files';
 $config['sess_cookie_name'] = 'pconsultorio_session';
-$config['sess_expiration'] = 7200;
+// Minutos sin actividad antes de cerrar la sesión (SESION_MINUTOS en .env; 30 por defecto).
+$config['sess_expiration'] = max(5, min(480, (int)(getenv('SESION_MINUTOS') ?: 30))) * 60;
 $config['sess_save_path'] = APPPATH.'cache/sessions';
 $config['sess_match_ip'] = FALSE;
 $config['sess_time_to_update'] = 300;

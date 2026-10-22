@@ -22,12 +22,17 @@ Lo que el código ya resuelve y lo que debe hacer quien instale el sistema en el
 
 Cada respuesta de la aplicación envía `Content-Security-Policy` (solo recursos propios, sin marcos externos), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` y `Cache-Control: no-store`. `Strict-Transport-Security` se envía solo cuando `APP_BASE_URL` es HTTPS. La política permite scripts y estilos en línea porque las vistas actuales los usan; retirarlos permitiría endurecerla más.
 
+## Sesión por inactividad
+
+- La sesión se cierra tras **30 minutos sin actividad** (se cambia con `SESION_MINUTOS` en `.env`, entre 5 y 480). El servidor también rechaza una sesión vencida aunque su archivo siga existiendo.
+- Dos minutos antes (o el 30 % del tiempo, si es menor) el navegador avisa con «¿Sigues ahí?» y permite continuar. Mientras la persona escribe o se mueve, el navegador renueva la sesión cada pocos minutos, así que una consulta larga no se pierde. El cierre queda registrado como «Cierre por inactividad».
+
 ## Intentos de acceso y registro de ingresos
 
 - **Bloqueo temporal de 15 minutos** cuando hay 5 intentos fallidos de la misma cuenta desde el mismo equipo, 15 de la misma cuenta desde cualquier equipo o 40 desde un mismo equipo. Un ingreso correcto reinicia el conteo de esa cuenta. Se aplica igual a cuentas que no existen, para no revelar cuáles son reales. La respuesta es HTTP 429 con `Retry-After` y se avisa cuántos minutos esperar.
 - **Registro de accesos** (tabla `public.accesos`, migraciones `006` y `007`): ingresos correctos, intentos fallidos, bloqueos y cierres de sesión, con cuenta, IP, navegador y hora. Nunca guarda contraseñas. El administrador lo consulta en **Bitácora → Accesos al sistema** con filtros por fecha, resultado y cuenta.
 - Si el servidor está detrás de un proxy, configurar `proxy_ips` en `application/config/config.php`; de lo contrario todos los usuarios aparecerían con la IP del proxy y compartirían el límite por equipo.
-- Un administrador bloqueado puede esperar los 15 minutos o, con acceso a la base de datos, ejecutar `DELETE FROM public.accesos WHERE resultado='fallido' AND cuenta_texto='correo'`.
+- **Desbloqueo:** en **Usuarios** una cuenta bloqueada muestra «Bloqueada · N min» y un botón **Desbloquear**; también está en la pantalla de gestión de la cuenta. El desbloqueo no borra nada: se registra como «Desbloqueo por administrador» con quién lo hizo, y los fallos anteriores dejan de contar.
 
 ## Pruebas
 

@@ -252,6 +252,8 @@ def tests():
     run([sys.executable,ROOT/'scripts/test-altas.py'])
     run([sys.executable,ROOT/'scripts/test-edicion.py'])
     run([sys.executable,ROOT/'scripts/test-pdf.py'])
+    run([sys.executable,ROOT/'scripts/test-anulacion.py'])
+    run([sys.executable,ROOT/'scripts/test-sesion.py'])
     run([sys.executable,ROOT/'scripts/test-acceso.py'])
     run([sys.executable,ROOT/'scripts/test-despliegue.py'])
     run([PHP,ROOT/'scripts/audit-integridad.php'])

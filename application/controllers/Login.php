@@ -10,6 +10,7 @@ class Login extends CI_Controller {
 
 	public function index($error = null)
 	{
+		if ($error === null && $this->input->get('sesion') === 'expirada') { $error = 'Tu sesión se cerró por inactividad. Ingresa nuevamente para continuar.'; }
 		$this->load->view('login', array('login_error' => $error));
 	}
 
@@ -70,6 +71,15 @@ class Login extends CI_Controller {
         }
 	}
 
+	/** Señal de actividad del navegador: la petición ya renueva el tiempo de la sesión. */
+	public function mantener()
+	{
+		$this->output->set_content_type('application/json');
+		if ($this->input->method()!=='post') { $this->output->set_status_header(405)->set_output('{"ok":false}');return; }
+		if ($this->session->userdata('login')!=1) { $this->output->set_status_header(401)->set_output('{"ok":false}');return; }
+		$this->output->set_output('{"ok":true}');
+	}
+
 	public function principal()
 	{
 		if($this->session->userdata('login')==1){
@@ -85,7 +95,7 @@ class Login extends CI_Controller {
 		if ($this->session->userdata('login')==1) {
 			$this->load->model('acceso_model');
 			$email=$this->db->query('SELECT email FROM public.users WHERE id=?',array((int)$this->session->userdata('account_id')))->row_array();
-			$this->acceso_model->registrar($this->acceso_model->normalizar($email['email']??''),'salida',(int)$this->session->userdata('account_id'));
+			$this->acceso_model->registrar($this->acceso_model->normalizar($email['email']??''),'salida',(int)$this->session->userdata('account_id'),$this->input->post('motivo')==='inactividad'?'Cierre por inactividad':null);
 		}
 		$this->session->sess_destroy();
 		redirect('');

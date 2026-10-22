@@ -27,6 +27,10 @@ class Validar_acceso
             || !hash_equals(hash('sha256',$row['password']),(string)$app->session->userdata('credential_version'))) {
             $app->session->sess_destroy();redirect('Login');
         }
+        // Cierre por inactividad también en el servidor: una sesión vieja no se reutiliza aunque su archivo siga existiendo.
+        $limite=(int)$app->config->item('sess_expiration');$ultima=(int)$app->session->userdata('ultima_actividad');
+        if ($ultima>0 && time()-$ultima>$limite) { $app->session->sess_destroy();redirect('Login?sesion=expirada'); }
+        $app->session->set_userdata('ultima_actividad',time());
         // Server-controlled attribution for every write performed on this connection.
         // Session settings are request-scoped because database persistent connections are disabled.
         $actor=array('cuenta'=>(string)$id,'personal'=>(string)$row['personal_id'],'correo'=>$row['email'],
@@ -37,7 +41,7 @@ class Validar_acceso
         // New controllers and methods stay unavailable until deliberately authorized.
         if ($row['rol']==='Recepcion') {
             $routes=array(
-                'login'=>array('principal'),
+                'login'=>array('principal','mantener'),
                 'cuenta'=>array('index'),
                 'paciente'=>array('listasegurado','listabeneficiario','listaparticular','crearasegurado','crearbeneficiario','crearparticular','nuevoasegurado','guardarasegurado','nuevobeneficiario','guardarbeneficiario','editarpersona','actualizarasegurado','actualizarbeneficiario','updatepart','validaci','infopaciente'),
                 'menu'=>array('datospaciente'),
