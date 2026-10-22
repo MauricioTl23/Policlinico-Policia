@@ -83,6 +83,10 @@ pc=m['new_test_ci'](cfg);req(admin,'Paciente/crearParticular',{'ci':pc,'nombre':
 ph=q("SELECT h.id_historial FROM medic.paciente p JOIN medic.historial h ON h.tipo='PARTICULAR' AND h.fk_id_paciente=p.id_paciente WHERE p.ci='"+pc+"'")
 req(admin,'Menu/datosPaciente/'+ph);code,body,_=req(admin,'Paciente/editarPersona');check('Un particular se edita en su propia ficha',code==200 and 'se editan desde'.encode() in body)
 code,body,_=req(admin,'Menu/datosPaciente/'+ph);check('Los particulares no muestran el botón nuevo',b'Paciente/editarPersona' not in body)
+# Catálogo de grados
+req(admin,'Menu/datosPaciente/'+hid);code,body,_=req(admin,'Paciente/editarPersona')
+check('El catálogo de grados usa un solo estilo',b'SBTTE. ADM. LIC.' in body and b'Sbtte. Adm. Lic.' not in body and b'SGTO. 1o. DR.' in body)
+check('El catálogo de grados no tiene repetidos',q("SELECT count(*) FROM (SELECT upper(btrim(descripcion)) FROM public.grado GROUP BY 1 HAVING count(*)>1) x")=='0' and q("SELECT count(*) FROM (SELECT regexp_replace(descripcion,'([0-9])o\\.','\\1.','g') d FROM public.grado) x WHERE d<>upper(d)")=='0')
 failed=[c for c in checks if not c['passed']]
 print('Edición: %d Fallidas: %d'%(len(checks),len(failed)))
 if failed:raise SystemExit(1)
