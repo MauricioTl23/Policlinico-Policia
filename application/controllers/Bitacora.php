@@ -34,4 +34,31 @@ class Bitacora extends MY_Controller
         $data['filtros']=$filters;$data['tablas']=$tables;
         $this->load->view('templete/header');$this->load->view('bitacora',$data);$this->load->view('templete/footer');
     }
+    public function accesos()
+    {
+        if ($this->input->method()!=='get') { show_error('Los accesos se consultan desde sus filtros.',405); }
+        $this->load->model('acceso_model');
+        $filters=array('desde'=>date('Y-m-d',strtotime('-6 days')),'hasta'=>date('Y-m-d'),'resultado'=>'','cuenta'=>'','pagina'=>'1');
+        foreach($filters as $key=>$default) {
+            $value=$this->input->get($key);
+            if ($value!==null) {
+                if (!is_string($value)) { show_error('Los filtros deben contener un solo valor.',400); }
+                $filters[$key]=trim($value);
+            }
+        }
+        foreach(array('desde','hasta') as $key) {
+            $value=$filters[$key];$date=preg_match('/^\d{4}-\d{2}-\d{2}$/D',$value)?DateTimeImmutable::createFromFormat('!Y-m-d',$value):false;
+            if (!$date||$date->format('Y-m-d')!==$value) { show_error('Selecciona fechas válidas.',400); }
+        }
+        if ($filters['desde']>$filters['hasta']||$filters['hasta']>date('Y-m-d')||
+            (new DateTimeImmutable($filters['desde']))->diff(new DateTimeImmutable($filters['hasta']))->days>366) {
+            show_error('Selecciona un período de hasta un año, con inicio anterior o igual al fin y sin fechas futuras.',400);
+        }
+        if (!in_array($filters['resultado'],array('','correcto','fallido','bloqueado','salida'),true)||mb_strlen($filters['cuenta'],'UTF-8')>255||
+            preg_match('/[\x00-\x1F\x7F]/',$filters['cuenta'])) { show_error('Selecciona filtros de acceso válidos.',400); }
+        if (!preg_match('/^[1-9][0-9]{0,5}$/D',$filters['pagina'])) { show_error('Selecciona una página válida.',400); }
+        $data=$this->acceso_model->consultar($filters);
+        $data['filtros']=$filters;
+        $this->load->view('templete/header');$this->load->view('accesos',$data);$this->load->view('templete/footer');
+    }
 }

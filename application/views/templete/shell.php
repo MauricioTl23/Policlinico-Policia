@@ -11,6 +11,7 @@ $description = $descriptions[$controller] ?? 'Registra la atención y consulta l
 $patientList = ['listasegurado'=>'Asegurados','listabeneficiario'=>'Beneficiarios','listaparticular'=>'Particulares y estudiantes'];
 if ($controller === 'paciente') { $title = $patientList[$method] ?? $title; }
 $altaMethods = ['nuevoasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'guardarasegurado'=>['Nuevo asegurado','Registra al funcionario y crea su historial clínico en un solo paso.'],'nuevobeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.'],'guardarbeneficiario'=>['Nuevo beneficiario','Registra a un familiar del funcionario titular y crea su historial clínico.']];
+if ($controller === 'bitacora' && $method === 'accesos') { $title = 'Accesos al sistema'; $description = 'Consulta quién ingresó al sistema, cuándo y si hubo intentos fallidos.'; }
 $isAlta = $controller === 'paciente' && isset($altaMethods[$method]);
 if ($isAlta) { list($title, $description) = $altaMethods[$method]; }
 $reports=[];

@@ -10,6 +10,14 @@ class Validar_acceso
         $app->output->set_header('X-Content-Type-Options: nosniff');
         $app->output->set_header('X-Frame-Options: DENY');
         $app->output->set_header('Referrer-Policy: same-origin');
+        $app->output->set_header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+        $app->output->set_header('Cross-Origin-Opener-Policy: same-origin');
+        $app->output->set_header('Cross-Origin-Resource-Policy: same-origin');
+        // Todo el sistema se sirve desde su propio origen; no se cargan recursos externos ni se permite incrustarlo.
+        $app->output->set_header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+        if (parse_url((string)$app->config->item('base_url'),PHP_URL_SCHEME)==='https') {
+            $app->output->set_header('Strict-Transport-Security: max-age=31536000');
+        }
         if ($app->session->userdata('login')!=1) { return; }
         if ($controller==='login' && in_array($method,array('index','consultar','salir'),true)) { return; }
         $id=$app->session->userdata('account_id');

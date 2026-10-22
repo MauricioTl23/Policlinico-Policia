@@ -1,9 +1,37 @@
+# POLI Salud en Apache. Requiere mod_rewrite y AllowOverride All en esta carpeta.
+# Define también en el servidor: SetEnv CI_ENV production (o variable de entorno CI_ENV=production).
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
 <IfModule mod_rewrite.c>
-    RewriteEngine On 
-    RewriteCond %{REQUEST_FILENAME} !-f 
-    RewriteCond %{REQUEST_FILENAME} !-d 
-    RewriteRule ^(.*)$ /pconsultorio/index.php/$1 [L] 
+    RewriteEngine On
+
+    # Archivos y carpetas privadas: código, configuración, scripts, migraciones, datos locales y respaldos.
+    RewriteRule ^(.*/)?\.(?!well-known(/|$))[^/]* - [F,L]
+    RewriteRule ^(application|system|scripts|migrations|user_guide|vendor|tests)(/|$) - [F,L,NC]
+    RewriteRule ^[^/]+\.(md|json|lock|sql|ps1|py|sh|command|rst|txt|ini|ya?ml|log|bak|backup|dump|pbackup|key|env)$ - [F,L,NC]
+    RewriteRule \.(sql|bak|backup|dump|pbackup|key|log|ini|env|ps1|py|sh|command)$ - [F,L,NC]
+
+    # Todo lo demás pasa por la aplicación.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php/$1 [L]
 </IfModule>
-<IfModule !mod_rewrite.c>
-    ErrorDocument 404 /pconsultorio/index.php 
+
+# Segunda barrera si mod_rewrite no estuviera activo.
+<FilesMatch "(^\.(?!well-known)|\.(md|sql|ps1|py|sh|command|rst|lock|ini|ya?ml|log|bak|backup|dump|pbackup|key|env)$)">
+    <IfModule authz_core_module>
+        Require all denied
+    </IfModule>
+    <IfModule !authz_core_module>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "same-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Header always unset X-Powered-By
 </IfModule>

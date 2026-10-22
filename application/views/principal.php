@@ -12,6 +12,9 @@ $totalWeek=array_sum(array_column($visits,'total'));
 <?php if($role==='Administrador Consultorio'): $this->load->helper('respaldos');$backup=poli_backup_status();if($backup['level']!=='success'): ?>
 <div class="alert alert-<?=html_escape($backup['level'])?>" role="alert"><?=html_escape($backup['message'])?> <a href="<?=html_escape(base_url('Respaldos'))?>">Ver respaldos</a></div>
 <?php endif;endif; ?>
+<?php if($role==='Administrador Consultorio' && ENVIRONMENT==='production' && parse_url(base_url(),PHP_URL_SCHEME)!=='https'): ?>
+<div class="alert alert-warning" role="alert"><strong>Conexión sin cifrar.</strong> Este sistema se abre con http://, por lo que las contraseñas y los datos clínicos viajan sin protección por la red. Configura HTTPS y actualiza APP_BASE_URL antes del uso real.</div>
+<?php endif; ?>
 <section class="welcome-banner">
     <div class="welcome-copy"><span class="hero-kicker"><span class="unit-dot"></span> LISTOS PARA CUIDAR</span><h2><?=html_escape($greeting)?><?= $name ? ', '.html_escape(mb_convert_case(mb_strtolower($name),MB_CASE_TITLE)) : ''?>.</h2><p>Cada atención cuenta.<br>Encuentra un paciente y continúa con su historia de salud.</p><a class="btn hero-action" href="<?=base_url('Paciente/listaparticular')?>"><i class="fas fa-search" aria-hidden="true"></i> Buscar un paciente <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
     <div class="hero-emblem" aria-hidden="true"><span class="emblem-orbit"></span><span class="emblem-orbit second"></span><span class="hero-shield"><img src="<?=base_url('assets/img/polisalud-escudo-sm.png')?>" alt="" width="86" height="107"></span><span class="emblem-caption">SALUD Y BIENESTAR</span></div>

@@ -2,6 +2,7 @@
 $ops=array('INSERT'=>'Creación','UPDATE'=>'Modificación','DELETE'=>'Eliminación');
 $link=function($page)use($filtros){$query=$filtros;$query['pagina']=$page;return base_url('Bitacora').'?'.http_build_query($query);};
 ?>
+<div class="directory-actions" style="margin-bottom:18px"><a class="btn <?=true?'btn-primary':'btn-light'?>" href="<?=base_url('Bitacora')?>"><i class="fas fa-edit" aria-hidden="true"></i> Cambios de datos</a><a class="btn <?=false?'btn-primary':'btn-light'?>" href="<?=base_url('Bitacora/accesos')?>"><i class="fas fa-key" aria-hidden="true"></i> Accesos al sistema</a></div>
 <section class="card"><div class="card-header"><h2 class="card-title">Actividad del sistema</h2><p>Revisa la autoría y los campos afectados por cada cambio. Los horarios corresponden a Bolivia.</p></div><div class="card-body">
 <form method="get" action="<?=html_escape(base_url('Bitacora'))?>">
 <div class="form-row">

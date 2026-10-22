@@ -13,14 +13,36 @@ class Login extends CI_Controller {
 		$this->load->view('login', array('login_error' => $error));
 	}
 
+	private function minutos($segundos)
+	{
+		return max(1,(int)ceil($segundos/60));
+	}
+
+	private function bloqueado($minutos)
+	{
+		$this->output->set_status_header(429);
+		$this->output->set_header('Retry-After: '.($minutos*60));
+		$this->index('Por seguridad, el acceso se bloqueó temporalmente tras varios intentos fallidos. Inténtalo de nuevo en '.$minutos.' '.($minutos===1?'minuto':'minutos').'.');
+	}
+
 	public function consultar()
 	{
-    	$usr=$this->input->post('user');
+		$this->load->model('acceso_model');
+		$usr=$this->input->post('user');
 		$con=$this->input->post('pass');
-		$this->load->model('usuario_model');
+		$cuenta=$this->acceso_model->normalizar($usr);
+		$ip=(string)$this->input->ip_address();
+		$espera=$this->acceso_model->espera($cuenta,$ip);
+		if ($espera>0) {
+			$this->acceso_model->registrar($cuenta,'bloqueado');
+			$this->bloqueado($this->minutos($espera));
+			return;
+		}
 		$respuesta=is_string($usr)&&is_string($con)?$this->usuario_model->verificalogin($usr,$con):false;
 		if ($respuesta)
 		{
+			$this->acceso_model->registrar($cuenta,'correcto',(int)$respuesta[0]->account_id);
+			$this->acceso_model->mantenimiento();
 			$this->session->sess_regenerate(TRUE);
 			$datosusr = array(
                 'account_id'=>$respuesta[0]->account_id,
@@ -41,6 +63,9 @@ class Login extends CI_Controller {
 		}
 		else
 		{
+			$this->acceso_model->registrar($cuenta,'fallido');
+			$espera=$this->acceso_model->espera($cuenta,$ip);
+			if ($espera>0) { $this->bloqueado($this->minutos($espera));return; }
             $this->index('La cuenta o la contraseña no son correctas. Revisa tus datos e inténtalo de nuevo.');
         }
 	}
@@ -57,6 +82,11 @@ class Login extends CI_Controller {
 	}
 
 	public function salir(){
+		if ($this->session->userdata('login')==1) {
+			$this->load->model('acceso_model');
+			$email=$this->db->query('SELECT email FROM public.users WHERE id=?',array((int)$this->session->userdata('account_id')))->row_array();
+			$this->acceso_model->registrar($this->acceso_model->normalizar($email['email']??''),'salida',(int)$this->session->userdata('account_id'));
+		}
 		$this->session->sess_destroy();
 		redirect('');
 	}

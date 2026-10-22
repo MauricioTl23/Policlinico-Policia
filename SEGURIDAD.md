@@ -39,3 +39,7 @@ También se comprobaron siete variantes de envío CSRF del código JavaScript (d
 Para nuevos formularios POST usar `poli_csrf_field()`. Las nuevas peticiones AJAX deben pasar por la integración de seguridad; no agregar exclusiones CSRF para resolver errores de formularios. Todo identificador clínico debe validarse contra el historial y rol antes de consultar o modificar. Escapar la salida según su contexto y conservar el dato original en almacenamiento.
 
 Estos cambios no sustituyen una evaluación independiente de seguridad ni la aceptación clínica. El servidor actual sigue siendo de desarrollo. Continúan pendientes el servidor de producción con HTTPS, datos y cuentas definitivas, revisión de identidades duplicadas, respaldo externo automático con restauración comprobada, trazabilidad de cambios y validación operativa con el personal.
+
+## Acceso y producción (21/10/2026)
+
+Se agregaron bloqueo temporal por intentos fallidos, registro de ingresos, arranque en producción por defecto, cabeceras CSP/HSTS y bloqueo de archivos privados en Apache e IIS. Ver [DESPLIEGUE.md](DESPLIEGUE.md).

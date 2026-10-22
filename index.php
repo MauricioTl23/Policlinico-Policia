@@ -53,7 +53,11 @@
  *
  * NOTE: If you change these, also change the error_reporting() code below
  */
-	define('ENVIRONMENT', isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : 'development');
+	// Cargado antes de elegir el entorno para que .env también pueda definir CI_ENV.
+	require_once __DIR__.'/scripts/environment.php';
+	// Sin configuración explícita el sistema arranca en PRODUCCIÓN (errores ocultos y registrados).
+	// Solo el servidor de desarrollo local (dev-router.php) usa 'development'.
+	define('ENVIRONMENT', isset($_SERVER['CI_ENV']) ? $_SERVER['CI_ENV'] : (getenv('CI_ENV') ?: 'production'));
 
 /*
  *---------------------------------------------------------------
@@ -63,8 +67,6 @@
  * Different environments will require different levels of error reporting.
  * By default development will show errors but testing and live will hide them.
  */
-require_once __DIR__.'/scripts/environment.php';
-
 switch (ENVIRONMENT)
 {
 	case 'development':
@@ -75,6 +77,9 @@ switch (ENVIRONMENT)
 	case 'testing':
 	case 'production':
 		ini_set('display_errors', 0);
+		ini_set('display_startup_errors', 0);
+		ini_set('html_errors', 0);
+		header_remove('X-Powered-By');
 		if (version_compare(PHP_VERSION, '5.3', '>='))
 		{
 			error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT & ~E_USER_NOTICE & ~E_USER_DEPRECATED);
