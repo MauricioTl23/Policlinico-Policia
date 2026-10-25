@@ -200,6 +200,7 @@ def request(client,base,path,data=None):
 def tests():
     if os.environ.get('POLI_TEST_MODE')!='1':
         run([sys.executable,ROOT/'scripts/test-isolated.py']);return
+    run([sys.executable,ROOT/'scripts/test-portabilidad.py'])
     cfg=start();base=cfg['APP_BASE_URL'];checks=[]
     def check(name,condition):
         checks.append((name,condition));print(('OK  ' if condition else 'FAIL ')+name)

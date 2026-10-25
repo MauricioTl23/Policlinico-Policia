@@ -15,7 +15,7 @@ class StatsTestDatabase {
     public function __construct($pdo){$this->pdo=$pdo;}
     public function query($sql,$bindings=array()){$s=$this->pdo->prepare($sql);$s->execute($bindings);return new StatsTestResult($s);}
 }
-require dirname(__DIR__).'/application/models/estadisticas_model.php';
+require dirname(__DIR__).'/application/models/Estadisticas_model.php';
 require_once __DIR__.'/test-database-maintenance.php';
 $pdo=poli_pruebas_mantenimiento();
 $model=new estadisticas_model();$model->db=new StatsTestDatabase($pdo);
