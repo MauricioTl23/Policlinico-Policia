@@ -47,3 +47,6 @@ __pycache__/
 # Paquetes de distribución generados
 /dist/
 /entregas/
+
+# Dependencias del grabador de tutoriales (se instalan con npm install)
+/scripts/tutoriales/node_modules/

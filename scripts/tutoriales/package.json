@@ -1,0 +1,7 @@
+{
+  "name": "poli-salud-tutoriales",
+  "private": true,
+  "description": "Graba los videos tutoriales de POLI Salud con Google Chrome.",
+  "scripts": { "grabar": "node grabar.js" },
+  "dependencies": { "playwright-core": "1.48.2" }
+}
